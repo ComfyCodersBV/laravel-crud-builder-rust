@@ -1,4 +1,5 @@
 mod app_models;
+mod command;
 mod detection;
 mod generator;
 mod naming;
@@ -8,6 +9,7 @@ mod translations;
 mod type_name;
 
 pub use app_models::{AppModel, app_models, models_in};
+pub use command::MakeCrud;
 pub use detection::{
     DetectedField, DetectedRelation, DetectedSchema, DetectedTableColumn, FORM_EXCLUDED_COLUMNS,
     FieldKind, LABEL_COLUMN_CANDIDATES, SEARCH_COLUMN_CANDIDATES, SchemaColumn, SchemaDetector,

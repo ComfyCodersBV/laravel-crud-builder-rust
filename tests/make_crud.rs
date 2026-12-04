@@ -1,0 +1,443 @@
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicUsize, Ordering};
+
+use laravel::Application;
+use laravel::db::sqlx::AssertSqlSafe;
+use laravel::db::{self, AnyConnection};
+use laravel::testing::MakesConsoleRequests;
+use tranquil_tools_crud_builder::{MakeCrud, ResourceNames, page_contents};
+
+static PROJECTS: AtomicUsize = AtomicUsize::new(0);
+
+const TABLES: &str = r#"
+create table "authors" ("id" integer primary key autoincrement not null, "name" varchar not null);
+create table "categories" ("id" integer primary key autoincrement not null, "title" varchar not null);
+create table "articles" ("id" integer primary key autoincrement not null, "title" varchar not null, "slug" varchar, "body" text, "is_published" tinyint(1) not null, "price" numeric not null, "rating" float, "views" integer not null, "published_on" date, "published_at" datetime, "starts_at" time, "author_id" integer not null, "category_id" integer, "type" varchar not null, "created_at" datetime, "updated_at" datetime)
+"#;
+
+const ARTICLE_MODEL: &str =
+    "use laravel::model::model;\n\n#[model]\npub struct Article {\n    pub id: i64,\n}\n";
+const AUTHOR_MODEL: &str =
+    "use laravel::model::model;\n\n#[model]\npub struct Author {\n    pub id: i64,\n}\n";
+
+const INDEX_PAGE: &str = include_str!("../resources/stubs/index-page.stub");
+const SHOW_PAGE: &str = include_str!("../resources/stubs/show-page.stub");
+const FORM_PAGE: &str = include_str!("../resources/stubs/form-page.stub");
+
+const FULL_COMMAND: &str = "make:crud Article --model=Article --pages --destroy";
+
+fn project_app() -> Application {
+    let path = std::env::temp_dir().join(format!(
+        "crud-builder-make-crud-{}-{}",
+        std::process::id(),
+        PROJECTS.fetch_add(1, Ordering::SeqCst)
+    ));
+    let _ = fs::remove_dir_all(&path);
+
+    fs::create_dir_all(&path).unwrap();
+
+    Application::configure()
+        .for_testing(&path)
+        .with_env("APP_URL", "http://localhost")
+        .with_env("DB_CONNECTION", "testing")
+        .with_env("DATABASE_URL", "sqlite::memory:")
+        .with_commands(|commands, _| {
+            commands.add::<MakeCrud>();
+        })
+        .create()
+}
+
+struct Project {
+    path: PathBuf,
+}
+
+impl Project {
+    fn current() -> Self {
+        Self {
+            path: laravel::config().app.base_path.clone(),
+        }
+    }
+
+    async fn with_tables(self) -> Self {
+        let connection = db::default_connection().unwrap();
+
+        create_tables(&connection).await;
+
+        self
+    }
+
+    fn with_models(self) -> Self {
+        self.write("src/models/article.rs", ARTICLE_MODEL);
+        self.write("src/models/author.rs", AUTHOR_MODEL);
+
+        self
+    }
+
+    fn read(&self, file: &str) -> String {
+        fs::read_to_string(self.path.join(file)).unwrap_or_else(|error| panic!("{file}: {error}"))
+    }
+
+    fn exists(&self, file: &str) -> bool {
+        self.path.join(file).exists()
+    }
+
+    fn write(&self, file: &str, contents: &str) {
+        let path = self.path.join(file);
+
+        fs::create_dir_all(path.parent().unwrap_or(Path::new("."))).unwrap();
+        fs::write(path, contents).unwrap();
+    }
+}
+
+impl Drop for Project {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.path);
+    }
+}
+
+async fn create_tables(connection: &AnyConnection) {
+    for statement in TABLES
+        .split(";\n")
+        .map(str::trim)
+        .filter(|statement| !statement.is_empty())
+    {
+        connection
+            .query(AssertSqlSafe(statement.to_owned()))
+            .unprepared()
+            .await
+            .unwrap_or_else(|error| panic!("{statement}: {error}"));
+    }
+}
+
+#[laravel::test(app = project_app)]
+async fn it_generates_a_crud_resource_from_the_schema(app: Application) {
+    let project = Project::current().with_models().with_tables().await;
+
+    app.command(FULL_COMMAND)
+        .await
+        .assert_successful()
+        .assert_error_output_contains("Detected 13 column(s) on [articles]:")
+        .assert_output_contains("    - is_published (tinyint)\n")
+        .assert_output_contains("    - slug (varchar, nullable)\n")
+        .assert_error_output_contains(
+            "Handlers [src/http/handlers/articles.rs] created successfully.",
+        )
+        .assert_error_output_contains("Form [src/forms/article_form.rs] created successfully.")
+        .assert_error_output_contains("Table [src/tables/article_table.rs] created successfully.")
+        .assert_error_output_contains(
+            "Vue page [resources/js/pages/Articles/Index.vue] created successfully.",
+        )
+        .assert_output_contains("Add `pub mod articles;` to src/http/handlers/mod.rs.")
+        .assert_output_contains("Add `pub mod article_form;` to src/forms/mod.rs.")
+        .assert_output_contains("Add `pub mod article_table;` to src/tables/mod.rs.")
+        .assert_error_output_contains("Add to src/routes/web.rs:")
+        .assert_output_contains("    use crate::http::handlers::articles;")
+        .assert_output_contains("    resource!(articles);");
+
+    let handlers = project.read("src/http/handlers/articles.rs");
+
+    for expected in [
+        "use laravel::inertia::{self, Page, props};\nuse laravel::numeric::Decimal;\nuse laravel::prelude::*;\nuse laravel::time::civil::{Date, DateTime, Time};\nuse tranquil_tools_form_builder::FormDefinition;\nuse tranquil_tools_table_builder::TableDefinition;\n\nuse crate::forms::article_form::ArticleForm;\nuse crate::models::Article;\nuse crate::tables::article_table::ArticleTable;\n",
+        "#[laravel::input(fills = Article)]\npub struct ArticleInput {\n    pub title: String,\n    pub slug: Option<String>,\n    pub body: Option<String>,\n    #[serde(default)]\n    pub is_published: bool,\n    pub price: Decimal,\n    pub rating: Option<f64>,\n    pub views: i64,\n    pub published_on: Option<Date>,\n    pub published_at: Option<DateTime>,\n    pub starts_at: Option<Time>,\n    pub author_id: i64,\n    pub category_id: Option<i64>,\n    pub r#type: String,\n}\n",
+        "        \"Articles/Index\",",
+        "            title => \"Articles\",",
+        "            title => \"Create Article\",",
+        "pub async fn edit(article: Article, request: Request) -> laravel::Result<Page> {",
+        "            \"destroyRoute\" => route!(destroy, &article)?,",
+        "    laravel::model::create!(Article { ..input }).await?;",
+        "    laravel::model::update!(article { ..input }).await?;",
+        "    inertia::flash(\"success\", \"Article deleted.\")?;",
+    ] {
+        assert!(
+            handlers.contains(expected),
+            "{expected}\nnot in\n{handlers}"
+        );
+    }
+
+    let form = project.read("src/forms/article_form.rs");
+
+    for expected in [
+        "use serde_json::{Map, Value};\nuse tranquil_tools_form_builder::{\n    Date, DateTime, FormConfig, FormDefinition, Number, Select, Submit, Text, Textarea, Time,\n    Toggle,\n};\n",
+        "pub struct ArticleForm {\n    author_options: Map<String, Value>,\n    category_options: Map<String, Value>,\n}\n",
+        "            author_options: crate::models::Author::all()\n                .await?\n                .into_iter()\n                .map(|record| (record.id.to_string(), Value::from(record.name)))\n                .collect(),\n            category_options: Map::new(), // TODO: add Category options\n",
+        "            .field(Text::make(\"title\").label(\"Title\").required(true))\n",
+        "            .field(Textarea::make(\"body\").label(\"Body\"))\n",
+        "            .field(\n                Toggle::make(\"is_published\")\n                    .label(\"Is Published\")\n                    .required(true),\n            )\n",
+        "            .field(\n                Select::make(\"author_id\")\n                    .label(\"Author\")\n                    .options(&self.author_options)\n                    .required(true),\n            )\n",
+        "            .field(Submit::make())\n",
+    ] {
+        assert!(form.contains(expected), "{expected}\nnot in\n{form}");
+    }
+
+    let table = project.read("src/tables/article_table.rs");
+
+    for expected in [
+        "use crate::http::handlers::articles;\nuse crate::models::Article;\n",
+        "        Ok(Table::for_model(Article::query())\n            .with_global_search([\"title\", \"slug\"])\n            .column(Column::new(\"id\").label(\"Id\").sortable())\n",
+        "            .column(Column::new(\"body\").label(\"Body\"))\n",
+        "            .row_link(RowLink::new(|article: &Article| {\n                route!(articles::show, article).ok()\n            }))\n            .paginate(25))\n",
+        "    const NAME: &'static str = \"ArticleTable\";",
+    ] {
+        assert!(table.contains(expected), "{expected}\nnot in\n{table}");
+    }
+
+    let names = ResourceNames::parse("Article").unwrap();
+
+    assert_eq!(
+        project.read("resources/js/pages/Articles/Index.vue"),
+        page_contents(&names, INDEX_PAGE)
+    );
+    assert_eq!(
+        project.read("resources/js/pages/Articles/Show.vue"),
+        page_contents(&names, SHOW_PAGE)
+    );
+    assert_eq!(
+        project.read("resources/js/pages/Articles/Form.vue"),
+        page_contents(&names, FORM_PAGE)
+    );
+}
+
+#[laravel::test(app = project_app)]
+async fn it_generates_an_empty_form_and_table_without_the_model(app: Application) {
+    let project = Project::current().with_tables().await;
+
+    app.command(FULL_COMMAND)
+        .await
+        .assert_successful()
+        .assert_error_output_contains(
+            "Model [Article] not found in src/models - generating empty Form/Table.",
+        );
+
+    let form = project.read("src/forms/article_form.rs");
+
+    assert!(form.contains("pub struct ArticleForm;"));
+    assert!(form.contains("        Ok(Self)\n"));
+    assert!(!form.contains("::make(\"title\")"));
+
+    let table = project.read("src/tables/article_table.rs");
+
+    assert!(table.contains(
+        "        Ok(Table::for_model(Article::query())\n            .column(Column::new(\"id\").label(\"ID\").sortable())\n            .row_link("
+    ));
+    assert!(
+        project
+            .read("src/http/handlers/articles.rs")
+            .contains("pub struct ArticleInput {\n}")
+    );
+}
+
+#[laravel::test(app = project_app)]
+async fn it_skips_detection_for_an_empty_model(app: Application) {
+    let project = Project::current().with_models().with_tables().await;
+
+    app.command("make:crud Article --model= --pages --destroy")
+        .await
+        .assert_successful()
+        .assert_error_output_missing("Detected");
+
+    assert!(
+        project
+            .read("src/forms/article_form.rs")
+            .contains("pub struct ArticleForm;")
+    );
+}
+
+#[laravel::test(app = project_app)]
+async fn it_warns_when_the_table_has_no_columns(app: Application) {
+    let project = Project::current().with_models();
+
+    app.command(FULL_COMMAND)
+        .await
+        .assert_successful()
+        .assert_error_output_contains("No columns detected on [articles].");
+
+    let table = project.read("src/tables/article_table.rs");
+
+    assert!(
+        table.contains("        Ok(Table::for_model(Article::query())\n            .row_link(")
+    );
+}
+
+#[laravel::test(app = project_app)]
+async fn it_fails_when_the_handlers_exist_and_overwrites_them_with_force(app: Application) {
+    let project = Project::current().with_models().with_tables().await;
+
+    project.write("src/http/handlers/articles.rs", "mine");
+
+    app.command(FULL_COMMAND)
+        .await
+        .assert_exit_code(1)
+        .assert_error_output_contains("Handlers [src/http/handlers/articles.rs] already exist.")
+        .assert_error_output_contains(
+            "Could not create the handlers - nothing else was generated.",
+        );
+
+    assert_eq!(project.read("src/http/handlers/articles.rs"), "mine");
+    assert!(!project.exists("src/forms/article_form.rs"));
+    assert!(!project.exists("resources/js/pages/Articles/Index.vue"));
+
+    app.command(&format!("{FULL_COMMAND} --force"))
+        .await
+        .assert_successful();
+
+    assert!(
+        project
+            .read("src/http/handlers/articles.rs")
+            .contains("pub async fn index(")
+    );
+}
+
+#[laravel::test(app = project_app)]
+async fn it_keeps_an_existing_form_table_and_pages_unless_forced(app: Application) {
+    let project = Project::current().with_models().with_tables().await;
+
+    project.write("src/forms/article_form.rs", "form");
+    project.write("src/tables/article_table.rs", "table");
+    project.write("resources/js/pages/Articles/Show.vue", "show");
+
+    app.command(FULL_COMMAND)
+        .await
+        .assert_successful()
+        .assert_error_output_contains("Form already exists: [src/forms/article_form.rs]")
+        .assert_error_output_contains("Table already exists: [src/tables/article_table.rs]")
+        .assert_error_output_contains(
+            "Vue page already exists: resources/js/pages/Articles/Show.vue",
+        );
+
+    assert_eq!(project.read("src/forms/article_form.rs"), "form");
+    assert_eq!(project.read("src/tables/article_table.rs"), "table");
+    assert_eq!(project.read("resources/js/pages/Articles/Show.vue"), "show");
+    assert!(project.exists("resources/js/pages/Articles/Index.vue"));
+}
+
+#[laravel::test(app = project_app)]
+async fn it_refuses_names_that_would_not_compile(app: Application) {
+    let project = Project::current();
+
+    for name in ["blog.post", "Type", "Self", "Mod", "Admin/Article"] {
+        app.command(&format!("make:crud {name} --pages --destroy"))
+            .await
+            .assert_exit_code(1)
+            .assert_error_output_contains("is not a valid resource name");
+    }
+
+    for model in ["Table", "Request", "type", "Article-Model", "ArticleForm"] {
+        app.command(&format!(
+            "make:crud Article --model={model} --pages --destroy"
+        ))
+        .await
+        .assert_exit_code(1)
+        .assert_error_output_contains("is not a valid model name");
+    }
+
+    assert!(!project.exists("src"));
+    assert!(!project.exists("resources"));
+}
+
+#[laravel::test(app = project_app)]
+async fn it_uses_the_shared_pages(app: Application) {
+    let project = Project::current().with_models().with_tables().await;
+
+    app.command("make:crud Article --model=Article --shared --destroy")
+        .await
+        .assert_successful()
+        .assert_error_output_contains(
+            "Using shared Crud/ Vue pages, but [resources/js/pages/Crud/Index.vue] does not exist yet.",
+        );
+
+    assert!(!project.exists("resources/js/pages/Articles"));
+    assert!(
+        project
+            .read("src/http/handlers/articles.rs")
+            .contains("        \"Crud/Index\",")
+    );
+
+    project.write(
+        "resources/js/pages/Crud/Index.vue",
+        "<template><div /></template>",
+    );
+
+    app.command("make:crud Article --model=Article --shared --destroy --force")
+        .await
+        .assert_successful()
+        .assert_error_output_missing("does not exist yet");
+}
+
+#[laravel::test(app = project_app)]
+async fn it_asks_for_the_model_the_page_style_and_the_delete_button(app: Application) {
+    let project = Project::current().with_models().with_tables().await;
+
+    app.command("make:crud Article")
+        .expects_question("Model", "Article")
+        .expects_choice("Which Vue page style?", "per-resource")
+        .expects_confirmation("Add a delete button to the edit form?", false)
+        .await
+        .assert_successful()
+        .assert_error_output_contains("Detected 13 column(s) on [articles]:");
+
+    assert!(
+        !project
+            .read("src/http/handlers/articles.rs")
+            .contains("destroyRoute")
+    );
+    assert!(project.exists("resources/js/pages/Articles/Form.vue"));
+}
+
+#[laravel::test(app = project_app)]
+async fn it_writes_into_the_capitalised_pages_directory_when_the_app_uses_it(app: Application) {
+    let project = Project::current().with_models().with_tables().await;
+
+    fs::create_dir_all(project.path.join("resources/js/Pages")).unwrap();
+
+    app.command(FULL_COMMAND).await.assert_successful();
+
+    assert!(project.exists("resources/js/Pages/Articles/Index.vue"));
+    assert!(!project.exists("resources/js/pages"));
+}
+
+#[laravel::test(app = project_app)]
+async fn it_names_the_route_parameter_when_the_model_differs_from_the_resource(app: Application) {
+    let project = Project::current().with_models().with_tables().await;
+
+    project.write("src/forms.rs", "pub mod post_form;\n");
+
+    app.command("make:crud Post --model=Article --pages --destroy")
+        .await
+        .assert_successful()
+        .assert_output_contains("    resource!(posts).parameters([(\"posts\", \"article\")]);")
+        .assert_output_missing("pub mod post_form;");
+
+    let handlers = project.read("src/http/handlers/posts.rs");
+
+    assert!(handlers.contains("#[laravel::input(fills = Article)]\npub struct PostInput {"));
+    assert!(handlers.contains("pub async fn show(article: Article) -> laravel::Result<Page> {"));
+    assert!(handlers.contains("        \"Posts/Show\","));
+}
+
+#[laravel::test(app = project_app)]
+async fn it_uses_the_stubs_of_the_application(app: Application) {
+    let project = Project::current().with_models().with_tables().await;
+
+    project.write("stubs/crud-form.stub", "struct {{ class }};{{ fields }}\n");
+    project.write(
+        "stubs/index-page.stub",
+        "<!-- {{ resource }} {{ routePrefix }} -->\n",
+    );
+
+    app.command(FULL_COMMAND).await.assert_successful();
+
+    assert!(
+        project
+            .read("src/forms/article_form.rs")
+            .starts_with("struct ArticleForm;\n            .field(Text::make(\"title\")")
+    );
+    assert_eq!(
+        project.read("resources/js/pages/Articles/Index.vue"),
+        "<!-- Articles articles -->\n"
+    );
+    assert_eq!(
+        project.read("resources/js/pages/Articles/Show.vue"),
+        SHOW_PAGE
+    );
+}
