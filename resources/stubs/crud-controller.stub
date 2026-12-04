@@ -1,0 +1,101 @@
+{{ imports }}
+
+#[laravel::input(fills = {{ modelClass }})]
+pub struct {{ inputClass }} {
+{{ inputFields }}}
+
+pub async fn index(request: Request) -> laravel::Result<Page> {
+    let table = {{ tableClass }}.render(&request).await?;
+
+    Ok(inertia::render(
+        "{{ indexPage }}",
+        props! {
+            table => table,
+            title => "{{ title }}",
+            "createRoute" => route!(create)?,
+        },
+    ))
+}
+
+pub async fn show({{ modelVariable }}: {{ modelClass }}) -> laravel::Result<Page> {
+    Ok(inertia::render(
+        "{{ showPage }}",
+        props! {
+            record => &{{ modelVariable }},
+            title => "{{ singularTitle }}",
+            "editRoute" => route!(edit, &{{ modelVariable }})?,
+            "indexRoute" => route!(index)?,
+        },
+    ))
+}
+
+pub async fn create(request: Request) -> laravel::Result<Page> {
+    let form = {{ formClass }}::load()
+        .await?
+        .form()
+        .id({{ formClass }}::id())
+        .action(route!(store)?)
+        .method("POST")
+        .render(&request)
+        .await?;
+
+    Ok(inertia::render(
+        "{{ formPage }}",
+        props! {
+            form => form,
+            title => "Create {{ singularTitle }}",
+        },
+    ))
+}
+
+pub async fn store(request: Request) -> laravel::Result<Redirect> {
+    {{ formClass }}::load().await?.validate(&request).await?;
+
+    let input: {{ inputClass }} = request.parse()?;
+
+    laravel::model::create!({{ modelClass }} { ..input }).await?;
+
+    inertia::flash("success", "{{ singularTitle }} created.")?;
+
+    Ok(redirect!(index))
+}
+
+pub async fn edit({{ modelVariable }}: {{ modelClass }}, request: Request) -> laravel::Result<Page> {
+    let form = {{ formClass }}::load()
+        .await?
+        .form()
+        .id({{ formClass }}::id())
+        .fill(&{{ modelVariable }})
+        .action(route!(update, &{{ modelVariable }})?)
+        .method("PATCH")
+        .render(&request)
+        .await?;
+
+    Ok(inertia::render(
+        "{{ formPage }}",
+        props! {
+            form => form,
+            title => "Edit {{ singularTitle }}",{{ destroyRoute }}
+        },
+    ))
+}
+
+pub async fn update(mut {{ modelVariable }}: {{ modelClass }}, request: Request) -> laravel::Result<Redirect> {
+    {{ formClass }}::load().await?.validate(&request).await?;
+
+    let input: {{ inputClass }} = request.parse()?;
+
+    laravel::model::update!({{ modelVariable }} { ..input }).await?;
+
+    inertia::flash("success", "{{ singularTitle }} updated.")?;
+
+    Ok(redirect!(index))
+}
+
+pub async fn destroy({{ modelVariable }}: {{ modelClass }}) -> laravel::Result<Redirect> {
+    {{ modelVariable }}.delete().await?;
+
+    inertia::flash("success", "{{ singularTitle }} deleted.")?;
+
+    Ok(redirect!(index))
+}

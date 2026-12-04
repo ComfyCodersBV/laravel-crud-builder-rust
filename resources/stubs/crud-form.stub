@@ -1,0 +1,17 @@
+{{ imports }}
+
+pub struct {{ class }}{{ properties }}
+
+impl {{ class }} {
+    pub async fn load() -> laravel::Result<Self> {
+        Ok(Self{{ loadedProperties }})
+    }
+}
+
+impl FormDefinition for {{ class }} {
+    fn form(&self) -> FormConfig {
+        FormConfig::new()
+            .class("space-y-4"){{ fields }}
+            .field(Submit::make())
+    }
+}

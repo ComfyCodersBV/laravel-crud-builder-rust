@@ -1,0 +1,24 @@
+{{ imports }}
+
+pub struct {{ class }};
+
+impl TableDefinition for {{ class }} {
+    type Row = {{ modelClass }};
+
+    const NAME: &'static str = "{{ class }}";
+
+    async fn table(&self, _request: &Request) -> laravel::Result<Table<{{ modelClass }}>> {
+        Ok(Table::for_model({{ modelClass }}::query()){{ columns }}
+            .row_link(RowLink::new(|{{ modelVariable }}: &{{ modelClass }}| {
+                route!({{ handlersModule }}::show, {{ modelVariable }}).ok()
+            }))
+            .paginate(25))
+    }
+
+    async fn from_signed_parameters(
+        _parameters: Map<String, Value>,
+        _request: &Request,
+    ) -> laravel::Result<Self> {
+        Ok(Self)
+    }
+}

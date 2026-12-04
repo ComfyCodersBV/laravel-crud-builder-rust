@@ -1,5 +1,6 @@
 mod app_models;
 mod detection;
+mod generator;
 mod naming;
 mod resource;
 mod rust_source;
@@ -12,6 +13,7 @@ pub use detection::{
     FieldKind, LABEL_COLUMN_CANDIDATES, SEARCH_COLUMN_CANDIDATES, SchemaColumn, SchemaDetector,
     TABLE_EXCLUDED_COLUMNS, is_integer_type, is_relation_column, is_sortable_type,
 };
+pub use generator::{Crud, InputField, Stubs, page_contents};
 pub use resource::ResourceNames;
 pub use translations::{TRANSLATIONS_PROP, translations};
 pub use type_name::normalize_type_name;
