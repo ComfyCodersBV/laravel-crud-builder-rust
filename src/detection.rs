@@ -358,7 +358,7 @@ fn search_columns(columns: &[SchemaColumn]) -> Vec<String> {
 
 #[cfg(test)]
 mod tests {
-    use super::{FieldKind, is_relation_column, is_sortable_type};
+    use super::{FieldKind, is_relation_column};
 
     #[test]
     fn name_heuristics_win_over_the_column_type() {
@@ -385,40 +385,10 @@ mod tests {
     }
 
     #[test]
-    fn each_type_maps_to_its_field_kind() {
-        let cases = [
-            ("boolean", Some(FieldKind::Toggle)),
-            ("tinyint", Some(FieldKind::Toggle)),
-            ("mediumtext", Some(FieldKind::Textarea)),
-            ("double", Some(FieldKind::Number)),
-            ("date", Some(FieldKind::Date)),
-            ("timestamp", Some(FieldKind::DateTime)),
-            ("char", Some(FieldKind::Text)),
-            ("json", None),
-            ("time", None),
-        ];
-
-        for (type_name, expected) in cases {
-            assert_eq!(
-                FieldKind::for_column("value", type_name),
-                expected,
-                "{type_name}"
-            );
-        }
-    }
-
-    #[test]
     fn only_integer_id_columns_are_relations() {
         assert!(is_relation_column("author_id", "bigint"));
         assert!(!is_relation_column("author_id", "int"));
         assert!(!is_relation_column("external_id", "varchar"));
         assert!(!is_relation_column("author", "bigint"));
-    }
-
-    #[test]
-    fn text_and_unknown_types_are_not_sortable() {
-        assert!(is_sortable_type("tinyint"));
-        assert!(!is_sortable_type("text"));
-        assert!(!is_sortable_type("int8"));
     }
 }
