@@ -328,6 +328,7 @@ async fn it_refuses_names_that_would_not_compile(app: Application) {
         "Input",
         "Inertia",
         "Option",
+        "FormDefinition",
         "type",
         "Article-Model",
         "ArticleForm",

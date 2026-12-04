@@ -44,11 +44,12 @@ const DEFAULT_STUBS: [(&str, &str); 6] = [
 
 const RESERVING_STUBS: [&str; 2] = [CONTROLLER_STUB, TABLE_STUB];
 
-const GENERATED_IDENTIFIERS: [&str; 18] = [
+const GENERATED_IDENTIFIERS: [&str; 19] = [
     "Column",
     "Date",
     "DateTime",
     "Decimal",
+    "FormDefinition",
     "Map",
     "Option",
     "Page",

@@ -424,8 +424,7 @@ fn declares_module(parent: &Path, module: &str) -> bool {
     fs::read_to_string(parent).is_ok_and(|source| {
         source
             .lines()
-            .map(str::trim)
-            .filter(|line| !line.starts_with("//"))
+            .map(|line| line.split("//").next().unwrap_or_default().trim())
             .any(|line| line.ends_with(&format!("mod {module};")))
     })
 }
