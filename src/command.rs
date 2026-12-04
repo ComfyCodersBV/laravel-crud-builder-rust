@@ -425,6 +425,7 @@ fn declares_module(parent: &Path, module: &str) -> bool {
         source
             .lines()
             .map(str::trim)
+            .filter(|line| !line.starts_with("//"))
             .any(|line| line.ends_with(&format!("mod {module};")))
     })
 }

@@ -58,8 +58,9 @@ fn collect_sources(directory: &Path, sources: &mut Vec<String>) {
 
 #[must_use]
 pub fn models_in(source: &str) -> Vec<AppModel> {
+    let source = without_line_comments(source);
     let mut models = Vec::new();
-    let mut rest = source;
+    let mut rest = source.as_str();
 
     while let Some(start) = rest.find("#[") {
         let attribute_start = &rest[start + 2..];
@@ -125,8 +126,34 @@ fn is_model_attribute(attribute: &str) -> bool {
     path == MODEL_ATTRIBUTE || path.ends_with(&format!("::{MODEL_ATTRIBUTE}"))
 }
 
+fn without_line_comments(source: &str) -> String {
+    source
+        .lines()
+        .map(|line| {
+            let mut in_string = false;
+            let mut previous = None;
+
+            for (index, character) in line.char_indices() {
+                if character == '"' && previous != Some('\\') {
+                    in_string = !in_string;
+                }
+
+                if !in_string && character == '/' && previous == Some('/') {
+                    return &line[..index - 1];
+                }
+
+                previous = Some(character);
+            }
+
+            line
+        })
+        .collect::<Vec<&str>>()
+        .join("\n")
+}
+
 fn struct_name(source: &str) -> Option<String> {
-    let mut words = source
+    let item = source.split(['{', ';']).next().unwrap_or_default();
+    let mut words = item
         .split(|character: char| !is_identifier_character(character))
         .filter(|word| !word.is_empty());
 
@@ -185,6 +212,14 @@ pub struct Person {
 #[laravel::model::model(connection = "other", table= "crew")]
 pub(crate) struct Member {
     pub id: i64,
+}
+
+// #[model]
+// pub struct Commented;
+
+#[model]
+pub enum NotAStruct {
+    First,
 }
 
 #[derive(Debug)]
