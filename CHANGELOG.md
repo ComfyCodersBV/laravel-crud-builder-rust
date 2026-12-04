@@ -18,3 +18,11 @@ All notable changes to `tranquil-tools-crud-builder` will be documented in this 
 * SQLite `numeric` is a `Number`, `json` and `jsonb` are a `Textarea`, `enum` and `uuid` a sortable `Text`, and `time` and `timetz` the new `FieldKind::Time`, which is not sortable.
 * A nullable relation `Select` is not `required` and has no `nullable` flag any more, as in PHP 1.8.2: `DetectedField` drops `nullable`.
 * `is_integer_type` tells whether a type name is one of the integer types.
+* The `make:crud` command generates the handlers, form, table and Vue pages of a resource, with the `--model`, `--shared`, `--pages`, `--destroy` and `--force` options and the model, page style and delete button questions of PHP.
+* The handlers in `src/http/handlers/{resource}.rs` validate `store` and `update` with the generated form, then fill the model from an input struct with the fields of the form, checked by the compiler.
+* The generated form loads the options of each relation whose model is in `src/models`, and writes the `TODO` of PHP for the others. The generated table searches, sorts, paginates and links each row to its record.
+* The Vue pages are byte-identical to those of PHP 1.8.2, and so are the route prefix, page names and titles.
+* The command reads the models from `src/models`, where PHP uses `class_exists`, and prints the `pub mod` lines and the `resource!` route to add.
+* Each stub can be overridden in `stubs/` of the application, with the file names of PHP.
+* `translations(locale)` returns the English and Dutch lines of the CRUD pages, to share as the `vue_crud_builder_translations` prop.
+* A demo app in `demo/` with a generated `Article` resource, on port 8124. CI generates it again and compiles it.

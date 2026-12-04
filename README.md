@@ -1,18 +1,243 @@
 # tranquil-tools-crud-builder
 
-A [Laravel Rust](https://laravel.com/rust/docs) port of [`tranquil-tools/laravel-vue-crud-builder`](https://gitlab.comfycoders.nl/tranquil-tools/laravel-vue-crud-builder). It reads a database table and detects the form fields and table columns that the PHP package's `make:crud` generates, built for [`tranquil-tools-form-builder`](https://gitlab.comfycoders.nl/tranquil-tools/laravel-form-builder-rust) and [`tranquil-tools-table-builder`](https://gitlab.comfycoders.nl/tranquil-tools/laravel-table-builder-rust).
+A [Laravel Rust](https://laravel.com/rust/docs) port of [`tranquil-tools/laravel-vue-crud-builder`](https://gitlab.comfycoders.nl/tranquil-tools/laravel-vue-crud-builder). Its `make:crud` command generates the handlers, form, table and Vue pages of a CRUD resource, as the PHP package's `make:crud` does, built on [`tranquil-tools-form-builder`](https://gitlab.comfycoders.nl/tranquil-tools/laravel-form-builder-rust) and [`tranquil-tools-table-builder`](https://gitlab.comfycoders.nl/tranquil-tools/laravel-table-builder-rust). It reads the database table of the model and detects the form fields and table columns as PHP does.
 
-This first release holds the schema detection. The `make:crud` command, the controller and the Vue pages follow.
+The `crud-builder:install` command, which sets up the Vue side, follows.
 
 ## Installation
 
 ```shell
-cargo add tranquil-tools-crud-builder
+cargo add tranquil-tools-crud-builder tranquil-tools-form-builder tranquil-tools-table-builder
+cargo add serde_json --features preserve_order
 ```
 
-Until `tranquil-tools-form-builder` and `tranquil-tools-table-builder` are on crates.io, this crate depends on them by their `0.1.0` git tag. Publishing this crate to crates.io needs those two published first.
+The generated code uses the form builder, the table builder and `serde_json`, so the application depends on all of them. Until `tranquil-tools-form-builder` and `tranquil-tools-table-builder` are on crates.io, add them by their `0.1.0` git tag, as this crate does. Publishing this crate to crates.io needs those two published first.
 
 Your application enables the database driver of `laravel-rust`, so no feature is needed there. Only to build the crate on its own, add one: `cargo add tranquil-tools-crud-builder --features sqlite`, or `mysql` or `postgres`.
+
+Laravel Rust has no package discovery, so the application registers the command, and the providers of the form and table builder:
+
+```rust
+use tranquil_tools_crud_builder::MakeCrud;
+use tranquil_tools_form_builder::FormBuilderServiceProvider;
+use tranquil_tools_table_builder::TableBuilderServiceProvider;
+
+Application::configure()
+    .with_providers(|providers| {
+        providers.add(FormBuilderServiceProvider::new());
+        providers.add(TableBuilderServiceProvider::new());
+    })
+    .with_commands(|commands, _| {
+        commands.add::<MakeCrud>();
+    })
+```
+
+The Vue pages read their labels from the `vue_crud_builder_translations` prop, and the table from `vue_table_builder_table_translations`. Share both from your Inertia middleware:
+
+```rust
+use laravel::inertia::{self, Props, props};
+use laravel::prelude::*;
+
+pub struct HandleInertiaRequests;
+
+impl inertia::Middleware for HandleInertiaRequests {
+    async fn share(&self, _request: &Request) -> laravel::Result<Props> {
+        Ok(props! {
+            "vue_table_builder_table_translations" => tranquil_tools_table_builder::translations(),
+            "vue_crud_builder_translations" => tranquil_tools_crud_builder::translations("en"),
+        })
+    }
+}
+```
+
+`translations(locale)` returns the English or Dutch lines of the PHP package, and English for a line or locale it does not have, as Laravel falls back to `en`. `TRANSLATIONS_PROP` holds the prop name.
+
+The pages import `@form-builder` and `@table-builder`, the Vue sources of `laravel-vue-form-builder` and `laravel-vue-table-builder`, as the PHP installer sets them up. Until `crud-builder:install` is ported, add those aliases to `vite.config.ts` by hand, as `demo/vite.config.ts` does.
+
+## Generating a CRUD resource
+
+```shell
+cargo run -- make:crud Article
+```
+
+The command asks for the model, pre-filled with the resource name, for the Vue page style and whether the edit form gets a delete button. `--model`, `--shared` or `--pages`, and `--destroy` skip those questions, so this runs without any:
+
+```shell
+cargo run -- make:crud Article --model=Article --pages --destroy
+```
+
+| Option | Description |
+|---|---|
+| `--model=Article`, `-m` | The model, a struct in `src/models`. Skips the model question. An empty `--model=` skips the schema detection and generates an empty form and table |
+| `--shared` | Use the shared `Crud/*.vue` pages |
+| `--pages` | Generate the Vue pages of this resource |
+| `--destroy` | Add a delete button to the edit form, without asking |
+| `--force`, `-f` | Overwrite existing files |
+
+`--shared` wins over `--pages`. Without both, the command asks, with per-resource pages as the default. Run with `--no-interaction` to take every default: the resource name as the model, per-resource pages and a delete button.
+
+### What gets generated
+
+| File | Description |
+|---|---|
+| `src/http/handlers/articles.rs` | The `index`, `show`, `create`, `store`, `edit`, `update` and `destroy` handlers, and the `ArticleInput` fill struct |
+| `src/forms/article_form.rs` | `ArticleForm`, a form definition with the detected fields |
+| `src/tables/article_table.rs` | `ArticleTable`, a table definition with the detected columns |
+| `resources/js/pages/Articles/Index.vue` | The index page |
+| `resources/js/pages/Articles/Show.vue` | The detail page |
+| `resources/js/pages/Articles/Form.vue` | The create and edit page |
+
+The Vue pages are the same files PHP 1.8.2 generates, byte for byte. With the shared style no pages are generated, and the handlers render `Crud/Index`, `Crud/Show` and `Crud/Form`. The command warns when `Crud/Index.vue` does not exist yet. The pages directory is `resources/js/pages`, or `resources/js/Pages` when the application has that one.
+
+Laravel Rust has no module discovery, so the command prints what to register by hand:
+
+```text
+Add `pub mod articles;` to src/http/handlers/mod.rs.
+Add `pub mod article_form;` to src/forms/mod.rs.
+Add `pub mod article_table;` to src/tables/mod.rs.
+
+Add to src/routes/web.rs:
+    use laravel::routing::resource;
+    use crate::http::handlers::articles;
+    resource!(articles);
+```
+
+A line for a module that its parent already declares is left out. The parent is `src/forms.rs` when the application has that file, and `src/forms/mod.rs` otherwise, and the same for the handlers and the tables. Declare `forms`, `tables` and `http::handlers` themselves in `src/lib.rs` and `src/http/mod.rs` once.
+
+`resource!(articles)` registers the seven routes on `/articles` and `/articles/{article}`. The handlers take the model by route model binding, which finds it by the parameter named after the model. When the model differs from the resource, such as `make:crud Post --model=Article`, the command prints `resource!(posts).parameters([("posts", "article")])` so the parameter matches.
+
+### Existing files
+
+When the handlers file exists, the command fails with exit code `1` and generates nothing, as PHP does when the controller exists. An existing form, table or Vue page is kept with a warning, and the rest is generated. `--force` overwrites them all.
+
+### The handlers
+
+```rust
+#[laravel::input(fills = Article)]
+pub struct ArticleInput {
+    pub title: String,
+    pub body: Option<String>,
+    #[serde(default)]
+    pub is_published: bool,
+    pub author_id: i64,
+}
+
+pub async fn store(request: Request) -> laravel::Result<Redirect> {
+    ArticleForm::load().await?.validate(&request).await?;
+
+    let input: ArticleInput = request.parse()?;
+
+    laravel::model::create!(Article { ..input }).await?;
+
+    inertia::flash("success", "Article created.")?;
+
+    Ok(redirect!(index))
+}
+
+// index, show, create, edit, update and destroy ...
+```
+
+Laravel Rust has no form requests. `store` and `update` validate the request with the generated form, so the rules of the form are the only rules, as the PHP form request does with the form's `rules()`. Then they read the input into `ArticleInput`, a fill struct with the fields of the form, and write it with `create!` and `update!`. The compiler checks each field against the model: a field the model does not have, or a type that cannot fill its column, does not compile. A column the model has but the fill struct leaves out is not checked: `create!` leaves it to its default, so a `NOT NULL` column without a default fails when the record is written. The fill struct also lists the only columns a request may write, as PHP's `$request->validated()` does.
+
+The field types follow the field:
+
+| Field | Type |
+|---|---|
+| `Select` of a relation | `i64` |
+| `Toggle` | `bool`, with `#[serde(default)]` |
+| `Number` | `Decimal` for `decimal` and `numeric`, `f64` for `float`, `double`, `float4` and `float8`, otherwise `i64` |
+| `Date`, `DateTime`, `Time` | `civil::Date`, `civil::DateTime`, `civil::Time` |
+| `Text` of a `uuid` column | `Uuid` |
+| `Text`, `Textarea`, `Email`, `Password`, `Color` | `String` |
+
+A nullable column wraps its type in `Option`. A column named after a Rust keyword, such as `type`, becomes a raw identifier, `r#type`. A column whose name is no Rust identifier is left out of the fill struct with a warning: add it by hand. When your model uses another type, such as `Timestamp` for a `timestamp` column or `i32` for an `integer`, change the field of the fill struct to match.
+
+The other handlers do what the PHP controller does: `index` renders the table with the create url, `show` the record with the edit and index urls, `create` and `edit` render the form with the `store` and `update` url, `edit` with the `destroyRoute` of the delete button, and `destroy` deletes the record. `store`, `update` and `destroy` redirect to the index with a `success` flash message, through `inertia::flash`.
+
+### The form
+
+```rust
+pub struct ArticleForm {
+    author_options: Map<String, Value>,
+    category_options: Map<String, Value>,
+}
+
+impl ArticleForm {
+    pub async fn load() -> laravel::Result<Self> {
+        Ok(Self {
+            author_options: crate::models::Author::all()
+                .await?
+                .into_iter()
+                .map(|record| (record.id.to_string(), Value::from(record.name)))
+                .collect(),
+            category_options: Map::new(), // TODO: add Category options
+        })
+    }
+}
+
+impl FormDefinition for ArticleForm {
+    fn form(&self) -> FormConfig {
+        FormConfig::new()
+            .class("space-y-4")
+            .field(Text::make("title").label("Title").required(true))
+            .field(
+                Select::make("author_id")
+                    .label("Author")
+                    .options(&self.author_options)
+                    .required(true),
+            )
+            .field(Submit::make())
+    }
+}
+```
+
+The fields are those of [How a column is detected](#how-a-column-is-detected). `form()` of a form definition cannot query the database, so the options of a relation load in `ArticleForm::load()`, which the handlers call. The options of a model found in `src/models` are its records, keyed by `id`, labelled by its label column. A relation without a model gets empty options and the same `TODO` as in PHP. Without relations the form is a unit struct and `load()` returns it.
+
+### The table
+
+```rust
+impl TableDefinition for ArticleTable {
+    type Row = Article;
+
+    const NAME: &'static str = "ArticleTable";
+
+    async fn table(&self, _request: &Request) -> laravel::Result<Table<Article>> {
+        Ok(Table::for_model(Article::query())
+            .with_global_search(["title", "slug"])
+            .column(Column::new("id").label("Id").sortable())
+            .column(Column::new("title").label("Title").sortable())
+            .row_link(RowLink::new(|article: &Article| {
+                route!(articles::show, article).ok()
+            }))
+            .paginate(25))
+    }
+
+    // from_signed_parameters ...
+}
+```
+
+The row link opens the record, as the `rowLink` of the PHP controller does. It is set in the table definition, so the table keeps rendering through `TableDefinition::render`, which signs the urls of bulk actions and exports you add later. Register the table with `TableBuilderServiceProvider::table::<ArticleTable>()` once it has those.
+
+### Models and relations
+
+PHP checks whether a model class exists with `class_exists`. Rust cannot look a type up at run time, so the command reads the source of `src/models`, every `.rs` file in it and `src/models.rs`, and takes each struct with a `#[model]` attribute. Its table is the `table` option of the attribute, or the plural snake case name, as `#[model]` names it. The model of `--model` must be one of them for the schema detection, and every other one is a model a relation can find, as `App\Models\Author` is for `author_id` in PHP. A model the command cannot find, such as one declared by a macro, gets the empty form and table, or the `TODO` options. Its handlers still use `crate::models::Article`, so add the model before you build.
+
+### Customising the stubs
+
+Each stub is read from `stubs/<name>` in the application first, and falls back to the stub of the crate, as PHP does:
+
+| Stub | Placeholders |
+|---|---|
+| `crud-controller.stub` | `{{ imports }}`, `{{ modelClass }}`, `{{ modelVariable }}`, `{{ formClass }}`, `{{ tableClass }}`, `{{ inputClass }}`, `{{ inputFields }}`, `{{ indexPage }}`, `{{ showPage }}`, `{{ formPage }}`, `{{ title }}`, `{{ singularTitle }}`, `{{ destroyRoute }}` |
+| `crud-form.stub` | `{{ imports }}`, `{{ class }}`, `{{ properties }}`, `{{ loadedProperties }}`, `{{ fields }}` |
+| `crud-table.stub` | `{{ imports }}`, `{{ class }}`, `{{ modelClass }}`, `{{ modelVariable }}`, `{{ handlersModule }}`, `{{ columns }}` |
+| `index-page.stub`, `show-page.stub`, `form-page.stub` | `{{ resource }}`, `{{ routePrefix }}` |
+
+The Rust stubs hold Rust code, so a PHP stub cannot be reused for them. The page stubs are those of PHP, and a page stub published by the PHP package works as it is. Copy the stubs from `resources/stubs` of this crate to start from.
+
+A resource or model name that is no Rust identifier, whose module is a Rust keyword, such as `Type`, or that appears in a Rust stub, such as `Table` or `Request`, fails with exit code `1`, because the generated code would not compile.
+
+The generated files are formatted as `cargo fmt` formats them, except a form without fields, which `cargo fmt` puts on one line.
 
 ## Detecting a table
 
@@ -97,6 +322,55 @@ TEST_DATABASE_URL=mysql://root:secret@127.0.0.1:3306/crud_builder php /path/to/t
 ```
 
 The script writes `tests/fixtures/php-schema-{driver}.json`. Run the Rust tests on MySQL or Postgres with the same `TEST_DATABASE_URL`. The CI pipeline dumps the fixtures again from PHP on each database and compares those as well.
+
+`tests/fixtures/dump-php-crud.php` dumps what PHP 1.8.2 generates for the resources in `tests/fixtures/resources.json`: the Vue pages, the route prefix, page names and titles, and the English and Dutch translations. The tests compare them with the Rust output, byte for byte for the pages, with 0 differences:
+
+```shell
+php /path/to/this/crate/tests/fixtures/dump-php-crud.php
+```
+
+The CI pipeline dumps it again from PHP and compares that as well. Its `demo-generated` job runs `make:crud` into the demo app, fails when the result differs from the committed files, and compiles it.
+
+## Differences with PHP
+
+- Rust has handlers instead of a controller: `src/http/handlers/articles.rs`, with a function per action. There is no form request class: the handlers validate with the form.
+- The command prints the `pub mod` lines and the `resource!` route to add, where PHP's controller, form and table are found by their namespace. PHP prints the route line too.
+- Models are found by reading `src/models`, not by `class_exists`. The model prompt asks for a struct name, such as `Article`, where PHP asks for a class, such as `App\Models\Article`.
+- There is no `namespaces` config: the handlers, forms, tables and models live in the fixed modules above.
+- The options of a relation load in `load()` of the form, not in `form()`.
+- The Rust stubs are Rust code, with their own placeholders. The page stubs are the same.
+- The table of a resource without columns still paginates the model, where PHP's empty table has no data.
+- `--model=` with an empty value skips the schema detection. In PHP an empty answer to the model question does that. Laravel Rust gives the default for an empty answer, so in Rust the prompt cannot skip it.
+- There is no `pages` config either: the page style is asked, or set with `--shared` or `--pages`.
+- The titles and flash messages are English, as in the PHP controller.
+
+## Laravel Rust gaps
+
+These parts of PHP's `make:crud` have no Laravel Rust counterpart, so the crate works around them:
+
+- No run time class lookup: the command reads the models from the source of `src/models`.
+- No module discovery: the developer adds the `pub mod` lines.
+- No form requests: the handlers validate with the form.
+- No async options in the form builder: the form struct carries the options, loaded beforehand.
+- A prompt default cannot be cleared: an empty answer gives the default.
+- `laravel-rust`'s database needs a driver feature, so this crate builds on its own only with `sqlite`, `mysql` or `postgres`.
+
+## Demo
+
+`demo/` is a Laravel Rust app with an `Article` resource that `make:crud` generated, with an author and an optional category as relations:
+
+```shell
+cd demo
+cp .env.example .env
+mkdir -p storage/app
+npm ci
+npm run build
+cargo run -- key:generate
+cargo run -- migrate --seed
+cargo run -- serve
+```
+
+Open <http://127.0.0.1:8124/articles>. To generate the resource again, run `cargo run -- make:crud Article --model=Article --pages --destroy --force`.
 
 ## License
 
