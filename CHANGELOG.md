@@ -27,3 +27,5 @@ All notable changes to `tranquil-tools-crud-builder` will be documented in this 
 * `translations(locale)` returns the English and Dutch lines of the CRUD pages, to share as the `vue_crud_builder_translations` prop.
 * The application needs `tranquil-tools-form-builder`, `tranquil-tools-table-builder` and `serde_json` for the generated code. This crate now depends on `serde_json` too.
 * A demo app in `demo/` with a generated `Article` resource, on port 8124. CI generates it again and compiles it.
+* The generated handlers translate their create and edit titles and their `created`, `updated` and `deleted` flash messages, as PHP crud-builder 1.9.0 does, so a Dutch application gets `Article aanmaken` and `Article aangemaakt.`. They follow the locale of the form builder, as Laravel Rust has no application locale.
+* `translate(locale, key, name)` fills in `:name` as Laravel's `__()` does, and `crud_translation(key, name)` translates in the locale of the form builder.
