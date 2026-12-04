@@ -184,7 +184,7 @@ impl MakeCrud {
                     ),
                     Choice::new(
                         SHARED,
-                        "Shared - use the published Crud/Index.vue, Crud/Show.vue and Crud/Form.vue",
+                        "Shared - use the Crud/Index.vue, Crud/Show.vue and Crud/Form.vue of the application",
                     ),
                 ],
             )
@@ -241,7 +241,7 @@ impl MakeCrud {
 
             if !base_path.join(&shared).exists() {
                 console.warn(format!(
-                    "Using shared Crud/ Vue pages, but [{}] does not exist yet. Copy the shared pages of the crud builder there.",
+                    "Using shared Crud/ Vue pages, but [{}] does not exist yet. Copy the shared pages of tranquil-tools/laravel-vue-crud-builder there.",
                     shared.display()
                 ));
             }

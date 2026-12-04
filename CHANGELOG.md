@@ -25,4 +25,5 @@ All notable changes to `tranquil-tools-crud-builder` will be documented in this 
 * The command reads the models from `src/models`, where PHP uses `class_exists`, and prints the `pub mod` lines and the `resource!` route to add.
 * Each stub can be overridden in `stubs/` of the application, with the file names of PHP.
 * `translations(locale)` returns the English and Dutch lines of the CRUD pages, to share as the `vue_crud_builder_translations` prop.
+* The application needs `tranquil-tools-form-builder`, `tranquil-tools-table-builder` and `serde_json` for the generated code. This crate now depends on `serde_json` too.
 * A demo app in `demo/` with a generated `Article` resource, on port 8124. CI generates it again and compiles it.
