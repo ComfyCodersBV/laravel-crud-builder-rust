@@ -4,7 +4,7 @@ A [Laravel Rust](https://laravel.com/rust/docs) port of [`tranquil-tools/laravel
 
 Its `crud-builder:install` command sets up the Vue side of the application, as the PHP package's `crud-builder:install` does.
 
-The documentation of the form, table and CRUD builder crates is in [`docs/`](docs/index.md), for docs.comfycoders.nl.
+The documentation is on [docs.comfycoders.nl](https://docs.comfycoders.nl/laravel-crud-builder-rust/v1/crud-builder/index), together with that of the form and table builder. Its sources are in [`docs/`](docs/index.md).
 
 ## Installation
 

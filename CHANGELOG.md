@@ -4,7 +4,7 @@ All notable changes to `tranquil-tools-crud-builder` will be documented in this 
 
 ## 0.1.2 - 2026-12-04
 * A `docs/` folder for docs.comfycoders.nl: one "Laravel Rust" docs project with an introduction to the three crates and a section per crate: the table builder in `docs/table-builder/`, the form builder in `docs/form-builder/` and the CRUD builder in `docs/crud-builder/`. Each section covers installation, usage per feature and the differences with PHP and the Laravel Rust gaps.
-* The README links to the docs. The crate leaves `docs/` out, so its content does not change.
+* The README links to the docs on docs.comfycoders.nl. The crate leaves `docs/` out, so its content does not change.
 
 ## 0.1.1 - 2026-12-04
 * Depends on `tranquil-tools-form-builder` and `tranquil-tools-table-builder` 0.1.1 from crates.io instead of the private Git repositories, so the crate can be published on crates.io.
