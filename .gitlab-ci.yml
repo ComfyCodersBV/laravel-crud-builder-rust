@@ -156,6 +156,7 @@ demo-generated:
     - cargo run --locked -- key:generate
     - cargo run --locked -- migrate
     - cargo run --locked -- make:crud Article --model=Article --pages --destroy --force
+    - cargo run --locked -- crud-builder:install
     - git diff --exit-code -- .
     - test -z "$(git status --porcelain -- .)"
     - cargo check --locked

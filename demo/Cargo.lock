@@ -3753,6 +3753,7 @@ name = "tranquil-tools-crud-builder"
 version = "0.1.0"
 dependencies = [
  "laravel-rust",
+ "regex",
  "serde_json",
  "tranquil-tools-form-builder",
  "tranquil-tools-table-builder",
