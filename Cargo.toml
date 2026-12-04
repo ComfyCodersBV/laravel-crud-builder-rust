@@ -32,6 +32,7 @@ features = ["sqlite"]
 
 [dependencies]
 laravel-rust = { version = "=0.1.5", default-features = false, features = ["database"] }
+regex = "1.13.2"
 serde_json = { version = "1.0.154", features = ["preserve_order"] }
 tranquil-tools-form-builder = { version = "0.1.0", git = "https://gitlab.comfycoders.nl/tranquil-tools/laravel-form-builder-rust.git", tag = "0.1.0" }
 tranquil-tools-table-builder = { version = "0.1.0", git = "https://gitlab.comfycoders.nl/tranquil-tools/laravel-table-builder-rust.git", tag = "0.1.0" }

@@ -2,6 +2,7 @@ mod app_models;
 mod command;
 mod detection;
 mod generator;
+mod install;
 mod naming;
 mod resource;
 mod rust_source;
@@ -16,6 +17,7 @@ pub use detection::{
     TABLE_EXCLUDED_COLUMNS, is_integer_type, is_relation_column, is_sortable_type,
 };
 pub use generator::{Crud, InputField, Stubs, page_contents};
+pub use install::{Frontend, InstallMessage, MessageLevel, NpmPackage, install_frontend};
 pub use resource::ResourceNames;
 pub use translations::{TRANSLATIONS_PROP, crud_translation, translate, translations};
 pub use type_name::normalize_type_name;
