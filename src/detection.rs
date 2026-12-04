@@ -388,6 +388,8 @@ fn search_columns(columns: &[SchemaColumn]) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::{FieldKind, SchemaColumn, is_relation_column};
+    use crate::type_name::{column_type, normalize_type_name};
+    use laravel::db::Driver;
 
     #[test]
     fn name_heuristics_win_over_the_column_type() {
@@ -426,6 +428,29 @@ mod tests {
         assert_eq!(column("tinyint(1) unsigned").field_type_name(), "boolean");
         assert_eq!(column("tinyint").field_type_name(), "tinyint");
         assert_eq!(column("tinyint(4)").field_type_name(), "tinyint");
+    }
+
+    #[test]
+    fn the_column_type_is_read_per_driver_before_the_boolean_check() {
+        let column = |driver: Driver, reported: &str| SchemaColumn {
+            name: "flag".to_owned(),
+            type_name: normalize_type_name(driver, reported),
+            column_type: column_type(driver, reported),
+            nullable: false,
+        };
+
+        let sqlite = column(Driver::Sqlite, "TINYINT(1)");
+
+        assert_eq!(sqlite.column_type, "tinyint(1)");
+        assert_eq!(sqlite.field_type_name(), "boolean");
+        assert_eq!(
+            column(Driver::MySql, "tinyint(1) unsigned").field_type_name(),
+            "boolean"
+        );
+        assert_eq!(
+            column(Driver::MySql, "tinyint(4)").field_type_name(),
+            "tinyint"
+        );
     }
 
     #[test]
