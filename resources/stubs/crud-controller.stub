@@ -43,7 +43,7 @@ pub async fn create(request: Request) -> laravel::Result<Page> {
         "{{ formPage }}",
         props! {
             form => form,
-            title => "Create {{ singularTitle }}",
+            title => crud_translation("create_title", "{{ singularTitle }}").await,
         },
     ))
 }
@@ -55,7 +55,9 @@ pub async fn store(request: Request) -> laravel::Result<Redirect> {
 
     laravel::model::create!({{ modelClass }} { ..input }).await?;
 
-    inertia::flash("success", "{{ singularTitle }} created.")?;
+    let flash_message = crud_translation("created", "{{ singularTitle }}").await;
+
+    inertia::flash("success", flash_message)?;
 
     Ok(redirect!(index))
 }
@@ -75,7 +77,7 @@ pub async fn edit({{ modelVariable }}: {{ modelClass }}, request: Request) -> la
         "{{ formPage }}",
         props! {
             form => form,
-            title => "Edit {{ singularTitle }}",{{ destroyRoute }}
+            title => crud_translation("edit_title", "{{ singularTitle }}").await,{{ destroyRoute }}
         },
     ))
 }
@@ -87,7 +89,9 @@ pub async fn update(mut {{ modelVariable }}: {{ modelClass }}, request: Request)
 
     laravel::model::update!({{ modelVariable }} { ..input }).await?;
 
-    inertia::flash("success", "{{ singularTitle }} updated.")?;
+    let flash_message = crud_translation("updated", "{{ singularTitle }}").await;
+
+    inertia::flash("success", flash_message)?;
 
     Ok(redirect!(index))
 }
@@ -95,7 +99,9 @@ pub async fn update(mut {{ modelVariable }}: {{ modelClass }}, request: Request)
 pub async fn destroy({{ modelVariable }}: {{ modelClass }}) -> laravel::Result<Redirect> {
     {{ modelVariable }}.delete().await?;
 
-    inertia::flash("success", "{{ singularTitle }} deleted.")?;
+    let flash_message = crud_translation("deleted", "{{ singularTitle }}").await;
+
+    inertia::flash("success", flash_message)?;
 
     Ok(redirect!(index))
 }

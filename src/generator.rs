@@ -44,7 +44,7 @@ const DEFAULT_STUBS: [(&str, &str); 6] = [
 
 const RESERVING_STUBS: [&str; 2] = [CONTROLLER_STUB, TABLE_STUB];
 
-const GENERATED_IDENTIFIERS: [&str; 19] = [
+const GENERATED_IDENTIFIERS: [&str; 20] = [
     "Column",
     "Date",
     "DateTime",
@@ -62,6 +62,7 @@ const GENERATED_IDENTIFIERS: [&str; 19] = [
     "Time",
     "Uuid",
     "Value",
+    "crud_translation",
     "inertia",
     "props",
 ];
@@ -316,6 +317,7 @@ impl Crud<'_> {
                 &["self".to_owned(), "Page".to_owned(), "props".to_owned()],
             ),
             "use laravel::prelude::*;".to_owned(),
+            "use tranquil_tools_crud_builder::crud_translation;".to_owned(),
             use_statement(
                 "tranquil_tools_form_builder",
                 &["FormDefinition".to_owned()],
