@@ -284,7 +284,9 @@ fn is_valid_model(model: &str, names: &ResourceNames, reserved: &[String]) -> bo
     is_identifier(model)
         && model.starts_with(|first: char| first.is_ascii_uppercase())
         && field_identifier(&model_parameter(model)).is_some()
-        && !reserved.iter().any(|name| name == model)
+        && !reserved
+            .iter()
+            .any(|name| name == model || *name == model_parameter(model))
         && ![&names.form_class, &names.table_class, &names.input_class].contains(&&model.to_owned())
 }
 

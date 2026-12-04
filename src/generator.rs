@@ -42,39 +42,27 @@ const DEFAULT_STUBS: [(&str, &str); 6] = [
     ),
 ];
 
-const RUST_STUBS: [&str; 3] = [CONTROLLER_STUB, FORM_STUB, TABLE_STUB];
+const RESERVING_STUBS: [&str; 2] = [CONTROLLER_STUB, TABLE_STUB];
 
-const GENERATED_IDENTIFIERS: [&str; 30] = [
-    "Color",
+const GENERATED_IDENTIFIERS: [&str; 18] = [
     "Column",
     "Date",
     "DateTime",
     "Decimal",
-    "Email",
-    "FormConfig",
-    "FormDefinition",
     "Map",
-    "Number",
+    "Option",
     "Page",
-    "Password",
     "Redirect",
     "Request",
     "RowLink",
-    "Select",
     "String",
-    "Submit",
     "Table",
     "TableDefinition",
-    "Text",
-    "Textarea",
     "Time",
-    "Toggle",
     "Uuid",
     "Value",
-    "bool",
-    "f64",
-    "i64",
     "inertia",
+    "props",
 ];
 
 const EMPTY_TABLE_COLUMN: (&str, &str) = ("id", "ID");
@@ -126,9 +114,13 @@ impl Stubs {
 
     #[must_use]
     pub fn identifiers(&self) -> Vec<String> {
-        RUST_STUBS
+        RESERVING_STUBS
             .iter()
-            .flat_map(|name| identifiers(&without_placeholders(self.get(name))))
+            .flat_map(|name| {
+                identifiers(&without_string_literals(&without_placeholders(
+                    self.get(name),
+                )))
+            })
             .chain(
                 GENERATED_IDENTIFIERS
                     .iter()
@@ -136,6 +128,14 @@ impl Stubs {
             )
             .collect()
     }
+}
+
+fn without_string_literals(source: &str) -> String {
+    source
+        .split('"')
+        .step_by(2)
+        .collect::<Vec<&str>>()
+        .join(" ")
 }
 
 fn without_placeholders(stub: &str) -> String {

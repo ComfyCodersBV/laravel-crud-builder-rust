@@ -322,7 +322,16 @@ async fn it_refuses_names_that_would_not_compile(app: Application) {
             .assert_error_output_contains("is not a valid resource name");
     }
 
-    for model in ["Table", "Request", "type", "Article-Model", "ArticleForm"] {
+    for model in [
+        "Table",
+        "Request",
+        "Input",
+        "Inertia",
+        "Option",
+        "type",
+        "Article-Model",
+        "ArticleForm",
+    ] {
         app.command(&format!(
             "make:crud Article --model={model} --pages --destroy"
         ))
@@ -333,6 +342,27 @@ async fn it_refuses_names_that_would_not_compile(app: Application) {
 
     assert!(!project.exists("src"));
     assert!(!project.exists("resources"));
+}
+
+#[laravel::test(app = project_app)]
+async fn it_accepts_names_that_only_the_form_or_a_text_uses(app: Application) {
+    let project = Project::current();
+
+    for (name, model) in [("Email", "Email"), ("Create", "Article")] {
+        app.command(&format!(
+            "make:crud {name} --model={model} --pages --destroy"
+        ))
+        .await
+        .assert_exit_code(0);
+    }
+
+    app.command("make:crud Article --model=Create --pages --destroy")
+        .await
+        .assert_exit_code(1)
+        .assert_error_output_contains("is not a valid model name");
+
+    assert!(project.exists("src/http/handlers/emails.rs"));
+    assert!(project.exists("src/http/handlers/creates.rs"));
 }
 
 #[laravel::test(app = project_app)]
