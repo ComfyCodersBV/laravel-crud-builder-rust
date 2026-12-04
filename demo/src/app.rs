@@ -1,6 +1,6 @@
 use laravel::foundation::ApplicationBuilder;
 use laravel::{Application, inertia};
-use tranquil_tools_crud_builder::MakeCrud;
+use tranquil_tools_crud_builder::{InstallCrudBuilder, MakeCrud};
 use tranquil_tools_form_builder::FormBuilderServiceProvider;
 use tranquil_tools_table_builder::TableBuilderServiceProvider;
 
@@ -15,6 +15,7 @@ pub fn configure() -> ApplicationBuilder {
         })
         .with_commands(|commands, _| {
             commands.add::<MakeCrud>();
+            commands.add::<InstallCrudBuilder>();
         })
         .with_migrations(laravel::db::migrations!("database/migrations"))
         .with_routing(|routing, _| {

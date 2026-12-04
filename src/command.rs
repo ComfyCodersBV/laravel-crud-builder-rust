@@ -353,7 +353,7 @@ async fn detect_schema(
     Some(schema)
 }
 
-fn pages_directory(base_path: &Path) -> &'static str {
+pub(crate) fn pages_directory(base_path: &Path) -> &'static str {
     PAGES_DIRECTORIES
         .into_iter()
         .find(|directory| base_path.join("resources/js").join(directory).is_dir())

@@ -1,0 +1,150 @@
+{
+    "vite-alias-block": {
+        "vite.config.ts": "import { defineConfig } from 'vite';\nimport laravel from 'laravel-vite-plugin';\n\nexport default defineConfig({\n    plugins: [laravel()],\n    resolve: {\n        alias: {\n            '@': '/resources/js',\n        },\n    },\n});\n"
+    },
+    "vite-no-resolve-block": {
+        "vite.config.ts": "import { defineConfig } from 'vite';\n\nexport default defineConfig({\n    plugins: [],\n});\n",
+        "package.json": "{\"dependencies\": {\"@lucide/vue\": \"^1.17.0\"}}"
+    },
+    "vite-node-url-import": {
+        "vite.config.ts": "import { URL } from 'node:url';\nimport { defineConfig } from 'vite';\n\nexport default defineConfig({\n    plugins: [],\n});\n"
+    },
+    "vite-double-quoted-url-import": {
+        "vite.config.js": "import { defineConfig } from \"vite\";\nimport {pathToFileURL} from \"url\"\n\nexport default defineConfig({\n    plugins: [],\n});\n"
+    },
+    "vite-file-url-to-path-imported": {
+        "vite.config.ts": "import { fileURLToPath, URL } from 'node:url';\nimport { defineConfig } from 'vite';\n\nexport default defineConfig({\n    resolve: {\n        alias: {\n            '@': fileURLToPath(new URL('./resources/js', import.meta.url)),\n        },\n    },\n});\n"
+    },
+    "vite-dirname-aliases": {
+        "vite.config.js": "import path from 'node:path';\nimport { defineConfig } from 'vite';\n\nexport default defineConfig({\n    resolve: {\n        alias: {\n            '@form-builder': path.resolve(__dirname, 'vendor/tranquil-tools/laravel-vue-form-builder/resources/js'),\n            '@table-builder': path.resolve(__dirname, 'vendor/tranquil-tools/laravel-vue-table-builder/resources/js'),\n        },\n    },\n});\n"
+    },
+    "vite-without-define-config": {
+        "vite.config.ts": "export default {\n    plugins: [],\n};\n",
+        "tsconfig.json": "{\n    \"include\": []\n}\n"
+    },
+    "vite-lucide-alias-kept": {
+        "vite.config.ts": "import { defineConfig } from 'vite';\n\nexport default defineConfig({\n    resolve: {\n        alias: {\n            'lucide-vue-next': '@lucide/vue',\n        },\n    },\n    plugins: [],\n});\n",
+        "package.json": "{\"dependencies\": {\"@lucide/vue\": \"^1.17.0\"}}"
+    },
+    "vite-only-lucide-vue-next": {
+        "vite.config.ts": "import { defineConfig } from 'vite';\n\nexport default defineConfig({\n    plugins: [],\n});\n",
+        "package.json": "{\"devDependencies\": {\"lucide-vue-next\": \"^1.0\"}}"
+    },
+    "vite-one-alias-present": {
+        "vite.config.mjs": "import { fileURLToPath } from 'node:url';\nimport { defineConfig } from 'vite';\n\nexport default defineConfig({\n    resolve: {\n        alias: {\n            \"@form-builder\": fileURLToPath(new URL('./somewhere/else', import.meta.url)),\n        },\n    },\n});\n"
+    },
+    "vite-resolve-without-alias": {
+        "vite.config.ts": "import { defineConfig } from 'vite';\n\nexport default defineConfig({\n    resolve: {\n        dedupe: ['vue'],\n    },\n});\n"
+    },
+    "vite-resolve-and-alias-on-one-line": {
+        "vite.config.ts": "import { defineConfig } from 'vite';\n\nexport default defineConfig({\n    resolve: { alias: {\n        '@': '/resources/js',\n    } },\n});\n"
+    },
+    "vite-without-imports": {
+        "vite.config.mts": "export default defineConfig({\n    plugins: [],\n});\n"
+    },
+    "vite-tab-indented-alias-block": {
+        "vite.config.ts": "import { defineConfig } from 'vite';\n\nexport default defineConfig({\n\tresolve: {\n\t\talias: {\n\t\t\t'@': '/resources/js',\n\t\t},\n\t},\n});\n"
+    },
+    "vite-multi-line-import": {
+        "vite.config.ts": "import {\n    defineConfig,\n    lazyPlugins,\n} from 'vite-plus';\nimport vue from '@vitejs/plugin-vue'\n\nexport default defineConfig({\n    plugins: lazyPlugins(() => [vue()]),\n});\n"
+    },
+    "vite-starter-kit": {
+        "package.json": "{\"type\": \"module\", \"dependencies\": {\"@lucide/vue\": \"^1.17.0\"}}",
+        "vite.config.ts": "import vue from '@vitejs/plugin-vue';\nimport { defineConfig, lazyPlugins } from 'vite-plus';\n\nexport default defineConfig({\n    plugins: lazyPlugins(() => [vue()]),\n});\n",
+        "tsconfig.json": "{\n    \"compilerOptions\": {\n        \"paths\": {\n            \"@/*\": [\"./resources/js/*\"]\n        }\n    }\n}\n",
+        "resources/css/app.css": "@import 'tailwindcss';\n\n@source '../../storage/framework/views/*.php';\n",
+        "resources/js/app.ts": "void createInertiaApp({\n    layout: () => null,\n});\n"
+    },
+    "vite-crlf-line-endings": {
+        "vite.config.ts": "import { defineConfig } from 'vite';\r\n\r\nexport default defineConfig({\r\n    resolve: {\r\n        alias: {\r\n            '@': '/resources/js',\r\n        },\r\n    },\r\n});\r\n"
+    },
+    "vite-import-meta-dirname": {
+        "vite.config.ts": "import path from 'node:path';\nimport { defineConfig } from 'vite';\n\nexport default defineConfig({\n    resolve: {\n        alias: {\n            '@form-builder': path.resolve(import.meta.dirname, '../../laravel-vue-form-builder/resources/js'),\n            '@table-builder': path.resolve(import.meta.dirname, '../../laravel-vue-table-builder/resources/js'),\n        },\n    },\n});\n"
+    },
+    "tsconfig-paths-with-comments": {
+        "tsconfig.json": "{\n    \"compilerOptions\": {\n        // \"baseUrl\": \"./\",                     /* Specify the base directory. */\n        \"paths\": {\n            /* Re-map imports. */ \"@/*\": [\n                \"./resources/js/*\"\n            ]\n        },\n        \"strict\": true\n    },\n    \"include\": [\"resources/js/**/*.ts\"]\n}"
+    },
+    "tsconfig-commented-out-paths": {
+        "tsconfig.json": "{\n  \"compilerOptions\": {\n    // \"paths\": {},\n    \"strict\": true\n  }\n}\n"
+    },
+    "tsconfig-empty-paths": {
+        "tsconfig.json": "{\n    \"compilerOptions\": {\n        \"paths\": {}\n    }\n}\n"
+    },
+    "tsconfig-wildcard-path": {
+        "tsconfig.json": "{\n    \"compilerOptions\": {\n        \"paths\": {\n            \"@form-builder/*\": [\"./vendor/tranquil-tools/laravel-vue-form-builder/resources/js/*\"]\n        }\n    }\n}"
+    },
+    "tsconfig-without-compiler-options": {
+        "tsconfig.json": "{\n    \"include\": []\n}\n"
+    },
+    "tsconfig-without-paths": {
+        "tsconfig.json": "{\n  \"compilerOptions\": {\n    \"strict\": true\n  }\n}\n"
+    },
+    "tsconfig-trailing-comma": {
+        "tsconfig.json": "{\n    \"compilerOptions\": {\n        \"paths\": {\n            \"@/*\": [\"./resources/js/*\"],\n        },\n    },\n}\n"
+    },
+    "tsconfig-tab-indented": {
+        "tsconfig.json": "{\n\t\"compilerOptions\": {\n\t\t\"paths\": {\n\t\t\t\"@/*\": [\"./resources/js/*\"]\n\t\t}\n\t}\n}\n"
+    },
+    "tsconfig-all-paths-present": {
+        "tsconfig.json": "{\n    \"compilerOptions\": {\n        \"paths\": {\n            \"@form-builder/types/*\": [\"x\"],\n            \"@form-builder/composables/*\": [\"x\"],\n            \"@table-builder/*\": [\"x\"]\n        }\n    }\n}\n"
+    },
+    "tsconfig-braces-and-quotes-in-strings": {
+        "tsconfig.json": "{\n    \"compilerOptions\": {\n        \"paths\": {\n            \"@/*\": [\"./resources/{js}/\\\"quoted\\\"/*\"],\n            \"//\": [\"/* not a comment */\"]\n        }\n    }\n}\n"
+    },
+    "tsconfig-paths-in-block-comment": {
+        "tsconfig.json": "{\n    /* \"paths\": { */\n    \"compilerOptions\": {\n        \"strict\": true\n    }\n}\n"
+    },
+    "tsconfig-unclosed-paths": {
+        "tsconfig.json": "{\n    \"compilerOptions\": {\n        \"paths\": {\n            \"@/*\": [\"./resources/js/*\"]\n"
+    },
+    "tsconfig-single-line": {
+        "tsconfig.json": "{\"compilerOptions\":{\"paths\":{\"@/*\":[\"./resources/js/*\"]}}}"
+    },
+    "app-css-import-only": {
+        "resources/css/app.css": "@import 'tailwindcss';\n"
+    },
+    "app-css-one-source": {
+        "resources/css/app.css": "@import 'tailwindcss';\n\n@source '../../storage/framework/views/*.php';\n\n@theme {\n}\n"
+    },
+    "app-css-several-sources": {
+        "resources/css/app.css": "@import 'tailwindcss';\n\n@source '../views';\n@source '../../storage/framework/views/*.php';\n@custom-variant dark (&:is(.dark *));\n"
+    },
+    "app-css-all-sources-present": {
+        "resources/css/app.css": "@import 'tailwindcss';\n@source '../../vendor/tranquil-tools/laravel-vue-crud-builder/resources/js/**/*.vue';\n@source '../../vendor/tranquil-tools/laravel-vue-form-builder/resources/js/**/*.vue';\n@source '../../vendor/tranquil-tools/laravel-vue-table-builder/resources/js/**/*.vue';\n"
+    },
+    "app-css-form-builder-present": {
+        "resources/css/app.css": "@import 'tailwindcss';\n\n@source '../../../../laravel-vue-form-builder/resources/js/**/*.vue';\n"
+    },
+    "app-css-empty": {
+        "resources/css/app.css": ""
+    },
+    "app-css-source-without-newline": {
+        "resources/css/app.css": "@import 'tailwindcss';\n@source '../views';"
+    },
+    "app-css-source-in-comment": {
+        "resources/css/app.css": "/* uses @source below */\n@import 'tailwindcss';\n"
+    },
+    "app-css-bare-source-line": {
+        "resources/css/app.css": "@source\n@source '../views';\n"
+    },
+    "inertia-layout-callback": {
+        "resources/js/app.ts": "import { createInertiaApp } from '@inertiajs/vue3';\nimport AppLayout from '@/layouts/AppLayout.vue';\n\nvoid createInertiaApp({\n    layout: (name) => (name === 'Welcome' ? null : AppLayout),\n});\n"
+    },
+    "inertia-no-layout": {
+        "resources/js/app.js": "import { createInertiaApp } from '@inertiajs/vue3';\n\ncreateInertiaApp({\n    resolve: (name) => resolvePageComponent(`./pages/${name}.vue`, import.meta.glob('./pages/**/*.vue')),\n});\n"
+    },
+    "inertia-page-layout-assignment": {
+        "resources/js/inertia.ts": "createInertiaApp({\n    resolve: (name) => {\n        const page = pages[name];\n        page.default.layout ??= AppLayout;\n        return page;\n    },\n});\n",
+        "resources/js/app.ts": "createInertiaApp({});\n"
+    },
+    "inertia-playout-is-no-layout": {
+        "resources/js/app.ts": "createInertiaApp({ playout: 1 });\n"
+    },
+    "tsconfig-string-ending-in-backslash": {
+        "tsconfig.json": "{\n    \"compilerOptions\": {\n        \"paths\": {\n            \"@/*\": [\"./js\\\\\"]\n        },\n        \"strict\": true\n    }\n}\n"
+    },
+    "tsconfig-comment-opening-with-slash": {
+        "tsconfig.json": "{\n    /*/ \"paths\": {} */\n    \"compilerOptions\": {\n        \"strict\": true\n    }\n}\n"
+    },
+    "empty-project": {}
+}

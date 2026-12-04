@@ -2,7 +2,7 @@
 
 A [Laravel Rust](https://laravel.com/rust/docs) port of [`tranquil-tools/laravel-vue-crud-builder`](https://gitlab.comfycoders.nl/tranquil-tools/laravel-vue-crud-builder). Its `make:crud` command generates the handlers, form, table and Vue pages of a CRUD resource, as the PHP package's `make:crud` does, built on [`tranquil-tools-form-builder`](https://gitlab.comfycoders.nl/tranquil-tools/laravel-form-builder-rust) and [`tranquil-tools-table-builder`](https://gitlab.comfycoders.nl/tranquil-tools/laravel-table-builder-rust). It reads the database table of the model and detects the form fields and table columns as PHP does.
 
-The `crud-builder:install` command, which sets up the Vue side, follows.
+Its `crud-builder:install` command sets up the Vue side of the application, as the PHP package's `crud-builder:install` does.
 
 ## Installation
 
@@ -18,7 +18,7 @@ Your application enables the database driver of `laravel-rust`, so no feature is
 Laravel Rust has no package discovery, so the application registers the command, and the providers of the form and table builder:
 
 ```rust
-use tranquil_tools_crud_builder::MakeCrud;
+use tranquil_tools_crud_builder::{InstallCrudBuilder, MakeCrud};
 use tranquil_tools_form_builder::FormBuilderServiceProvider;
 use tranquil_tools_table_builder::TableBuilderServiceProvider;
 
@@ -29,6 +29,7 @@ Application::configure()
     })
     .with_commands(|commands, _| {
         commands.add::<MakeCrud>();
+        commands.add::<InstallCrudBuilder>();
     })
 ```
 
@@ -57,7 +58,31 @@ impl inertia::Middleware for HandleInertiaRequests {
 
 Laravel Rust has no application locale or translator. The locale is the one of the form builder, set with `FormBuilderServiceProvider::new().locale("nl")`, `en` by default, as the form builder uses it for its own lines. `translate(locale, key, name)` returns a line with its `:name` filled in, as Laravel's `__('vue-crud-builder::crud.created', ['name' => 'Article'])` does, also `:Name` and `:NAME`. `crud_translation(key, name)` does the same in the locale of the form builder. A key the crate does not have returns `vue-crud-builder::crud.{key}`, as Laravel returns a missing key.
 
-The pages import `@form-builder` and `@table-builder`, the Vue sources of `laravel-vue-form-builder` and `laravel-vue-table-builder`, as the PHP installer sets them up. Until `crud-builder:install` is ported, add those aliases to `vite.config.ts` by hand, as `demo/vite.config.ts` does.
+The pages import `@form-builder` and `@table-builder`, the Vue sources of `laravel-vue-form-builder` and `laravel-vue-table-builder`. `crud-builder:install` sets those up.
+
+## Installing the Vue side
+
+A Laravel Rust application has no Composer `vendor/` directory, so the Vue sources of the builders come from npm. They are not on the npm registry: install them from their Git repositories on GitHub. Add `#` and a tag to pin a version, such as `github:ComfyCodersBV/laravel-vue-form-builder#1.29.3`:
+
+```shell
+npm install reka-ui @lucide/vue github:ComfyCodersBV/laravel-vue-form-builder github:ComfyCodersBV/laravel-vue-table-builder
+cargo run -- crud-builder:install
+```
+
+npm puts them in `node_modules/@tranquil-tools/laravel-vue-form-builder` and `node_modules/@tranquil-tools/laravel-vue-table-builder`. The installer:
+
+1. Adds the `@form-builder` and `@table-builder` aliases to the Vite config, resolved with `fileURLToPath(new URL('./node_modules/@tranquil-tools/…/resources/js', import.meta.url))`
+2. Adds the matching `paths` to `tsconfig.json`, such as `"@form-builder/types/*": ["./node_modules/@tranquil-tools/laravel-vue-form-builder/resources/js/types/*"]`
+3. Adds an `@source` line for each builder to `resources/css/app.css`, such as `@source '../../node_modules/@tranquil-tools/laravel-vue-form-builder/resources/js/**/*.vue';`
+4. Warns when `@lucide/vue` is not in `package.json`, and when an alias points into `node_modules` while its package is not in `package.json`, with the `npm install` line to run
+5. Checks the Inertia entry file for a layout setup and tells you when there is none
+6. Tells you how to get the shared `Crud/` pages when `Crud/Index.vue` does not exist
+
+The patches are those of PHP, with the same messages: the first of `vite.config.ts`, `vite.config.js`, `vite.config.mjs` and `vite.config.mts` gets the missing aliases in its `resolve.alias` block, or a new `resolve` block in `defineConfig({`, and `fileURLToPath` is imported from `node:url`. A `tsconfig.json` gets the missing entries in `compilerOptions.paths`, with its comments kept, and a wildcard such as `"@form-builder/*"` counts as present. An `@source` line goes after the first block of `@source` lines, or at the end of the file. The Inertia entry file is the first of `resources/js/inertia.ts`, `inertia.js`, `app.ts` and `app.js`, and is never changed.
+
+Each step only adds what is missing, so a second run changes nothing. An alias, path or `@source` that is already there is never changed, so an application that resolves the builders from somewhere else, such as the sibling checkouts of the demo, keeps its own. A step whose file is missing or has a shape the installer does not know is skipped with a warning, such as `Could not auto-inject Vite aliases into vite.config.ts. Add them manually (see docs).`, and you add the lines above by hand. A missing `tsconfig.json` is skipped without a message. The command exits with `0`, also after such a warning. Only a file it cannot read as UTF-8 or cannot write stops it with an error.
+
+`install_frontend(base_path, &Frontend::node_modules())` runs the same steps and returns the messages, for use outside the command. `Frontend` holds the aliases, paths, `@source` lines and npm packages to check.
 
 ## Generating a CRUD resource
 
@@ -92,7 +117,7 @@ cargo run -- make:crud Article --model=Article --pages --destroy
 | `resources/js/pages/Articles/Show.vue` | The detail page |
 | `resources/js/pages/Articles/Form.vue` | The create and edit page |
 
-The Vue pages are the same files PHP 1.9.0 generates, byte for byte. With the shared style no pages are generated, and the handlers render `Crud/Index`, `Crud/Show` and `Crud/Form`. The command warns when `Crud/Index.vue` does not exist yet. This crate ships no shared pages: until `crud-builder:install` is ported, copy them from the PHP package `tranquil-tools/laravel-vue-crud-builder`. The pages directory is `resources/js/pages`, or `resources/js/Pages` when the application has that one.
+The Vue pages are the same files PHP 1.9.0 generates, byte for byte. With the shared style no pages are generated, and the handlers render `Crud/Index`, `Crud/Show` and `Crud/Form`. The command warns when `Crud/Index.vue` does not exist yet. This crate ships no shared pages: copy `resources/js/pages/Crud` of the PHP package `tranquil-tools/laravel-vue-crud-builder` into your pages directory. `crud-builder:install` reminds you while they are missing. The pages directory is `resources/js/pages`, or `resources/js/Pages` when the application has that one.
 
 Laravel Rust has no module discovery, so the command prints what to register by hand:
 
@@ -338,7 +363,16 @@ The script writes `tests/fixtures/php-schema-{driver}.json`. Run the Rust tests 
 php /path/to/this/crate/tests/fixtures/dump-php-crud.php
 ```
 
-The CI pipeline dumps it again from PHP and compares that as well. Its `demo-generated` job runs `make:crud` into the demo app, fails when the result differs from the committed files, compiles it and runs its tests.
+The CI pipeline dumps it again from PHP and compares that as well. Its `demo-generated` job runs `make:crud` and `crud-builder:install` in the demo app, fails when the result differs from the committed files, compiles it and runs its tests.
+
+`tests/fixtures/dump-php-install.php` runs the Vite, `tsconfig.json`, `app.css` and Inertia layout steps of PHP's `crud-builder:install` on each project of `tests/fixtures/install-cases.json`: configs that are already patched, have no `resolve` or `paths` block, use `__dirname`, tabs, CRLF line endings or comments, or cannot be patched. It writes the patched files and the messages to `tests/fixtures/php-install.json`. The tests run the Rust steps with the `vendor/` targets of PHP on the same projects and compare both, with 0 differences. The patchers live in `tranquil-tools/laravel-vue-form-builder`, so the fixture pins that package as well:
+
+```shell
+composer require "tranquil-tools/laravel-vue-crud-builder:1.9.0" "tranquil-tools/laravel-vue-form-builder:1.29.3"
+php /path/to/this/crate/tests/fixtures/dump-php-install.php
+```
+
+The patches follow PHP also where PHP gets a file wrong. A `tsconfig.json` string that ends in an escaped backslash, such as `"./js\\"`, makes the `paths` block look unclosed, so the paths are not added and you get the warning. A block comment that opens with `/*/` is taken as closed right away, so `/*/ "paths": {} */` gets the paths inside the comment. A Vite config with CRLF line endings gets the new lines with LF endings.
 
 ## Differences with PHP
 
@@ -352,6 +386,10 @@ The CI pipeline dumps it again from PHP and compares that as well. Its `demo-gen
 - `--model=` with an empty value skips the schema detection. In PHP an empty answer to the model question does that. Laravel Rust gives the default for an empty answer, so in Rust the prompt cannot skip it.
 - Without a `pages` or `Pages` directory, the pages go to `resources/js/pages`, as Laravel Rust's Inertia starter has it. PHP then looks at the Blade root view and falls back to `Pages`.
 - There is no `pages` config either: the page style is asked, or set with `--shared` or `--pages`.
+- `crud-builder:install` points the aliases, paths and `@source` lines at `node_modules/@tranquil-tools/…` instead of `vendor/tranquil-tools/…`, and its `__dirname` warning suggests a `./node_modules/…` path.
+- `crud-builder:install` adds no `@source` line for `laravel-vue-crud-builder`: a Rust application does not install that package, it copies the shared pages into its own pages directory, which Tailwind already scans.
+- `crud-builder:install` publishes no config, as this crate has none, and warns when a builder package that an alias points at is not in `package.json`. PHP gets the builders from Composer, so it has no such check.
+- `crud-builder:install` tells you to copy the shared pages where PHP tells you to run `vendor:publish --tag=crud-builder-pages`.
 - The translated titles and flash messages follow the locale of the form builder, where PHP follows the locale of the application, which a middleware can set per request. Laravel Rust has neither an application locale nor a translator.
 
 ## Laravel Rust gaps
@@ -363,6 +401,8 @@ These parts of PHP's `make:crud` have no Laravel Rust counterpart, so the crate 
 - No form requests: the handlers validate with the form.
 - No async options in the form builder: the form struct carries the options, loaded beforehand.
 - A prompt default cannot be cleared: an empty answer gives the default.
+- No `vendor:publish` and no package config: `crud-builder:install` publishes nothing, and the shared Crud pages are copied by hand.
+- No Composer `vendor/` directory with the Vue sources: the application installs the builders from Git with npm.
 - `laravel-rust`'s database needs a driver feature, so this crate builds on its own only with `sqlite`, `mysql` or `postgres`.
 
 ## Demo
@@ -381,6 +421,8 @@ cargo run -- serve
 ```
 
 The Vue pages import the Vue sources of `laravel-vue-form-builder` and `laravel-vue-table-builder`. `vite.config.ts` looks for them next to this repository, in `../laravel-vue-form-builder` and `../laravel-vue-table-builder`, or in the directories of `VUE_FORM_BUILDER_PATH` and `VUE_TABLE_BUILDER_PATH`. The `@source` lines of `resources/css/app.css` use the sibling directories only. Its `Article` model has columns of each field type, a keyword column `type` and a relation without a model, `editor_id`, so the CI build compiles each kind of generated code.
+
+The demo registers `crud-builder:install` too. Its aliases and `@source` lines point at the sibling checkouts, so the command keeps them and changes no file: CI runs it and checks that. It only reports that the demo has no Inertia layout and uses no shared pages.
 
 `demo/tests/translations.rs` runs the generated handlers with the Dutch locale and checks their titles and flash messages. Run it with `cargo test` in `demo/`.
 

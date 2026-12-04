@@ -29,3 +29,9 @@ All notable changes to `tranquil-tools-crud-builder` will be documented in this 
 * A demo app in `demo/` with a generated `Article` resource, on port 8124. CI generates it again and compiles it.
 * The generated handlers translate their create and edit titles and their `created`, `updated` and `deleted` flash messages, as PHP crud-builder 1.9.0 does, so a Dutch application gets `Article aanmaken` and `Article aangemaakt.`. They follow the locale of the form builder, as Laravel Rust has no application locale.
 * `translate(locale, key, name)` fills in `:name` as Laravel's `__()` does, and `crud_translation(key, name)` translates in the locale of the form builder.
+* The `crud-builder:install` command sets up the Vue side, as PHP crud-builder 1.9.0's installer does: the `@form-builder` and `@table-builder` Vite aliases, the matching `tsconfig.json` paths, the Tailwind `@source` lines in `resources/css/app.css`, the `@lucide/vue` check and the Inertia layout report. It only adds what is missing, keeps aliases that point elsewhere, and warns and skips a file it cannot patch.
+* The aliases, paths and `@source` lines point at `node_modules/@tranquil-tools/laravel-vue-form-builder` and `laravel-vue-table-builder`, installed from Git with npm, as a Laravel Rust application has no `vendor/`. The command warns with the `npm install` line when such a package is not in `package.json`.
+* The command publishes no config, as the crate has none, adds no `@source` for `laravel-vue-crud-builder` and tells you to copy the shared `Crud/` pages while they are missing.
+* `install_frontend` runs the same steps for a `Frontend` of aliases, paths, sources and packages, and returns the messages.
+* The patched files and messages match PHP 1.9.0 on 47 projects dumped by `tests/fixtures/dump-php-install.php`, also in CI. The crate depends on `regex` for this.
+* The demo registers `crud-builder:install`, and CI checks that it changes no file there.

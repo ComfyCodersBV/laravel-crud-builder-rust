@@ -5,6 +5,7 @@ stages:
 
 variables:
   PHP_CRUD_BUILDER_VERSION: "1.9.0"
+  PHP_VUE_FORM_BUILDER_VERSION: "1.29.3"
   PHP_LARAVEL_VERSION: "13.45.0"
   PHP_TESTBENCH_VERSION: "11.3.1"
   PHP_TESTBENCH_CORE_VERSION: "11.6.2"
@@ -78,6 +79,18 @@ php-fixture-crud:
       - php-crud.json
     expire_in: 1 week
 
+php-fixture-install:
+  extends: .php-fixture
+  script:
+    - mkdir -p /tmp/php-fixture
+    - cd /tmp/php-fixture
+    - composer require --no-interaction --no-progress "laravel/framework:$PHP_LARAVEL_VERSION" "orchestra/testbench:$PHP_TESTBENCH_VERSION" "orchestra/testbench-core:$PHP_TESTBENCH_CORE_VERSION" "tranquil-tools/laravel-vue-crud-builder:$PHP_CRUD_BUILDER_VERSION" "tranquil-tools/laravel-vue-form-builder:$PHP_VUE_FORM_BUILDER_VERSION"
+    - php "$CI_PROJECT_DIR/tests/fixtures/dump-php-install.php" "$CI_PROJECT_DIR/php-install.json"
+  artifacts:
+    paths:
+      - php-install.json
+    expire_in: 1 week
+
 php-fixture-mysql:
   extends:
     - .php-fixture
@@ -143,6 +156,7 @@ demo-generated:
     - cargo run --locked -- key:generate
     - cargo run --locked -- migrate
     - cargo run --locked -- make:crud Article --model=Article --pages --destroy --force
+    - cargo run --locked -- crud-builder:install
     - git diff --exit-code -- .
     - test -z "$(git status --porcelain -- .)"
     - cargo check --locked
@@ -172,9 +186,12 @@ test-sqlite:
       artifacts: true
     - job: php-fixture-crud
       artifacts: true
+    - job: php-fixture-install
+      artifacts: true
   variables:
     PHP_SCHEMA_FILE: "$CI_PROJECT_DIR/php-schema-sqlite.json"
     PHP_CRUD_FILE: "$CI_PROJECT_DIR/php-crud.json"
+    PHP_INSTALL_FILE: "$CI_PROJECT_DIR/php-install.json"
 
 test-mysql:
   extends:

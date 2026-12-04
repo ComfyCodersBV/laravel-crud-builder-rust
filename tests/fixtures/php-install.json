@@ -1,0 +1,1027 @@
+{
+    "aliases": {
+        "@form-builder": "./vendor/tranquil-tools/laravel-vue-form-builder/resources/js",
+        "@table-builder": "./vendor/tranquil-tools/laravel-vue-table-builder/resources/js"
+    },
+    "ts_paths": {
+        "@form-builder/types/*": "./vendor/tranquil-tools/laravel-vue-form-builder/resources/js/types/*",
+        "@form-builder/composables/*": "./vendor/tranquil-tools/laravel-vue-form-builder/resources/js/composables/*",
+        "@table-builder/types/*": "./vendor/tranquil-tools/laravel-vue-table-builder/resources/js/types/*",
+        "@table-builder/composables/*": "./vendor/tranquil-tools/laravel-vue-table-builder/resources/js/composables/*"
+    },
+    "vendor_sources": [
+        "laravel-vue-crud-builder",
+        "laravel-vue-form-builder",
+        "laravel-vue-table-builder"
+    ],
+    "cases": {
+        "vite-alias-block": {
+            "messages": [
+                {
+                    "level": "warning",
+                    "text": "The builders import their icons from @lucide/vue, which is not in package.json. Run `npm install @lucide/vue`."
+                },
+                {
+                    "level": "info",
+                    "text": "Vite aliases added to vite.config.ts: @form-builder, @table-builder."
+                },
+                {
+                    "level": "warning",
+                    "text": "resources/css/app.css not found - skipping @source setup."
+                },
+                {
+                    "level": "warning",
+                    "text": "Could not find the Inertia entry file. CRUD pages render without a layout until you give them one (see docs)."
+                }
+            ],
+            "files": {
+                "vite.config.ts": "import { defineConfig } from 'vite';\nimport laravel from 'laravel-vite-plugin';\nimport { fileURLToPath } from 'node:url';\n\nexport default defineConfig({\n    plugins: [laravel()],\n    resolve: {\n        alias: {\n            '@form-builder': fileURLToPath(\n                new URL(\n                    './vendor/tranquil-tools/laravel-vue-form-builder/resources/js',\n                    import.meta.url,\n                ),\n            ),\n            '@table-builder': fileURLToPath(\n                new URL(\n                    './vendor/tranquil-tools/laravel-vue-table-builder/resources/js',\n                    import.meta.url,\n                ),\n            ),\n            '@': '/resources/js',\n        },\n    },\n});\n"
+            }
+        },
+        "vite-no-resolve-block": {
+            "messages": [
+                {
+                    "level": "info",
+                    "text": "Vite aliases added to vite.config.ts: @form-builder, @table-builder."
+                },
+                {
+                    "level": "warning",
+                    "text": "resources/css/app.css not found - skipping @source setup."
+                },
+                {
+                    "level": "warning",
+                    "text": "Could not find the Inertia entry file. CRUD pages render without a layout until you give them one (see docs)."
+                }
+            ],
+            "files": {
+                "vite.config.ts": "import { defineConfig } from 'vite';\nimport { fileURLToPath } from 'node:url';\n\nexport default defineConfig({\n    resolve: {\n        alias: {\n            '@form-builder': fileURLToPath(\n                new URL(\n                    './vendor/tranquil-tools/laravel-vue-form-builder/resources/js',\n                    import.meta.url,\n                ),\n            ),\n            '@table-builder': fileURLToPath(\n                new URL(\n                    './vendor/tranquil-tools/laravel-vue-table-builder/resources/js',\n                    import.meta.url,\n                ),\n            ),\n        },\n    },\n    plugins: [],\n});\n",
+                "package.json": "{\"dependencies\": {\"@lucide/vue\": \"^1.17.0\"}}"
+            }
+        },
+        "vite-node-url-import": {
+            "messages": [
+                {
+                    "level": "warning",
+                    "text": "The builders import their icons from @lucide/vue, which is not in package.json. Run `npm install @lucide/vue`."
+                },
+                {
+                    "level": "info",
+                    "text": "Vite aliases added to vite.config.ts: @form-builder, @table-builder."
+                },
+                {
+                    "level": "warning",
+                    "text": "resources/css/app.css not found - skipping @source setup."
+                },
+                {
+                    "level": "warning",
+                    "text": "Could not find the Inertia entry file. CRUD pages render without a layout until you give them one (see docs)."
+                }
+            ],
+            "files": {
+                "vite.config.ts": "import { fileURLToPath, URL } from 'node:url';\nimport { defineConfig } from 'vite';\n\nexport default defineConfig({\n    resolve: {\n        alias: {\n            '@form-builder': fileURLToPath(\n                new URL(\n                    './vendor/tranquil-tools/laravel-vue-form-builder/resources/js',\n                    import.meta.url,\n                ),\n            ),\n            '@table-builder': fileURLToPath(\n                new URL(\n                    './vendor/tranquil-tools/laravel-vue-table-builder/resources/js',\n                    import.meta.url,\n                ),\n            ),\n        },\n    },\n    plugins: [],\n});\n"
+            }
+        },
+        "vite-double-quoted-url-import": {
+            "messages": [
+                {
+                    "level": "warning",
+                    "text": "The builders import their icons from @lucide/vue, which is not in package.json. Run `npm install @lucide/vue`."
+                },
+                {
+                    "level": "info",
+                    "text": "Vite aliases added to vite.config.js: @form-builder, @table-builder."
+                },
+                {
+                    "level": "warning",
+                    "text": "resources/css/app.css not found - skipping @source setup."
+                },
+                {
+                    "level": "warning",
+                    "text": "Could not find the Inertia entry file. CRUD pages render without a layout until you give them one (see docs)."
+                }
+            ],
+            "files": {
+                "vite.config.js": "import { defineConfig } from \"vite\";\nimport { fileURLToPath, pathToFileURL } from \"url\";\n\nexport default defineConfig({\n    resolve: {\n        alias: {\n            '@form-builder': fileURLToPath(\n                new URL(\n                    './vendor/tranquil-tools/laravel-vue-form-builder/resources/js',\n                    import.meta.url,\n                ),\n            ),\n            '@table-builder': fileURLToPath(\n                new URL(\n                    './vendor/tranquil-tools/laravel-vue-table-builder/resources/js',\n                    import.meta.url,\n                ),\n            ),\n        },\n    },\n    plugins: [],\n});\n"
+            }
+        },
+        "vite-file-url-to-path-imported": {
+            "messages": [
+                {
+                    "level": "warning",
+                    "text": "The builders import their icons from @lucide/vue, which is not in package.json. Run `npm install @lucide/vue`."
+                },
+                {
+                    "level": "info",
+                    "text": "Vite aliases added to vite.config.ts: @form-builder, @table-builder."
+                },
+                {
+                    "level": "warning",
+                    "text": "resources/css/app.css not found - skipping @source setup."
+                },
+                {
+                    "level": "warning",
+                    "text": "Could not find the Inertia entry file. CRUD pages render without a layout until you give them one (see docs)."
+                }
+            ],
+            "files": {
+                "vite.config.ts": "import { fileURLToPath, URL } from 'node:url';\nimport { defineConfig } from 'vite';\n\nexport default defineConfig({\n    resolve: {\n        alias: {\n            '@form-builder': fileURLToPath(\n                new URL(\n                    './vendor/tranquil-tools/laravel-vue-form-builder/resources/js',\n                    import.meta.url,\n                ),\n            ),\n            '@table-builder': fileURLToPath(\n                new URL(\n                    './vendor/tranquil-tools/laravel-vue-table-builder/resources/js',\n                    import.meta.url,\n                ),\n            ),\n            '@': fileURLToPath(new URL('./resources/js', import.meta.url)),\n        },\n    },\n});\n"
+            }
+        },
+        "vite-dirname-aliases": {
+            "messages": [
+                {
+                    "level": "warning",
+                    "text": "The builders import their icons from @lucide/vue, which is not in package.json. Run `npm install @lucide/vue`."
+                },
+                {
+                    "level": "warning",
+                    "text": "vite.config.js resolves the builder aliases with __dirname, which ES module configs do not define. Switch them to fileURLToPath(new URL('./vendor/…', import.meta.url)) (see docs)."
+                },
+                {
+                    "level": "info",
+                    "text": "vite.config.js already has the Vite aliases."
+                },
+                {
+                    "level": "warning",
+                    "text": "resources/css/app.css not found - skipping @source setup."
+                },
+                {
+                    "level": "warning",
+                    "text": "Could not find the Inertia entry file. CRUD pages render without a layout until you give them one (see docs)."
+                }
+            ],
+            "files": {
+                "vite.config.js": "import path from 'node:path';\nimport { defineConfig } from 'vite';\n\nexport default defineConfig({\n    resolve: {\n        alias: {\n            '@form-builder': path.resolve(__dirname, 'vendor/tranquil-tools/laravel-vue-form-builder/resources/js'),\n            '@table-builder': path.resolve(__dirname, 'vendor/tranquil-tools/laravel-vue-table-builder/resources/js'),\n        },\n    },\n});\n"
+            }
+        },
+        "vite-without-define-config": {
+            "messages": [
+                {
+                    "level": "warning",
+                    "text": "The builders import their icons from @lucide/vue, which is not in package.json. Run `npm install @lucide/vue`."
+                },
+                {
+                    "level": "warning",
+                    "text": "Could not auto-inject Vite aliases into vite.config.ts. Add them manually (see docs)."
+                },
+                {
+                    "level": "warning",
+                    "text": "Could not add the builder paths to tsconfig.json. Add them manually (see docs)."
+                },
+                {
+                    "level": "warning",
+                    "text": "resources/css/app.css not found - skipping @source setup."
+                },
+                {
+                    "level": "warning",
+                    "text": "Could not find the Inertia entry file. CRUD pages render without a layout until you give them one (see docs)."
+                }
+            ],
+            "files": {
+                "vite.config.ts": "export default {\n    plugins: [],\n};\n",
+                "tsconfig.json": "{\n    \"include\": []\n}\n"
+            }
+        },
+        "vite-lucide-alias-kept": {
+            "messages": [
+                {
+                    "level": "info",
+                    "text": "Vite aliases added to vite.config.ts: @form-builder, @table-builder."
+                },
+                {
+                    "level": "warning",
+                    "text": "resources/css/app.css not found - skipping @source setup."
+                },
+                {
+                    "level": "warning",
+                    "text": "Could not find the Inertia entry file. CRUD pages render without a layout until you give them one (see docs)."
+                }
+            ],
+            "files": {
+                "vite.config.ts": "import { defineConfig } from 'vite';\nimport { fileURLToPath } from 'node:url';\n\nexport default defineConfig({\n    resolve: {\n        alias: {\n            '@form-builder': fileURLToPath(\n                new URL(\n                    './vendor/tranquil-tools/laravel-vue-form-builder/resources/js',\n                    import.meta.url,\n                ),\n            ),\n            '@table-builder': fileURLToPath(\n                new URL(\n                    './vendor/tranquil-tools/laravel-vue-table-builder/resources/js',\n                    import.meta.url,\n                ),\n            ),\n            'lucide-vue-next': '@lucide/vue',\n        },\n    },\n    plugins: [],\n});\n",
+                "package.json": "{\"dependencies\": {\"@lucide/vue\": \"^1.17.0\"}}"
+            }
+        },
+        "vite-only-lucide-vue-next": {
+            "messages": [
+                {
+                    "level": "warning",
+                    "text": "The builders import their icons from @lucide/vue, which is not in package.json. Run `npm install @lucide/vue`."
+                },
+                {
+                    "level": "info",
+                    "text": "Vite aliases added to vite.config.ts: @form-builder, @table-builder."
+                },
+                {
+                    "level": "warning",
+                    "text": "resources/css/app.css not found - skipping @source setup."
+                },
+                {
+                    "level": "warning",
+                    "text": "Could not find the Inertia entry file. CRUD pages render without a layout until you give them one (see docs)."
+                }
+            ],
+            "files": {
+                "vite.config.ts": "import { defineConfig } from 'vite';\nimport { fileURLToPath } from 'node:url';\n\nexport default defineConfig({\n    resolve: {\n        alias: {\n            '@form-builder': fileURLToPath(\n                new URL(\n                    './vendor/tranquil-tools/laravel-vue-form-builder/resources/js',\n                    import.meta.url,\n                ),\n            ),\n            '@table-builder': fileURLToPath(\n                new URL(\n                    './vendor/tranquil-tools/laravel-vue-table-builder/resources/js',\n                    import.meta.url,\n                ),\n            ),\n        },\n    },\n    plugins: [],\n});\n",
+                "package.json": "{\"devDependencies\": {\"lucide-vue-next\": \"^1.0\"}}"
+            }
+        },
+        "vite-one-alias-present": {
+            "messages": [
+                {
+                    "level": "warning",
+                    "text": "The builders import their icons from @lucide/vue, which is not in package.json. Run `npm install @lucide/vue`."
+                },
+                {
+                    "level": "info",
+                    "text": "Vite aliases added to vite.config.mjs: @table-builder."
+                },
+                {
+                    "level": "warning",
+                    "text": "resources/css/app.css not found - skipping @source setup."
+                },
+                {
+                    "level": "warning",
+                    "text": "Could not find the Inertia entry file. CRUD pages render without a layout until you give them one (see docs)."
+                }
+            ],
+            "files": {
+                "vite.config.mjs": "import { fileURLToPath } from 'node:url';\nimport { defineConfig } from 'vite';\n\nexport default defineConfig({\n    resolve: {\n        alias: {\n            '@table-builder': fileURLToPath(\n                new URL(\n                    './vendor/tranquil-tools/laravel-vue-table-builder/resources/js',\n                    import.meta.url,\n                ),\n            ),\n            \"@form-builder\": fileURLToPath(new URL('./somewhere/else', import.meta.url)),\n        },\n    },\n});\n"
+            }
+        },
+        "vite-resolve-without-alias": {
+            "messages": [
+                {
+                    "level": "warning",
+                    "text": "The builders import their icons from @lucide/vue, which is not in package.json. Run `npm install @lucide/vue`."
+                },
+                {
+                    "level": "warning",
+                    "text": "Could not auto-inject Vite aliases into vite.config.ts. Add them manually (see docs)."
+                },
+                {
+                    "level": "warning",
+                    "text": "resources/css/app.css not found - skipping @source setup."
+                },
+                {
+                    "level": "warning",
+                    "text": "Could not find the Inertia entry file. CRUD pages render without a layout until you give them one (see docs)."
+                }
+            ],
+            "files": {
+                "vite.config.ts": "import { defineConfig } from 'vite';\n\nexport default defineConfig({\n    resolve: {\n        dedupe: ['vue'],\n    },\n});\n"
+            }
+        },
+        "vite-resolve-and-alias-on-one-line": {
+            "messages": [
+                {
+                    "level": "warning",
+                    "text": "The builders import their icons from @lucide/vue, which is not in package.json. Run `npm install @lucide/vue`."
+                },
+                {
+                    "level": "warning",
+                    "text": "Could not auto-inject Vite aliases into vite.config.ts. Add them manually (see docs)."
+                },
+                {
+                    "level": "warning",
+                    "text": "resources/css/app.css not found - skipping @source setup."
+                },
+                {
+                    "level": "warning",
+                    "text": "Could not find the Inertia entry file. CRUD pages render without a layout until you give them one (see docs)."
+                }
+            ],
+            "files": {
+                "vite.config.ts": "import { defineConfig } from 'vite';\n\nexport default defineConfig({\n    resolve: { alias: {\n        '@': '/resources/js',\n    } },\n});\n"
+            }
+        },
+        "vite-without-imports": {
+            "messages": [
+                {
+                    "level": "warning",
+                    "text": "The builders import their icons from @lucide/vue, which is not in package.json. Run `npm install @lucide/vue`."
+                },
+                {
+                    "level": "info",
+                    "text": "Vite aliases added to vite.config.mts: @form-builder, @table-builder."
+                },
+                {
+                    "level": "warning",
+                    "text": "resources/css/app.css not found - skipping @source setup."
+                },
+                {
+                    "level": "warning",
+                    "text": "Could not find the Inertia entry file. CRUD pages render without a layout until you give them one (see docs)."
+                }
+            ],
+            "files": {
+                "vite.config.mts": "import { fileURLToPath } from 'node:url';\nexport default defineConfig({\n    resolve: {\n        alias: {\n            '@form-builder': fileURLToPath(\n                new URL(\n                    './vendor/tranquil-tools/laravel-vue-form-builder/resources/js',\n                    import.meta.url,\n                ),\n            ),\n            '@table-builder': fileURLToPath(\n                new URL(\n                    './vendor/tranquil-tools/laravel-vue-table-builder/resources/js',\n                    import.meta.url,\n                ),\n            ),\n        },\n    },\n    plugins: [],\n});\n"
+            }
+        },
+        "vite-tab-indented-alias-block": {
+            "messages": [
+                {
+                    "level": "warning",
+                    "text": "The builders import their icons from @lucide/vue, which is not in package.json. Run `npm install @lucide/vue`."
+                },
+                {
+                    "level": "info",
+                    "text": "Vite aliases added to vite.config.ts: @form-builder, @table-builder."
+                },
+                {
+                    "level": "warning",
+                    "text": "resources/css/app.css not found - skipping @source setup."
+                },
+                {
+                    "level": "warning",
+                    "text": "Could not find the Inertia entry file. CRUD pages render without a layout until you give them one (see docs)."
+                }
+            ],
+            "files": {
+                "vite.config.ts": "import { defineConfig } from 'vite';\nimport { fileURLToPath } from 'node:url';\n\nexport default defineConfig({\n\tresolve: {\n\t\talias: {\n\t\t    '@form-builder': fileURLToPath(\n\t\t        new URL(\n\t\t            './vendor/tranquil-tools/laravel-vue-form-builder/resources/js',\n\t\t            import.meta.url,\n\t\t        ),\n\t\t    ),\n\t\t    '@table-builder': fileURLToPath(\n\t\t        new URL(\n\t\t            './vendor/tranquil-tools/laravel-vue-table-builder/resources/js',\n\t\t            import.meta.url,\n\t\t        ),\n\t\t    ),\n\t\t\t'@': '/resources/js',\n\t\t},\n\t},\n});\n"
+            }
+        },
+        "vite-multi-line-import": {
+            "messages": [
+                {
+                    "level": "warning",
+                    "text": "The builders import their icons from @lucide/vue, which is not in package.json. Run `npm install @lucide/vue`."
+                },
+                {
+                    "level": "info",
+                    "text": "Vite aliases added to vite.config.ts: @form-builder, @table-builder."
+                },
+                {
+                    "level": "warning",
+                    "text": "resources/css/app.css not found - skipping @source setup."
+                },
+                {
+                    "level": "warning",
+                    "text": "Could not find the Inertia entry file. CRUD pages render without a layout until you give them one (see docs)."
+                }
+            ],
+            "files": {
+                "vite.config.ts": "import {\n    defineConfig,\n    lazyPlugins,\n} from 'vite-plus';\nimport vue from '@vitejs/plugin-vue'\nimport { fileURLToPath } from 'node:url';\n\nexport default defineConfig({\n    resolve: {\n        alias: {\n            '@form-builder': fileURLToPath(\n                new URL(\n                    './vendor/tranquil-tools/laravel-vue-form-builder/resources/js',\n                    import.meta.url,\n                ),\n            ),\n            '@table-builder': fileURLToPath(\n                new URL(\n                    './vendor/tranquil-tools/laravel-vue-table-builder/resources/js',\n                    import.meta.url,\n                ),\n            ),\n        },\n    },\n    plugins: lazyPlugins(() => [vue()]),\n});\n"
+            }
+        },
+        "vite-starter-kit": {
+            "messages": [
+                {
+                    "level": "info",
+                    "text": "Vite aliases added to vite.config.ts: @form-builder, @table-builder."
+                },
+                {
+                    "level": "info",
+                    "text": "tsconfig.json paths added: @form-builder/types/*, @form-builder/composables/*, @table-builder/types/*, @table-builder/composables/*."
+                },
+                {
+                    "level": "info",
+                    "text": "Keeping the layout setup in app.ts; CRUD pages get the layout it assigns."
+                }
+            ],
+            "files": {
+                "package.json": "{\"type\": \"module\", \"dependencies\": {\"@lucide/vue\": \"^1.17.0\"}}",
+                "vite.config.ts": "import vue from '@vitejs/plugin-vue';\nimport { defineConfig, lazyPlugins } from 'vite-plus';\nimport { fileURLToPath } from 'node:url';\n\nexport default defineConfig({\n    resolve: {\n        alias: {\n            '@form-builder': fileURLToPath(\n                new URL(\n                    './vendor/tranquil-tools/laravel-vue-form-builder/resources/js',\n                    import.meta.url,\n                ),\n            ),\n            '@table-builder': fileURLToPath(\n                new URL(\n                    './vendor/tranquil-tools/laravel-vue-table-builder/resources/js',\n                    import.meta.url,\n                ),\n            ),\n        },\n    },\n    plugins: lazyPlugins(() => [vue()]),\n});\n",
+                "tsconfig.json": "{\n    \"compilerOptions\": {\n        \"paths\": {\n            \"@/*\": [\"./resources/js/*\"],\n            \"@form-builder/types/*\": [\n                \"./vendor/tranquil-tools/laravel-vue-form-builder/resources/js/types/*\"\n            ],\n            \"@form-builder/composables/*\": [\n                \"./vendor/tranquil-tools/laravel-vue-form-builder/resources/js/composables/*\"\n            ],\n            \"@table-builder/types/*\": [\n                \"./vendor/tranquil-tools/laravel-vue-table-builder/resources/js/types/*\"\n            ],\n            \"@table-builder/composables/*\": [\n                \"./vendor/tranquil-tools/laravel-vue-table-builder/resources/js/composables/*\"\n            ]\n        }\n    }\n}\n",
+                "resources/css/app.css": "@import 'tailwindcss';\n\n@source '../../storage/framework/views/*.php';\n@source '../../vendor/tranquil-tools/laravel-vue-crud-builder/resources/js/**/*.vue';\n@source '../../vendor/tranquil-tools/laravel-vue-form-builder/resources/js/**/*.vue';\n@source '../../vendor/tranquil-tools/laravel-vue-table-builder/resources/js/**/*.vue';\n",
+                "resources/js/app.ts": "void createInertiaApp({\n    layout: () => null,\n});\n"
+            }
+        },
+        "vite-crlf-line-endings": {
+            "messages": [
+                {
+                    "level": "warning",
+                    "text": "The builders import their icons from @lucide/vue, which is not in package.json. Run `npm install @lucide/vue`."
+                },
+                {
+                    "level": "info",
+                    "text": "Vite aliases added to vite.config.ts: @form-builder, @table-builder."
+                },
+                {
+                    "level": "warning",
+                    "text": "resources/css/app.css not found - skipping @source setup."
+                },
+                {
+                    "level": "warning",
+                    "text": "Could not find the Inertia entry file. CRUD pages render without a layout until you give them one (see docs)."
+                }
+            ],
+            "files": {
+                "vite.config.ts": "import { fileURLToPath } from 'node:url';\nimport { defineConfig } from 'vite';\r\n\r\nexport default defineConfig({\r\n    resolve: {\r\n        alias: {\n            '@form-builder': fileURLToPath(\n                new URL(\n                    './vendor/tranquil-tools/laravel-vue-form-builder/resources/js',\n                    import.meta.url,\n                ),\n            ),\n            '@table-builder': fileURLToPath(\n                new URL(\n                    './vendor/tranquil-tools/laravel-vue-table-builder/resources/js',\n                    import.meta.url,\n                ),\n            ),\r\n            '@': '/resources/js',\r\n        },\r\n    },\r\n});\r\n"
+            }
+        },
+        "vite-import-meta-dirname": {
+            "messages": [
+                {
+                    "level": "warning",
+                    "text": "The builders import their icons from @lucide/vue, which is not in package.json. Run `npm install @lucide/vue`."
+                },
+                {
+                    "level": "info",
+                    "text": "vite.config.ts already has the Vite aliases."
+                },
+                {
+                    "level": "warning",
+                    "text": "resources/css/app.css not found - skipping @source setup."
+                },
+                {
+                    "level": "warning",
+                    "text": "Could not find the Inertia entry file. CRUD pages render without a layout until you give them one (see docs)."
+                }
+            ],
+            "files": {
+                "vite.config.ts": "import path from 'node:path';\nimport { defineConfig } from 'vite';\n\nexport default defineConfig({\n    resolve: {\n        alias: {\n            '@form-builder': path.resolve(import.meta.dirname, '../../laravel-vue-form-builder/resources/js'),\n            '@table-builder': path.resolve(import.meta.dirname, '../../laravel-vue-table-builder/resources/js'),\n        },\n    },\n});\n"
+            }
+        },
+        "tsconfig-paths-with-comments": {
+            "messages": [
+                {
+                    "level": "warning",
+                    "text": "No vite config (vite.config.ts|js|mjs|mts) found - skipping Vite alias setup."
+                },
+                {
+                    "level": "info",
+                    "text": "tsconfig.json paths added: @form-builder/types/*, @form-builder/composables/*, @table-builder/types/*, @table-builder/composables/*."
+                },
+                {
+                    "level": "warning",
+                    "text": "resources/css/app.css not found - skipping @source setup."
+                },
+                {
+                    "level": "warning",
+                    "text": "Could not find the Inertia entry file. CRUD pages render without a layout until you give them one (see docs)."
+                }
+            ],
+            "files": {
+                "tsconfig.json": "{\n    \"compilerOptions\": {\n        // \"baseUrl\": \"./\",                     /* Specify the base directory. */\n        \"paths\": {\n            /* Re-map imports. */ \"@/*\": [\n                \"./resources/js/*\"\n            ],\n            \"@form-builder/types/*\": [\n                \"./vendor/tranquil-tools/laravel-vue-form-builder/resources/js/types/*\"\n            ],\n            \"@form-builder/composables/*\": [\n                \"./vendor/tranquil-tools/laravel-vue-form-builder/resources/js/composables/*\"\n            ],\n            \"@table-builder/types/*\": [\n                \"./vendor/tranquil-tools/laravel-vue-table-builder/resources/js/types/*\"\n            ],\n            \"@table-builder/composables/*\": [\n                \"./vendor/tranquil-tools/laravel-vue-table-builder/resources/js/composables/*\"\n            ]\n        },\n        \"strict\": true\n    },\n    \"include\": [\"resources/js/**/*.ts\"]\n}"
+            }
+        },
+        "tsconfig-commented-out-paths": {
+            "messages": [
+                {
+                    "level": "warning",
+                    "text": "No vite config (vite.config.ts|js|mjs|mts) found - skipping Vite alias setup."
+                },
+                {
+                    "level": "info",
+                    "text": "tsconfig.json paths added: @form-builder/types/*, @form-builder/composables/*, @table-builder/types/*, @table-builder/composables/*."
+                },
+                {
+                    "level": "warning",
+                    "text": "resources/css/app.css not found - skipping @source setup."
+                },
+                {
+                    "level": "warning",
+                    "text": "Could not find the Inertia entry file. CRUD pages render without a layout until you give them one (see docs)."
+                }
+            ],
+            "files": {
+                "tsconfig.json": "{\n  \"compilerOptions\": {\n    \"paths\": {\n      \"@form-builder/types/*\": [\n        \"./vendor/tranquil-tools/laravel-vue-form-builder/resources/js/types/*\"\n      ],\n      \"@form-builder/composables/*\": [\n        \"./vendor/tranquil-tools/laravel-vue-form-builder/resources/js/composables/*\"\n      ],\n      \"@table-builder/types/*\": [\n        \"./vendor/tranquil-tools/laravel-vue-table-builder/resources/js/types/*\"\n      ],\n      \"@table-builder/composables/*\": [\n        \"./vendor/tranquil-tools/laravel-vue-table-builder/resources/js/composables/*\"\n      ]\n    },\n    // \"paths\": {},\n    \"strict\": true\n  }\n}\n"
+            }
+        },
+        "tsconfig-empty-paths": {
+            "messages": [
+                {
+                    "level": "warning",
+                    "text": "No vite config (vite.config.ts|js|mjs|mts) found - skipping Vite alias setup."
+                },
+                {
+                    "level": "info",
+                    "text": "tsconfig.json paths added: @form-builder/types/*, @form-builder/composables/*, @table-builder/types/*, @table-builder/composables/*."
+                },
+                {
+                    "level": "warning",
+                    "text": "resources/css/app.css not found - skipping @source setup."
+                },
+                {
+                    "level": "warning",
+                    "text": "Could not find the Inertia entry file. CRUD pages render without a layout until you give them one (see docs)."
+                }
+            ],
+            "files": {
+                "tsconfig.json": "{\n    \"compilerOptions\": {\n        \"paths\": {\n            \"@form-builder/types/*\": [\n                \"./vendor/tranquil-tools/laravel-vue-form-builder/resources/js/types/*\"\n            ],\n            \"@form-builder/composables/*\": [\n                \"./vendor/tranquil-tools/laravel-vue-form-builder/resources/js/composables/*\"\n            ],\n            \"@table-builder/types/*\": [\n                \"./vendor/tranquil-tools/laravel-vue-table-builder/resources/js/types/*\"\n            ],\n            \"@table-builder/composables/*\": [\n                \"./vendor/tranquil-tools/laravel-vue-table-builder/resources/js/composables/*\"\n            ]\n        }\n    }\n}\n"
+            }
+        },
+        "tsconfig-wildcard-path": {
+            "messages": [
+                {
+                    "level": "warning",
+                    "text": "No vite config (vite.config.ts|js|mjs|mts) found - skipping Vite alias setup."
+                },
+                {
+                    "level": "info",
+                    "text": "tsconfig.json paths added: @table-builder/types/*, @table-builder/composables/*."
+                },
+                {
+                    "level": "warning",
+                    "text": "resources/css/app.css not found - skipping @source setup."
+                },
+                {
+                    "level": "warning",
+                    "text": "Could not find the Inertia entry file. CRUD pages render without a layout until you give them one (see docs)."
+                }
+            ],
+            "files": {
+                "tsconfig.json": "{\n    \"compilerOptions\": {\n        \"paths\": {\n            \"@form-builder/*\": [\"./vendor/tranquil-tools/laravel-vue-form-builder/resources/js/*\"],\n            \"@table-builder/types/*\": [\n                \"./vendor/tranquil-tools/laravel-vue-table-builder/resources/js/types/*\"\n            ],\n            \"@table-builder/composables/*\": [\n                \"./vendor/tranquil-tools/laravel-vue-table-builder/resources/js/composables/*\"\n            ]\n        }\n    }\n}"
+            }
+        },
+        "tsconfig-without-compiler-options": {
+            "messages": [
+                {
+                    "level": "warning",
+                    "text": "No vite config (vite.config.ts|js|mjs|mts) found - skipping Vite alias setup."
+                },
+                {
+                    "level": "warning",
+                    "text": "Could not add the builder paths to tsconfig.json. Add them manually (see docs)."
+                },
+                {
+                    "level": "warning",
+                    "text": "resources/css/app.css not found - skipping @source setup."
+                },
+                {
+                    "level": "warning",
+                    "text": "Could not find the Inertia entry file. CRUD pages render without a layout until you give them one (see docs)."
+                }
+            ],
+            "files": {
+                "tsconfig.json": "{\n    \"include\": []\n}\n"
+            }
+        },
+        "tsconfig-without-paths": {
+            "messages": [
+                {
+                    "level": "warning",
+                    "text": "No vite config (vite.config.ts|js|mjs|mts) found - skipping Vite alias setup."
+                },
+                {
+                    "level": "info",
+                    "text": "tsconfig.json paths added: @form-builder/types/*, @form-builder/composables/*, @table-builder/types/*, @table-builder/composables/*."
+                },
+                {
+                    "level": "warning",
+                    "text": "resources/css/app.css not found - skipping @source setup."
+                },
+                {
+                    "level": "warning",
+                    "text": "Could not find the Inertia entry file. CRUD pages render without a layout until you give them one (see docs)."
+                }
+            ],
+            "files": {
+                "tsconfig.json": "{\n  \"compilerOptions\": {\n    \"paths\": {\n      \"@form-builder/types/*\": [\n        \"./vendor/tranquil-tools/laravel-vue-form-builder/resources/js/types/*\"\n      ],\n      \"@form-builder/composables/*\": [\n        \"./vendor/tranquil-tools/laravel-vue-form-builder/resources/js/composables/*\"\n      ],\n      \"@table-builder/types/*\": [\n        \"./vendor/tranquil-tools/laravel-vue-table-builder/resources/js/types/*\"\n      ],\n      \"@table-builder/composables/*\": [\n        \"./vendor/tranquil-tools/laravel-vue-table-builder/resources/js/composables/*\"\n      ]\n    },\n    \"strict\": true\n  }\n}\n"
+            }
+        },
+        "tsconfig-trailing-comma": {
+            "messages": [
+                {
+                    "level": "warning",
+                    "text": "No vite config (vite.config.ts|js|mjs|mts) found - skipping Vite alias setup."
+                },
+                {
+                    "level": "info",
+                    "text": "tsconfig.json paths added: @form-builder/types/*, @form-builder/composables/*, @table-builder/types/*, @table-builder/composables/*."
+                },
+                {
+                    "level": "warning",
+                    "text": "resources/css/app.css not found - skipping @source setup."
+                },
+                {
+                    "level": "warning",
+                    "text": "Could not find the Inertia entry file. CRUD pages render without a layout until you give them one (see docs)."
+                }
+            ],
+            "files": {
+                "tsconfig.json": "{\n    \"compilerOptions\": {\n        \"paths\": {\n            \"@/*\": [\"./resources/js/*\"],\n            \"@form-builder/types/*\": [\n                \"./vendor/tranquil-tools/laravel-vue-form-builder/resources/js/types/*\"\n            ],\n            \"@form-builder/composables/*\": [\n                \"./vendor/tranquil-tools/laravel-vue-form-builder/resources/js/composables/*\"\n            ],\n            \"@table-builder/types/*\": [\n                \"./vendor/tranquil-tools/laravel-vue-table-builder/resources/js/types/*\"\n            ],\n            \"@table-builder/composables/*\": [\n                \"./vendor/tranquil-tools/laravel-vue-table-builder/resources/js/composables/*\"\n            ]\n        },\n    },\n}\n"
+            }
+        },
+        "tsconfig-tab-indented": {
+            "messages": [
+                {
+                    "level": "warning",
+                    "text": "No vite config (vite.config.ts|js|mjs|mts) found - skipping Vite alias setup."
+                },
+                {
+                    "level": "info",
+                    "text": "tsconfig.json paths added: @form-builder/types/*, @form-builder/composables/*, @table-builder/types/*, @table-builder/composables/*."
+                },
+                {
+                    "level": "warning",
+                    "text": "resources/css/app.css not found - skipping @source setup."
+                },
+                {
+                    "level": "warning",
+                    "text": "Could not find the Inertia entry file. CRUD pages render without a layout until you give them one (see docs)."
+                }
+            ],
+            "files": {
+                "tsconfig.json": "{\n\t\"compilerOptions\": {\n\t\t\"paths\": {\n\t\t\t\"@/*\": [\"./resources/js/*\"],\n\t\t\t\"@form-builder/types/*\": [\n\t\t\t\t\"./vendor/tranquil-tools/laravel-vue-form-builder/resources/js/types/*\"\n\t\t\t],\n\t\t\t\"@form-builder/composables/*\": [\n\t\t\t\t\"./vendor/tranquil-tools/laravel-vue-form-builder/resources/js/composables/*\"\n\t\t\t],\n\t\t\t\"@table-builder/types/*\": [\n\t\t\t\t\"./vendor/tranquil-tools/laravel-vue-table-builder/resources/js/types/*\"\n\t\t\t],\n\t\t\t\"@table-builder/composables/*\": [\n\t\t\t\t\"./vendor/tranquil-tools/laravel-vue-table-builder/resources/js/composables/*\"\n\t\t\t]\n\t\t}\n\t}\n}\n"
+            }
+        },
+        "tsconfig-all-paths-present": {
+            "messages": [
+                {
+                    "level": "warning",
+                    "text": "No vite config (vite.config.ts|js|mjs|mts) found - skipping Vite alias setup."
+                },
+                {
+                    "level": "info",
+                    "text": "tsconfig.json already has the builder paths."
+                },
+                {
+                    "level": "warning",
+                    "text": "resources/css/app.css not found - skipping @source setup."
+                },
+                {
+                    "level": "warning",
+                    "text": "Could not find the Inertia entry file. CRUD pages render without a layout until you give them one (see docs)."
+                }
+            ],
+            "files": {
+                "tsconfig.json": "{\n    \"compilerOptions\": {\n        \"paths\": {\n            \"@form-builder/types/*\": [\"x\"],\n            \"@form-builder/composables/*\": [\"x\"],\n            \"@table-builder/*\": [\"x\"]\n        }\n    }\n}\n"
+            }
+        },
+        "tsconfig-braces-and-quotes-in-strings": {
+            "messages": [
+                {
+                    "level": "warning",
+                    "text": "No vite config (vite.config.ts|js|mjs|mts) found - skipping Vite alias setup."
+                },
+                {
+                    "level": "info",
+                    "text": "tsconfig.json paths added: @form-builder/types/*, @form-builder/composables/*, @table-builder/types/*, @table-builder/composables/*."
+                },
+                {
+                    "level": "warning",
+                    "text": "resources/css/app.css not found - skipping @source setup."
+                },
+                {
+                    "level": "warning",
+                    "text": "Could not find the Inertia entry file. CRUD pages render without a layout until you give them one (see docs)."
+                }
+            ],
+            "files": {
+                "tsconfig.json": "{\n    \"compilerOptions\": {\n        \"paths\": {\n            \"@/*\": [\"./resources/{js}/\\\"quoted\\\"/*\"],\n            \"//\": [\"/* not a comment */\"],\n            \"@form-builder/types/*\": [\n                \"./vendor/tranquil-tools/laravel-vue-form-builder/resources/js/types/*\"\n            ],\n            \"@form-builder/composables/*\": [\n                \"./vendor/tranquil-tools/laravel-vue-form-builder/resources/js/composables/*\"\n            ],\n            \"@table-builder/types/*\": [\n                \"./vendor/tranquil-tools/laravel-vue-table-builder/resources/js/types/*\"\n            ],\n            \"@table-builder/composables/*\": [\n                \"./vendor/tranquil-tools/laravel-vue-table-builder/resources/js/composables/*\"\n            ]\n        }\n    }\n}\n"
+            }
+        },
+        "tsconfig-paths-in-block-comment": {
+            "messages": [
+                {
+                    "level": "warning",
+                    "text": "No vite config (vite.config.ts|js|mjs|mts) found - skipping Vite alias setup."
+                },
+                {
+                    "level": "info",
+                    "text": "tsconfig.json paths added: @form-builder/types/*, @form-builder/composables/*, @table-builder/types/*, @table-builder/composables/*."
+                },
+                {
+                    "level": "warning",
+                    "text": "resources/css/app.css not found - skipping @source setup."
+                },
+                {
+                    "level": "warning",
+                    "text": "Could not find the Inertia entry file. CRUD pages render without a layout until you give them one (see docs)."
+                }
+            ],
+            "files": {
+                "tsconfig.json": "{\n    /* \"paths\": { */\n    \"compilerOptions\": {\n        \"paths\": {\n            \"@form-builder/types/*\": [\n                \"./vendor/tranquil-tools/laravel-vue-form-builder/resources/js/types/*\"\n            ],\n            \"@form-builder/composables/*\": [\n                \"./vendor/tranquil-tools/laravel-vue-form-builder/resources/js/composables/*\"\n            ],\n            \"@table-builder/types/*\": [\n                \"./vendor/tranquil-tools/laravel-vue-table-builder/resources/js/types/*\"\n            ],\n            \"@table-builder/composables/*\": [\n                \"./vendor/tranquil-tools/laravel-vue-table-builder/resources/js/composables/*\"\n            ]\n        },\n        \"strict\": true\n    }\n}\n"
+            }
+        },
+        "tsconfig-unclosed-paths": {
+            "messages": [
+                {
+                    "level": "warning",
+                    "text": "No vite config (vite.config.ts|js|mjs|mts) found - skipping Vite alias setup."
+                },
+                {
+                    "level": "warning",
+                    "text": "Could not add the builder paths to tsconfig.json. Add them manually (see docs)."
+                },
+                {
+                    "level": "warning",
+                    "text": "resources/css/app.css not found - skipping @source setup."
+                },
+                {
+                    "level": "warning",
+                    "text": "Could not find the Inertia entry file. CRUD pages render without a layout until you give them one (see docs)."
+                }
+            ],
+            "files": {
+                "tsconfig.json": "{\n    \"compilerOptions\": {\n        \"paths\": {\n            \"@/*\": [\"./resources/js/*\"]\n"
+            }
+        },
+        "tsconfig-single-line": {
+            "messages": [
+                {
+                    "level": "warning",
+                    "text": "No vite config (vite.config.ts|js|mjs|mts) found - skipping Vite alias setup."
+                },
+                {
+                    "level": "info",
+                    "text": "tsconfig.json paths added: @form-builder/types/*, @form-builder/composables/*, @table-builder/types/*, @table-builder/composables/*."
+                },
+                {
+                    "level": "warning",
+                    "text": "resources/css/app.css not found - skipping @source setup."
+                },
+                {
+                    "level": "warning",
+                    "text": "Could not find the Inertia entry file. CRUD pages render without a layout until you give them one (see docs)."
+                }
+            ],
+            "files": {
+                "tsconfig.json": "{\"compilerOptions\":{\"paths\":{\"@/*\":[\"./resources/js/*\"],\n    \"@form-builder/types/*\": [\n        \"./vendor/tranquil-tools/laravel-vue-form-builder/resources/js/types/*\"\n    ],\n    \"@form-builder/composables/*\": [\n        \"./vendor/tranquil-tools/laravel-vue-form-builder/resources/js/composables/*\"\n    ],\n    \"@table-builder/types/*\": [\n        \"./vendor/tranquil-tools/laravel-vue-table-builder/resources/js/types/*\"\n    ],\n    \"@table-builder/composables/*\": [\n        \"./vendor/tranquil-tools/laravel-vue-table-builder/resources/js/composables/*\"\n    ]}}}"
+            }
+        },
+        "app-css-import-only": {
+            "messages": [
+                {
+                    "level": "warning",
+                    "text": "No vite config (vite.config.ts|js|mjs|mts) found - skipping Vite alias setup."
+                },
+                {
+                    "level": "warning",
+                    "text": "Could not find the Inertia entry file. CRUD pages render without a layout until you give them one (see docs)."
+                }
+            ],
+            "files": {
+                "resources/css/app.css": "@import 'tailwindcss';\n\n@source '../../vendor/tranquil-tools/laravel-vue-crud-builder/resources/js/**/*.vue';\n@source '../../vendor/tranquil-tools/laravel-vue-form-builder/resources/js/**/*.vue';\n@source '../../vendor/tranquil-tools/laravel-vue-table-builder/resources/js/**/*.vue';\n"
+            }
+        },
+        "app-css-one-source": {
+            "messages": [
+                {
+                    "level": "warning",
+                    "text": "No vite config (vite.config.ts|js|mjs|mts) found - skipping Vite alias setup."
+                },
+                {
+                    "level": "warning",
+                    "text": "Could not find the Inertia entry file. CRUD pages render without a layout until you give them one (see docs)."
+                }
+            ],
+            "files": {
+                "resources/css/app.css": "@import 'tailwindcss';\n\n@source '../../storage/framework/views/*.php';\n@source '../../vendor/tranquil-tools/laravel-vue-crud-builder/resources/js/**/*.vue';\n@source '../../vendor/tranquil-tools/laravel-vue-form-builder/resources/js/**/*.vue';\n@source '../../vendor/tranquil-tools/laravel-vue-table-builder/resources/js/**/*.vue';\n\n@theme {\n}\n"
+            }
+        },
+        "app-css-several-sources": {
+            "messages": [
+                {
+                    "level": "warning",
+                    "text": "No vite config (vite.config.ts|js|mjs|mts) found - skipping Vite alias setup."
+                },
+                {
+                    "level": "warning",
+                    "text": "Could not find the Inertia entry file. CRUD pages render without a layout until you give them one (see docs)."
+                }
+            ],
+            "files": {
+                "resources/css/app.css": "@import 'tailwindcss';\n\n@source '../views';\n@source '../../storage/framework/views/*.php';\n@source '../../vendor/tranquil-tools/laravel-vue-crud-builder/resources/js/**/*.vue';\n@source '../../vendor/tranquil-tools/laravel-vue-form-builder/resources/js/**/*.vue';\n@source '../../vendor/tranquil-tools/laravel-vue-table-builder/resources/js/**/*.vue';\n@custom-variant dark (&:is(.dark *));\n"
+            }
+        },
+        "app-css-all-sources-present": {
+            "messages": [
+                {
+                    "level": "warning",
+                    "text": "No vite config (vite.config.ts|js|mjs|mts) found - skipping Vite alias setup."
+                },
+                {
+                    "level": "info",
+                    "text": "app.css already has @source for laravel-vue-crud-builder."
+                },
+                {
+                    "level": "info",
+                    "text": "app.css already has @source for laravel-vue-form-builder."
+                },
+                {
+                    "level": "info",
+                    "text": "app.css already has @source for laravel-vue-table-builder."
+                },
+                {
+                    "level": "warning",
+                    "text": "Could not find the Inertia entry file. CRUD pages render without a layout until you give them one (see docs)."
+                }
+            ],
+            "files": {
+                "resources/css/app.css": "@import 'tailwindcss';\n@source '../../vendor/tranquil-tools/laravel-vue-crud-builder/resources/js/**/*.vue';\n@source '../../vendor/tranquil-tools/laravel-vue-form-builder/resources/js/**/*.vue';\n@source '../../vendor/tranquil-tools/laravel-vue-table-builder/resources/js/**/*.vue';\n"
+            }
+        },
+        "app-css-form-builder-present": {
+            "messages": [
+                {
+                    "level": "warning",
+                    "text": "No vite config (vite.config.ts|js|mjs|mts) found - skipping Vite alias setup."
+                },
+                {
+                    "level": "info",
+                    "text": "app.css already has @source for laravel-vue-form-builder."
+                },
+                {
+                    "level": "warning",
+                    "text": "Could not find the Inertia entry file. CRUD pages render without a layout until you give them one (see docs)."
+                }
+            ],
+            "files": {
+                "resources/css/app.css": "@import 'tailwindcss';\n\n@source '../../../../laravel-vue-form-builder/resources/js/**/*.vue';\n@source '../../vendor/tranquil-tools/laravel-vue-crud-builder/resources/js/**/*.vue';\n@source '../../vendor/tranquil-tools/laravel-vue-table-builder/resources/js/**/*.vue';\n"
+            }
+        },
+        "app-css-empty": {
+            "messages": [
+                {
+                    "level": "warning",
+                    "text": "No vite config (vite.config.ts|js|mjs|mts) found - skipping Vite alias setup."
+                },
+                {
+                    "level": "warning",
+                    "text": "Could not find the Inertia entry file. CRUD pages render without a layout until you give them one (see docs)."
+                }
+            ],
+            "files": {
+                "resources/css/app.css": "\n@source '../../vendor/tranquil-tools/laravel-vue-crud-builder/resources/js/**/*.vue';\n@source '../../vendor/tranquil-tools/laravel-vue-form-builder/resources/js/**/*.vue';\n@source '../../vendor/tranquil-tools/laravel-vue-table-builder/resources/js/**/*.vue';\n"
+            }
+        },
+        "app-css-source-without-newline": {
+            "messages": [
+                {
+                    "level": "warning",
+                    "text": "No vite config (vite.config.ts|js|mjs|mts) found - skipping Vite alias setup."
+                },
+                {
+                    "level": "warning",
+                    "text": "Could not find the Inertia entry file. CRUD pages render without a layout until you give them one (see docs)."
+                }
+            ],
+            "files": {
+                "resources/css/app.css": "@import 'tailwindcss';\n@source '../views';\n@source '../../vendor/tranquil-tools/laravel-vue-crud-builder/resources/js/**/*.vue';\n@source '../../vendor/tranquil-tools/laravel-vue-form-builder/resources/js/**/*.vue';\n@source '../../vendor/tranquil-tools/laravel-vue-table-builder/resources/js/**/*.vue';\n"
+            }
+        },
+        "app-css-source-in-comment": {
+            "messages": [
+                {
+                    "level": "warning",
+                    "text": "No vite config (vite.config.ts|js|mjs|mts) found - skipping Vite alias setup."
+                },
+                {
+                    "level": "warning",
+                    "text": "Could not find the Inertia entry file. CRUD pages render without a layout until you give them one (see docs)."
+                }
+            ],
+            "files": {
+                "resources/css/app.css": "/* uses @source below */\n@source '../../vendor/tranquil-tools/laravel-vue-crud-builder/resources/js/**/*.vue';\n@source '../../vendor/tranquil-tools/laravel-vue-form-builder/resources/js/**/*.vue';\n@source '../../vendor/tranquil-tools/laravel-vue-table-builder/resources/js/**/*.vue';\n@import 'tailwindcss';\n"
+            }
+        },
+        "app-css-bare-source-line": {
+            "messages": [
+                {
+                    "level": "warning",
+                    "text": "No vite config (vite.config.ts|js|mjs|mts) found - skipping Vite alias setup."
+                },
+                {
+                    "level": "warning",
+                    "text": "Could not find the Inertia entry file. CRUD pages render without a layout until you give them one (see docs)."
+                }
+            ],
+            "files": {
+                "resources/css/app.css": "@source\n@source '../views';\n@source '../../vendor/tranquil-tools/laravel-vue-crud-builder/resources/js/**/*.vue';\n@source '../../vendor/tranquil-tools/laravel-vue-form-builder/resources/js/**/*.vue';\n@source '../../vendor/tranquil-tools/laravel-vue-table-builder/resources/js/**/*.vue';\n"
+            }
+        },
+        "inertia-layout-callback": {
+            "messages": [
+                {
+                    "level": "warning",
+                    "text": "No vite config (vite.config.ts|js|mjs|mts) found - skipping Vite alias setup."
+                },
+                {
+                    "level": "warning",
+                    "text": "resources/css/app.css not found - skipping @source setup."
+                },
+                {
+                    "level": "info",
+                    "text": "Keeping the layout setup in app.ts; CRUD pages get the layout it assigns."
+                }
+            ],
+            "files": {
+                "resources/js/app.ts": "import { createInertiaApp } from '@inertiajs/vue3';\nimport AppLayout from '@/layouts/AppLayout.vue';\n\nvoid createInertiaApp({\n    layout: (name) => (name === 'Welcome' ? null : AppLayout),\n});\n"
+            }
+        },
+        "inertia-no-layout": {
+            "messages": [
+                {
+                    "level": "warning",
+                    "text": "No vite config (vite.config.ts|js|mjs|mts) found - skipping Vite alias setup."
+                },
+                {
+                    "level": "warning",
+                    "text": "resources/css/app.css not found - skipping @source setup."
+                },
+                {
+                    "level": "warning",
+                    "text": "No Inertia layout is configured in app.js. CRUD pages render without one until you add it, e.g. `layout: () => AppLayout` in createInertiaApp (see docs)."
+                }
+            ],
+            "files": {
+                "resources/js/app.js": "import { createInertiaApp } from '@inertiajs/vue3';\n\ncreateInertiaApp({\n    resolve: (name) => resolvePageComponent(`./pages/${name}.vue`, import.meta.glob('./pages/**/*.vue')),\n});\n"
+            }
+        },
+        "inertia-page-layout-assignment": {
+            "messages": [
+                {
+                    "level": "warning",
+                    "text": "No vite config (vite.config.ts|js|mjs|mts) found - skipping Vite alias setup."
+                },
+                {
+                    "level": "warning",
+                    "text": "resources/css/app.css not found - skipping @source setup."
+                },
+                {
+                    "level": "warning",
+                    "text": "No Inertia layout is configured in inertia.ts. CRUD pages render without one until you add it, e.g. `layout: () => AppLayout` in createInertiaApp (see docs)."
+                }
+            ],
+            "files": {
+                "resources/js/inertia.ts": "createInertiaApp({\n    resolve: (name) => {\n        const page = pages[name];\n        page.default.layout ??= AppLayout;\n        return page;\n    },\n});\n",
+                "resources/js/app.ts": "createInertiaApp({});\n"
+            }
+        },
+        "inertia-playout-is-no-layout": {
+            "messages": [
+                {
+                    "level": "warning",
+                    "text": "No vite config (vite.config.ts|js|mjs|mts) found - skipping Vite alias setup."
+                },
+                {
+                    "level": "warning",
+                    "text": "resources/css/app.css not found - skipping @source setup."
+                },
+                {
+                    "level": "warning",
+                    "text": "No Inertia layout is configured in app.ts. CRUD pages render without one until you add it, e.g. `layout: () => AppLayout` in createInertiaApp (see docs)."
+                }
+            ],
+            "files": {
+                "resources/js/app.ts": "createInertiaApp({ playout: 1 });\n"
+            }
+        },
+        "tsconfig-string-ending-in-backslash": {
+            "messages": [
+                {
+                    "level": "warning",
+                    "text": "No vite config (vite.config.ts|js|mjs|mts) found - skipping Vite alias setup."
+                },
+                {
+                    "level": "warning",
+                    "text": "Could not add the builder paths to tsconfig.json. Add them manually (see docs)."
+                },
+                {
+                    "level": "warning",
+                    "text": "resources/css/app.css not found - skipping @source setup."
+                },
+                {
+                    "level": "warning",
+                    "text": "Could not find the Inertia entry file. CRUD pages render without a layout until you give them one (see docs)."
+                }
+            ],
+            "files": {
+                "tsconfig.json": "{\n    \"compilerOptions\": {\n        \"paths\": {\n            \"@/*\": [\"./js\\\\\"]\n        },\n        \"strict\": true\n    }\n}\n"
+            }
+        },
+        "tsconfig-comment-opening-with-slash": {
+            "messages": [
+                {
+                    "level": "warning",
+                    "text": "No vite config (vite.config.ts|js|mjs|mts) found - skipping Vite alias setup."
+                },
+                {
+                    "level": "info",
+                    "text": "tsconfig.json paths added: @form-builder/types/*, @form-builder/composables/*, @table-builder/types/*, @table-builder/composables/*."
+                },
+                {
+                    "level": "warning",
+                    "text": "resources/css/app.css not found - skipping @source setup."
+                },
+                {
+                    "level": "warning",
+                    "text": "Could not find the Inertia entry file. CRUD pages render without a layout until you give them one (see docs)."
+                }
+            ],
+            "files": {
+                "tsconfig.json": "{\n    /*/ \"paths\": {\n                \"@form-builder/types/*\": [\n                        \"./vendor/tranquil-tools/laravel-vue-form-builder/resources/js/types/*\"\n                ],\n                \"@form-builder/composables/*\": [\n                        \"./vendor/tranquil-tools/laravel-vue-form-builder/resources/js/composables/*\"\n                ],\n                \"@table-builder/types/*\": [\n                        \"./vendor/tranquil-tools/laravel-vue-table-builder/resources/js/types/*\"\n                ],\n                \"@table-builder/composables/*\": [\n                        \"./vendor/tranquil-tools/laravel-vue-table-builder/resources/js/composables/*\"\n                ]\n        } */\n    \"compilerOptions\": {\n        \"strict\": true\n    }\n}\n"
+            }
+        },
+        "empty-project": {
+            "messages": [
+                {
+                    "level": "warning",
+                    "text": "No vite config (vite.config.ts|js|mjs|mts) found - skipping Vite alias setup."
+                },
+                {
+                    "level": "warning",
+                    "text": "resources/css/app.css not found - skipping @source setup."
+                },
+                {
+                    "level": "warning",
+                    "text": "Could not find the Inertia entry file. CRUD pages render without a layout until you give them one (see docs)."
+                }
+            ],
+            "files": {}
+        }
+    }
+}
