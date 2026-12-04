@@ -2,6 +2,7 @@ use laravel::inertia::{self, Page, props};
 use laravel::numeric::Decimal;
 use laravel::prelude::*;
 use laravel::time::civil::{Date, DateTime, Time};
+use tranquil_tools_crud_builder::crud_translation;
 use tranquil_tools_form_builder::FormDefinition;
 use tranquil_tools_table_builder::TableDefinition;
 
@@ -67,7 +68,7 @@ pub async fn create(request: Request) -> laravel::Result<Page> {
         "Articles/Form",
         props! {
             form => form,
-            title => "Create Article",
+            title => crud_translation("create_title", "Article").await,
         },
     ))
 }
@@ -79,7 +80,9 @@ pub async fn store(request: Request) -> laravel::Result<Redirect> {
 
     laravel::model::create!(Article { ..input }).await?;
 
-    inertia::flash("success", "Article created.")?;
+    let flash_message = crud_translation("created", "Article").await;
+
+    inertia::flash("success", flash_message)?;
 
     Ok(redirect!(index))
 }
@@ -99,7 +102,7 @@ pub async fn edit(article: Article, request: Request) -> laravel::Result<Page> {
         "Articles/Form",
         props! {
             form => form,
-            title => "Edit Article",
+            title => crud_translation("edit_title", "Article").await,
             "destroyRoute" => route!(destroy, &article)?,
         },
     ))
@@ -112,7 +115,9 @@ pub async fn update(mut article: Article, request: Request) -> laravel::Result<R
 
     laravel::model::update!(article { ..input }).await?;
 
-    inertia::flash("success", "Article updated.")?;
+    let flash_message = crud_translation("updated", "Article").await;
+
+    inertia::flash("success", flash_message)?;
 
     Ok(redirect!(index))
 }
@@ -120,7 +125,9 @@ pub async fn update(mut article: Article, request: Request) -> laravel::Result<R
 pub async fn destroy(article: Article) -> laravel::Result<Redirect> {
     article.delete().await?;
 
-    inertia::flash("success", "Article deleted.")?;
+    let flash_message = crud_translation("deleted", "Article").await;
+
+    inertia::flash("success", flash_message)?;
 
     Ok(redirect!(index))
 }
