@@ -69,6 +69,8 @@ Select::make("post_id").rules([FieldRule::from(DependentOption::new("post_id", "
 - They serialize to the values PHP's `jsonSerialize()` returns, such as `available_date` and `money_bounds:min,max`.
 - Like any rule object of Laravel, they skip a missing value and a blank text.
 - `DependentOption` and `DisabledOption` fail with Laravel's `in` message.
+- `DependentOption` and `DisabledOption` read an option row's value from `option_value`, then `value`, then its key in a map, see [Choice Fields](choice-fields.md#options).
+- `DateBounds` fails an unreadable date with the `date` message and `MoneyBounds` reads every amount the `integer` rule accepts, see [Date and Time](dates.md#validation) and [Money](special-fields.md#money).
 - PHP compares rule objects by identity and keeps two equal `DependentOption` objects. Rust compares them by value and
   keeps one. Both validate the same.
 

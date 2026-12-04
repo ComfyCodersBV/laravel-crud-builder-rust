@@ -19,8 +19,11 @@ Money::make("hourly_rate_cents")
 
 - A money field sends its amounts in minor units, such as cents, with the decimals of its currency: `0` for `JPY` and
   the other zero-decimal currencies, `3` for `KWD` and the other three-decimal ones, `2` otherwise.
-- A bound is converted with the decimals the field has at the moment it is set, as in PHP. Set `currency` and
-  `decimals` before the bounds.
+- A bound keeps its amount in major units and is converted to minor units when the rule and the schema are built, with
+  the final currency and decimals, as in PHP 1.26.10. The order of `currency`, `decimals` and the bounds does not
+  matter: `max_value(5).currency("JPY")` allows 5 yen.
+- A bound between two minor units rounds inwards, after rounding to 6 decimals: up for the minimum, down for the
+  maximum. `max_value(1.005)` gives 100, `currency("JPY").min_value(5.5)` gives 6 and `max_value(19.99)` gives 1999.
 - A `min_value` or `max_value` that does not fit in minor units, such as `1e30`, is a definition error from `render` and
   `get_rules`.
 - `locale("")` sends `"locale": ""`, as PHP's `locale('')` does. PHP's `locale(null)`, which leaves the locale out, has
@@ -31,6 +34,8 @@ Validation:
 - A money field is `nullable` unless it is required, and an `integer`.
 - It adds the `MoneyBounds` rule for its bounds. It serializes to `money_bounds:min,max`, as in PHP, and gives the
   translated messages of the PHP package, with the amount in major units and the currency.
+- `MoneyBounds` checks every amount the `integer` rule accepts, also text with surrounding whitespace or a plus sign, a
+  whole float and `true`, as PHP 1.26.10 does.
 - `MoneyBounds::format(minor_units, locale)` names an amount with its currency, such as `€1,000.00` or `€ 1.000,00`.
 - The field returns a whole number of minor units, or `null` for an empty value. An amount that does not fit a 64-bit
   integer makes `validate` fail with `Error::Definition`.

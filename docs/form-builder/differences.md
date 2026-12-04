@@ -45,8 +45,6 @@ The Rust API follows Rust and Laravel Rust, so it differs where they differ from
   take a `laravel::time::civil::Date` where PHP takes a date object.
 - **Empty text instead of null:** `marked_dates_url("")` and a date field's `timezone("")` turn off the provider's
   value. PHP's `timezone(null)` has no counterpart.
-- **Bounds in the browser timezone:** `DateBounds::timezone(Date::BROWSER_TIMEZONE)` reads the value in the application
-  timezone. PHP lets every value pass.
 - **A url instead of a route:** the provider takes `marked_dates_url("/calendar/marked")` where PHP's config takes the
   name of a route. Laravel Rust routes have no names.
 - **Content field options:** `Display::content(Value::Null)` resets the content. `Money::locale("")` names its bounds in
