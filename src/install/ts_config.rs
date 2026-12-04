@@ -9,13 +9,17 @@ static COMPILER_OPTIONS_BLOCK: LazyLock<Regex> = LazyLock::new(|| {
 });
 
 const DEFAULT_INDENT_UNIT: &str = "    ";
+const CRLF: &str = "\r\n";
 
 #[derive(Clone, Copy, PartialEq)]
 enum State {
     Code,
     String,
+    Escape,
     LineComment,
+    BlockOpen,
     BlockComment,
+    BlockStar,
 }
 
 pub(crate) fn missing_paths(content: &str, paths: &[(String, String)]) -> Vec<(String, String)> {
@@ -29,6 +33,16 @@ pub(crate) fn missing_paths(content: &str, paths: &[(String, String)]) -> Vec<(S
 }
 
 pub(crate) fn add_paths(content: &str, paths: &[(String, String)]) -> Option<String> {
+    if !content.contains(CRLF) {
+        return add_paths_with_line_feeds(content, paths);
+    }
+
+    let updated = add_paths_with_line_feeds(&content.replace(CRLF, "\n"), paths)?;
+
+    Some(updated.replace('\n', CRLF))
+}
+
+fn add_paths_with_line_feeds(content: &str, paths: &[(String, String)]) -> Option<String> {
     let content = content.as_bytes();
     let code = without_comments(content);
 
@@ -113,10 +127,18 @@ fn entries(paths: &[(String, String)], indent: &str, unit: &str) -> String {
 fn matching_brace(code: &[u8], open: usize) -> Option<usize> {
     let mut depth = 0_i64;
     let mut in_string = false;
+    let mut index = open;
 
-    for (index, &character) in code.iter().enumerate().skip(open) {
+    while let Some(&character) = code.get(index) {
+        if in_string && character == b'\\' {
+            index += 2;
+
+            continue;
+        }
+
         if in_string {
-            in_string = !(character == b'"' && code[index - 1] != b'\\');
+            in_string = character != b'"';
+            index += 1;
 
             continue;
         }
@@ -131,6 +153,8 @@ fn matching_brace(code: &[u8], open: usize) -> Option<usize> {
         if depth == 0 {
             return Some(index);
         }
+
+        index += 1;
     }
 
     None
@@ -184,12 +208,13 @@ fn without_comments(content: &[u8]) -> Vec<u8> {
         .iter()
         .enumerate()
         .map(|(index, &character)| {
-            let previous = index.checked_sub(1).map(|previous| content[previous]);
             let next = content.get(index + 1).copied();
             let (next_state, kept) = match state {
-                State::String => (string_state_after(character, previous), character),
+                State::String => (string_state_after(character), character),
+                State::Escape => (State::String, character),
                 State::LineComment => line_comment_step(character),
-                State::BlockComment => block_comment_step(character, previous),
+                State::BlockOpen => (State::BlockComment, b' '),
+                State::BlockComment | State::BlockStar => block_comment_step(state, character),
                 State::Code => code_step(character, next),
             };
 
@@ -200,12 +225,12 @@ fn without_comments(content: &[u8]) -> Vec<u8> {
         .collect()
 }
 
-fn string_state_after(character: u8, previous: Option<u8>) -> State {
-    if character == b'"' && previous != Some(b'\\') {
-        return State::Code;
+fn string_state_after(character: u8) -> State {
+    match character {
+        b'"' => State::Code,
+        b'\\' => State::Escape,
+        _ => State::String,
     }
-
-    State::String
 }
 
 fn line_comment_step(character: u8) -> (State, u8) {
@@ -216,23 +241,28 @@ fn line_comment_step(character: u8) -> (State, u8) {
     (State::LineComment, b' ')
 }
 
-fn block_comment_step(character: u8, previous: Option<u8>) -> (State, u8) {
-    if character == b'/' && previous == Some(b'*') {
+fn block_comment_step(state: State, character: u8) -> (State, u8) {
+    if state == State::BlockStar && character == b'/' {
         return (State::Code, b' ');
     }
 
+    let next_state = match character {
+        b'*' => State::BlockStar,
+        _ => State::BlockComment,
+    };
+
     if character == b'\n' {
-        return (State::BlockComment, character);
+        return (next_state, character);
     }
 
-    (State::BlockComment, b' ')
+    (next_state, b' ')
 }
 
 fn code_step(character: u8, next: Option<u8>) -> (State, u8) {
     match (character, next) {
         (b'"', _) => (State::String, character),
         (b'/', Some(b'/')) => (State::LineComment, b' '),
-        (b'/', Some(b'*')) => (State::BlockComment, b' '),
+        (b'/', Some(b'*')) => (State::BlockOpen, b' '),
         _ => (State::Code, character),
     }
 }

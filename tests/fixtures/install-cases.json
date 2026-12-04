@@ -146,5 +146,20 @@
     "tsconfig-comment-opening-with-slash": {
         "tsconfig.json": "{\n    /*/ \"paths\": {} */\n    \"compilerOptions\": {\n        \"strict\": true\n    }\n}\n"
     },
+    "vite-crlf-without-resolve-block": {
+        "vite.config.ts": "import vue from '@vitejs/plugin-vue';\r\nimport { defineConfig } from 'vite';\r\n\r\nexport default defineConfig({\r\n    plugins: [vue()],\r\n});\r\n"
+    },
+    "tsconfig-crlf-line-endings": {
+        "tsconfig.json": "{\r\n    \"compilerOptions\": {\r\n        // \"baseUrl\": \"./\",\r\n        \"paths\": {\r\n            \"@/*\": [\"./resources/js/*\"]\r\n        },\r\n        \"strict\": true\r\n    }\r\n}\r\n"
+    },
+    "tsconfig-crlf-without-paths": {
+        "tsconfig.json": "{\r\n  \"compilerOptions\": {\r\n    \"strict\": true\r\n  }\r\n}\r\n"
+    },
+    "tsconfig-escaped-quote-before-backslash": {
+        "tsconfig.json": "{\n    \"compilerOptions\": {\n        \"paths\": {\n            \"@/*\": [\"./js\\\\\\\"}\\\\\"]\n        }\n    }\n}\n"
+    },
+    "tsconfig-comment-closed-with-double-star": {
+        "tsconfig.json": "{\n    /** \"paths\": {} **/\n    \"compilerOptions\": {\n        \"strict\": true\n    }\n}\n"
+    },
     "empty-project": {}
 }

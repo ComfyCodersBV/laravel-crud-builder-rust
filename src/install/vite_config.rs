@@ -29,6 +29,7 @@ static DIRNAME_ALIAS: LazyLock<Regex> = LazyLock::new(|| {
 });
 
 const DEFINE_CONFIG: &str = "defineConfig({";
+const CRLF: &str = "\r\n";
 const FILE_URL_IMPORT: &str = "import { fileURLToPath } from 'node:url';";
 
 pub(crate) fn has_alias(content: &str, alias: &str) -> bool {
@@ -40,6 +41,16 @@ pub(crate) fn resolves_aliases_with_dirname(content: &str) -> bool {
 }
 
 pub(crate) fn add_aliases(content: &str, aliases: &[(String, String)]) -> Option<String> {
+    if !content.contains(CRLF) {
+        return add_aliases_with_line_feeds(content, aliases);
+    }
+
+    let updated = add_aliases_with_line_feeds(&content.replace(CRLF, "\n"), aliases)?;
+
+    Some(updated.replace('\n', CRLF))
+}
+
+fn add_aliases_with_line_feeds(content: &str, aliases: &[(String, String)]) -> Option<String> {
     let updated = inject_into_alias_block(content, aliases).or_else(|| {
         if RESOLVE_BLOCK.is_match(content) {
             return None;
