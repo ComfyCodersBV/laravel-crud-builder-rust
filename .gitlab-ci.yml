@@ -66,6 +66,18 @@ php-fixture-sqlite:
       - php-schema-sqlite.json
     expire_in: 1 week
 
+php-fixture-crud:
+  extends: .php-fixture
+  script:
+    - mkdir -p /tmp/php-fixture
+    - cd /tmp/php-fixture
+    - composer require --no-interaction --no-progress "laravel/framework:$PHP_LARAVEL_VERSION" "orchestra/testbench:$PHP_TESTBENCH_VERSION" "orchestra/testbench-core:$PHP_TESTBENCH_CORE_VERSION" "tranquil-tools/laravel-vue-crud-builder:$PHP_CRUD_BUILDER_VERSION"
+    - php "$CI_PROJECT_DIR/tests/fixtures/dump-php-crud.php" "$CI_PROJECT_DIR/php-crud.json"
+  artifacts:
+    paths:
+      - php-crud.json
+    expire_in: 1 week
+
 php-fixture-mysql:
   extends:
     - .php-fixture
@@ -117,6 +129,35 @@ rust-lint:
     - cargo fmt --check
     - cargo clippy --all-targets --locked -- -D warnings
 
+demo-generated:
+  extends: .rust
+  stage: test
+  needs: []
+  before_script:
+    - !reference [.rust, before_script]
+    - rustup component add rustfmt
+  script:
+    - cd demo
+    - cp .env.example .env
+    - mkdir -p storage/app
+    - cargo run --locked -- key:generate
+    - cargo run --locked -- migrate
+    - cargo run --locked -- make:crud Article --model=Article --pages --destroy --force
+    - git diff --exit-code -- .
+    - test -z "$(git status --porcelain -- .)"
+    - cargo check --locked
+    - cargo fmt --check
+  cache:
+    key:
+      prefix: "$CI_JOB_NAME"
+      files:
+        - demo/Cargo.lock
+    paths:
+      - .cargo/registry/index/
+      - .cargo/registry/cache/
+      - .cargo/git/db/
+      - demo/target/
+
 .rust-test:
   extends: .rust
   stage: test
@@ -128,8 +169,11 @@ test-sqlite:
   needs:
     - job: php-fixture-sqlite
       artifacts: true
+    - job: php-fixture-crud
+      artifacts: true
   variables:
     PHP_SCHEMA_FILE: "$CI_PROJECT_DIR/php-schema-sqlite.json"
+    PHP_CRUD_FILE: "$CI_PROJECT_DIR/php-crud.json"
 
 test-mysql:
   extends:
