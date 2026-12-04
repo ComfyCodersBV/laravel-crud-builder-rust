@@ -59,9 +59,11 @@ foreach ($resources as $name) {
         'singular_title' => Str::headline($resource),
     ];
 
-    $call('generateVuePages');
-
     $directory = "{$sandbox}/resources/js/pages/" . Str::studly(Str::plural($resource));
+
+    $filesystem->deleteDirectory($directory);
+
+    $call('generateVuePages');
 
     foreach (['Index', 'Show', 'Form'] as $page) {
         $pages[$name][$page] = file_get_contents("{$directory}/{$page}.vue");
