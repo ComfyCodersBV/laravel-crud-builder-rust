@@ -3750,7 +3750,7 @@ dependencies = [
 
 [[package]]
 name = "tranquil-tools-crud-builder"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "laravel-rust",
  "regex",
