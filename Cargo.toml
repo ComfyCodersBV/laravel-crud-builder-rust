@@ -1,0 +1,43 @@
+[package]
+name = "tranquil-tools-crud-builder"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+description = "CRUD scaffolding for Laravel Rust, built on the tranquil-tools form and table builders"
+license = "MIT"
+repository = "https://gitlab.comfycoders.nl/tranquil-tools/laravel-crud-builder-rust"
+readme = "README.md"
+keywords = ["laravel", "crud", "scaffolding", "inertia", "vue"]
+categories = ["web-programming", "database"]
+include = [
+    "/src/**/*.rs",
+    "/Cargo.toml",
+    "/README.md",
+    "/CHANGELOG.md",
+    "/LICENSE.md",
+]
+
+[lib]
+name = "tranquil_tools_crud_builder"
+
+[features]
+mysql = ["laravel-rust/database-mysql"]
+postgres = ["laravel-rust/database-postgres"]
+sqlite = ["laravel-rust/database-sqlite"]
+
+[package.metadata.docs.rs]
+features = ["sqlite"]
+
+[dependencies]
+laravel-rust = { version = "=0.1.5", default-features = false, features = ["database"] }
+tranquil-tools-form-builder = { version = "0.1.0", git = "https://gitlab.comfycoders.nl/tranquil-tools/laravel-form-builder-rust.git", tag = "0.1.0" }
+tranquil-tools-table-builder = { version = "0.1.0", git = "https://gitlab.comfycoders.nl/tranquil-tools/laravel-table-builder-rust.git", tag = "0.1.0" }
+
+[dev-dependencies]
+laravel-rust = { version = "=0.1.5", default-features = false, features = [
+    "database",
+    "database-mysql",
+    "database-postgres",
+    "database-sqlite",
+] }
+serde_json = { version = "1.0.154", features = ["preserve_order"] }

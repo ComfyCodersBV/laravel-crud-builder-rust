@@ -1,0 +1,977 @@
+{
+    "tables": {
+        "articles": {
+            "columns": [
+                {
+                    "name": "id",
+                    "type_name": "integer",
+                    "nullable": false,
+                    "field": null,
+                    "table_column": {
+                        "label": "Id",
+                        "sortable": true
+                    }
+                },
+                {
+                    "name": "title",
+                    "type_name": "varchar",
+                    "nullable": false,
+                    "field": {
+                        "kind": "Text",
+                        "label": "Title",
+                        "required": true,
+                        "nullable": false
+                    },
+                    "table_column": {
+                        "label": "Title",
+                        "sortable": true
+                    }
+                },
+                {
+                    "name": "slug",
+                    "type_name": "varchar",
+                    "nullable": true,
+                    "field": {
+                        "kind": "Text",
+                        "label": "Slug",
+                        "required": false,
+                        "nullable": false
+                    },
+                    "table_column": {
+                        "label": "Slug",
+                        "sortable": true
+                    }
+                },
+                {
+                    "name": "code",
+                    "type_name": "varchar",
+                    "nullable": false,
+                    "field": {
+                        "kind": "Text",
+                        "label": "Code",
+                        "required": true,
+                        "nullable": false
+                    },
+                    "table_column": {
+                        "label": "Code",
+                        "sortable": true
+                    }
+                },
+                {
+                    "name": "external_id",
+                    "type_name": "varchar",
+                    "nullable": false,
+                    "field": {
+                        "kind": "Text",
+                        "label": "External Id",
+                        "required": true,
+                        "nullable": false
+                    },
+                    "table_column": {
+                        "label": "External Id",
+                        "sortable": true
+                    }
+                },
+                {
+                    "name": "body",
+                    "type_name": "text",
+                    "nullable": false,
+                    "field": {
+                        "kind": "Textarea",
+                        "label": "Body",
+                        "required": true,
+                        "nullable": false
+                    },
+                    "table_column": {
+                        "label": "Body",
+                        "sortable": false
+                    }
+                },
+                {
+                    "name": "summary",
+                    "type_name": "text",
+                    "nullable": false,
+                    "field": {
+                        "kind": "Textarea",
+                        "label": "Summary",
+                        "required": true,
+                        "nullable": false
+                    },
+                    "table_column": {
+                        "label": "Summary",
+                        "sortable": false
+                    }
+                },
+                {
+                    "name": "notes",
+                    "type_name": "text",
+                    "nullable": true,
+                    "field": {
+                        "kind": "Textarea",
+                        "label": "Notes",
+                        "required": false,
+                        "nullable": false
+                    },
+                    "table_column": {
+                        "label": "Notes",
+                        "sortable": false
+                    }
+                },
+                {
+                    "name": "tagline",
+                    "type_name": "text",
+                    "nullable": true,
+                    "field": {
+                        "kind": "Textarea",
+                        "label": "Tagline",
+                        "required": false,
+                        "nullable": false
+                    },
+                    "table_column": {
+                        "label": "Tagline",
+                        "sortable": false
+                    }
+                },
+                {
+                    "name": "views",
+                    "type_name": "integer",
+                    "nullable": false,
+                    "field": {
+                        "kind": "Number",
+                        "label": "Views",
+                        "required": true,
+                        "nullable": false
+                    },
+                    "table_column": {
+                        "label": "Views",
+                        "sortable": true
+                    }
+                },
+                {
+                    "name": "likes",
+                    "type_name": "integer",
+                    "nullable": false,
+                    "field": {
+                        "kind": "Number",
+                        "label": "Likes",
+                        "required": true,
+                        "nullable": false
+                    },
+                    "table_column": {
+                        "label": "Likes",
+                        "sortable": true
+                    }
+                },
+                {
+                    "name": "rank",
+                    "type_name": "integer",
+                    "nullable": true,
+                    "field": {
+                        "kind": "Number",
+                        "label": "Rank",
+                        "required": false,
+                        "nullable": false
+                    },
+                    "table_column": {
+                        "label": "Rank",
+                        "sortable": true
+                    }
+                },
+                {
+                    "name": "shares",
+                    "type_name": "integer",
+                    "nullable": false,
+                    "field": {
+                        "kind": "Number",
+                        "label": "Shares",
+                        "required": true,
+                        "nullable": false
+                    },
+                    "table_column": {
+                        "label": "Shares",
+                        "sortable": true
+                    }
+                },
+                {
+                    "name": "reads",
+                    "type_name": "integer",
+                    "nullable": false,
+                    "field": {
+                        "kind": "Number",
+                        "label": "Reads",
+                        "required": true,
+                        "nullable": false
+                    },
+                    "table_column": {
+                        "label": "Reads",
+                        "sortable": true
+                    }
+                },
+                {
+                    "name": "price",
+                    "type_name": "numeric",
+                    "nullable": false,
+                    "field": null,
+                    "table_column": {
+                        "label": "Price",
+                        "sortable": false
+                    }
+                },
+                {
+                    "name": "rating",
+                    "type_name": "float",
+                    "nullable": false,
+                    "field": {
+                        "kind": "Number",
+                        "label": "Rating",
+                        "required": true,
+                        "nullable": false
+                    },
+                    "table_column": {
+                        "label": "Rating",
+                        "sortable": true
+                    }
+                },
+                {
+                    "name": "score",
+                    "type_name": "double",
+                    "nullable": true,
+                    "field": {
+                        "kind": "Number",
+                        "label": "Score",
+                        "required": false,
+                        "nullable": false
+                    },
+                    "table_column": {
+                        "label": "Score",
+                        "sortable": true
+                    }
+                },
+                {
+                    "name": "published",
+                    "type_name": "tinyint",
+                    "nullable": false,
+                    "field": {
+                        "kind": "Toggle",
+                        "label": "Published",
+                        "required": true,
+                        "nullable": false
+                    },
+                    "table_column": {
+                        "label": "Published",
+                        "sortable": true
+                    }
+                },
+                {
+                    "name": "pinned",
+                    "type_name": "tinyint",
+                    "nullable": true,
+                    "field": {
+                        "kind": "Toggle",
+                        "label": "Pinned",
+                        "required": false,
+                        "nullable": false
+                    },
+                    "table_column": {
+                        "label": "Pinned",
+                        "sortable": true
+                    }
+                },
+                {
+                    "name": "priority",
+                    "type_name": "integer",
+                    "nullable": false,
+                    "field": {
+                        "kind": "Number",
+                        "label": "Priority",
+                        "required": true,
+                        "nullable": false
+                    },
+                    "table_column": {
+                        "label": "Priority",
+                        "sortable": true
+                    }
+                },
+                {
+                    "name": "is_featured",
+                    "type_name": "varchar",
+                    "nullable": false,
+                    "field": {
+                        "kind": "Toggle",
+                        "label": "Is Featured",
+                        "required": true,
+                        "nullable": false
+                    },
+                    "table_column": {
+                        "label": "Is Featured",
+                        "sortable": true
+                    }
+                },
+                {
+                    "name": "has_comments",
+                    "type_name": "integer",
+                    "nullable": false,
+                    "field": {
+                        "kind": "Toggle",
+                        "label": "Has Comments",
+                        "required": true,
+                        "nullable": false
+                    },
+                    "table_column": {
+                        "label": "Has Comments",
+                        "sortable": true
+                    }
+                },
+                {
+                    "name": "published_on",
+                    "type_name": "date",
+                    "nullable": false,
+                    "field": {
+                        "kind": "Date",
+                        "label": "Published On",
+                        "required": true,
+                        "nullable": false
+                    },
+                    "table_column": {
+                        "label": "Published On",
+                        "sortable": true
+                    }
+                },
+                {
+                    "name": "published_at",
+                    "type_name": "datetime",
+                    "nullable": true,
+                    "field": {
+                        "kind": "DateTime",
+                        "label": "Published At",
+                        "required": false,
+                        "nullable": false
+                    },
+                    "table_column": {
+                        "label": "Published At",
+                        "sortable": true
+                    }
+                },
+                {
+                    "name": "reviewed_at",
+                    "type_name": "datetime",
+                    "nullable": true,
+                    "field": {
+                        "kind": "DateTime",
+                        "label": "Reviewed At",
+                        "required": false,
+                        "nullable": false
+                    },
+                    "table_column": {
+                        "label": "Reviewed At",
+                        "sortable": true
+                    }
+                },
+                {
+                    "name": "archived_at",
+                    "type_name": "datetime",
+                    "nullable": true,
+                    "field": {
+                        "kind": "DateTime",
+                        "label": "Archived At",
+                        "required": false,
+                        "nullable": false
+                    },
+                    "table_column": {
+                        "label": "Archived At",
+                        "sortable": true
+                    }
+                },
+                {
+                    "name": "starts_at",
+                    "type_name": "time",
+                    "nullable": false,
+                    "field": null,
+                    "table_column": {
+                        "label": "Starts At",
+                        "sortable": false
+                    }
+                },
+                {
+                    "name": "edition",
+                    "type_name": "integer",
+                    "nullable": true,
+                    "field": {
+                        "kind": "Number",
+                        "label": "Edition",
+                        "required": false,
+                        "nullable": false
+                    },
+                    "table_column": {
+                        "label": "Edition",
+                        "sortable": true
+                    }
+                },
+                {
+                    "name": "metadata",
+                    "type_name": "text",
+                    "nullable": true,
+                    "field": {
+                        "kind": "Textarea",
+                        "label": "Metadata",
+                        "required": false,
+                        "nullable": false
+                    },
+                    "table_column": {
+                        "label": "Metadata",
+                        "sortable": false
+                    }
+                },
+                {
+                    "name": "settings",
+                    "type_name": "text",
+                    "nullable": true,
+                    "field": {
+                        "kind": "Textarea",
+                        "label": "Settings",
+                        "required": false,
+                        "nullable": false
+                    },
+                    "table_column": {
+                        "label": "Settings",
+                        "sortable": false
+                    }
+                },
+                {
+                    "name": "reference",
+                    "type_name": "varchar",
+                    "nullable": false,
+                    "field": {
+                        "kind": "Text",
+                        "label": "Reference",
+                        "required": true,
+                        "nullable": false
+                    },
+                    "table_column": {
+                        "label": "Reference",
+                        "sortable": true
+                    }
+                },
+                {
+                    "name": "status",
+                    "type_name": "varchar",
+                    "nullable": false,
+                    "field": {
+                        "kind": "Text",
+                        "label": "Status",
+                        "required": true,
+                        "nullable": false
+                    },
+                    "table_column": {
+                        "label": "Status",
+                        "sortable": true
+                    }
+                },
+                {
+                    "name": "contact_email",
+                    "type_name": "varchar",
+                    "nullable": false,
+                    "field": {
+                        "kind": "Email",
+                        "label": "Contact Email",
+                        "required": true,
+                        "nullable": false
+                    },
+                    "table_column": {
+                        "label": "Contact Email",
+                        "sortable": true
+                    }
+                },
+                {
+                    "name": "backup_email",
+                    "type_name": "varchar",
+                    "nullable": true,
+                    "field": {
+                        "kind": "Email",
+                        "label": "Backup Email",
+                        "required": false,
+                        "nullable": false
+                    },
+                    "table_column": {
+                        "label": "Backup Email",
+                        "sortable": true
+                    }
+                },
+                {
+                    "name": "api_password",
+                    "type_name": "varchar",
+                    "nullable": false,
+                    "field": {
+                        "kind": "Password",
+                        "label": "Api Password",
+                        "required": true,
+                        "nullable": false
+                    },
+                    "table_column": {
+                        "label": "Api Password",
+                        "sortable": true
+                    }
+                },
+                {
+                    "name": "password",
+                    "type_name": "varchar",
+                    "nullable": false,
+                    "field": null,
+                    "table_column": null
+                },
+                {
+                    "name": "remember_token",
+                    "type_name": "varchar",
+                    "nullable": true,
+                    "field": null,
+                    "table_column": null
+                },
+                {
+                    "name": "email_verified_at",
+                    "type_name": "datetime",
+                    "nullable": true,
+                    "field": null,
+                    "table_column": {
+                        "label": "Email Verified At",
+                        "sortable": true
+                    }
+                },
+                {
+                    "name": "background_color",
+                    "type_name": "varchar",
+                    "nullable": false,
+                    "field": {
+                        "kind": "Color",
+                        "label": "Background Color",
+                        "required": true,
+                        "nullable": false
+                    },
+                    "table_column": {
+                        "label": "Background Color",
+                        "sortable": true
+                    }
+                },
+                {
+                    "name": "accent_colour",
+                    "type_name": "varchar",
+                    "nullable": true,
+                    "field": {
+                        "kind": "Color",
+                        "label": "Accent Colour",
+                        "required": false,
+                        "nullable": false
+                    },
+                    "table_column": {
+                        "label": "Accent Colour",
+                        "sortable": true
+                    }
+                },
+                {
+                    "name": "is_email_public",
+                    "type_name": "integer",
+                    "nullable": false,
+                    "field": {
+                        "kind": "Email",
+                        "label": "Is Email Public",
+                        "required": true,
+                        "nullable": false
+                    },
+                    "table_column": {
+                        "label": "Is Email Public",
+                        "sortable": true
+                    }
+                },
+                {
+                    "name": "author_id",
+                    "type_name": "integer",
+                    "nullable": false,
+                    "field": {
+                        "kind": "Select",
+                        "label": "Author",
+                        "required": true,
+                        "nullable": false,
+                        "relation": "Author",
+                        "label_column": "name"
+                    },
+                    "table_column": {
+                        "label": "Author Id",
+                        "sortable": true
+                    }
+                },
+                {
+                    "name": "editor_id",
+                    "type_name": "integer",
+                    "nullable": true,
+                    "field": {
+                        "kind": "Select",
+                        "label": "Editor",
+                        "required": false,
+                        "nullable": true,
+                        "relation": "Editor",
+                        "label_column": null
+                    },
+                    "table_column": {
+                        "label": "Editor Id",
+                        "sortable": true
+                    }
+                },
+                {
+                    "name": "category_id",
+                    "type_name": "integer",
+                    "nullable": false,
+                    "field": {
+                        "kind": "Select",
+                        "label": "Category",
+                        "required": true,
+                        "nullable": false,
+                        "relation": "Category",
+                        "label_column": "title"
+                    },
+                    "table_column": {
+                        "label": "Category Id",
+                        "sortable": true
+                    }
+                },
+                {
+                    "name": "reviewer_id",
+                    "type_name": "integer",
+                    "nullable": true,
+                    "field": {
+                        "kind": "Select",
+                        "label": "Reviewer",
+                        "required": false,
+                        "nullable": true,
+                        "relation": "Reviewer",
+                        "label_column": "name"
+                    },
+                    "table_column": {
+                        "label": "Reviewer Id",
+                        "sortable": true
+                    }
+                },
+                {
+                    "name": "team_id",
+                    "type_name": "integer",
+                    "nullable": false,
+                    "field": {
+                        "kind": "Select",
+                        "label": "Team",
+                        "required": true,
+                        "nullable": false,
+                        "relation": "Team",
+                        "label_column": "id"
+                    },
+                    "table_column": {
+                        "label": "Team Id",
+                        "sortable": true
+                    }
+                },
+                {
+                    "name": "tag_id",
+                    "type_name": "integer",
+                    "nullable": false,
+                    "field": {
+                        "kind": "Select",
+                        "label": "Tag",
+                        "required": true,
+                        "nullable": false,
+                        "relation": "Tag",
+                        "label_column": "label"
+                    },
+                    "table_column": {
+                        "label": "Tag Id",
+                        "sortable": true
+                    }
+                },
+                {
+                    "name": "legacy_id",
+                    "type_name": "integer",
+                    "nullable": true,
+                    "field": {
+                        "kind": "Select",
+                        "label": "Legacy",
+                        "required": false,
+                        "nullable": true,
+                        "relation": "Legacy",
+                        "label_column": null
+                    },
+                    "table_column": {
+                        "label": "Legacy Id",
+                        "sortable": true
+                    }
+                },
+                {
+                    "name": "blog_post_id",
+                    "type_name": "integer",
+                    "nullable": false,
+                    "field": {
+                        "kind": "Select",
+                        "label": "Blog Post",
+                        "required": true,
+                        "nullable": false,
+                        "relation": "BlogPost",
+                        "label_column": null
+                    },
+                    "table_column": {
+                        "label": "Blog Post Id",
+                        "sortable": true
+                    }
+                },
+                {
+                    "name": "flag_id",
+                    "type_name": "integer",
+                    "nullable": false,
+                    "field": {
+                        "kind": "Select",
+                        "label": "Flag",
+                        "required": true,
+                        "nullable": false,
+                        "relation": "Flag",
+                        "label_column": null
+                    },
+                    "table_column": {
+                        "label": "Flag Id",
+                        "sortable": true
+                    }
+                },
+                {
+                    "name": "name",
+                    "type_name": "varchar",
+                    "nullable": false,
+                    "field": {
+                        "kind": "Text",
+                        "label": "Name",
+                        "required": true,
+                        "nullable": false
+                    },
+                    "table_column": {
+                        "label": "Name",
+                        "sortable": true
+                    }
+                },
+                {
+                    "name": "username",
+                    "type_name": "varchar",
+                    "nullable": true,
+                    "field": {
+                        "kind": "Text",
+                        "label": "Username",
+                        "required": false,
+                        "nullable": false
+                    },
+                    "table_column": {
+                        "label": "Username",
+                        "sortable": true
+                    }
+                },
+                {
+                    "name": "label",
+                    "type_name": "varchar",
+                    "nullable": false,
+                    "field": {
+                        "kind": "Text",
+                        "label": "Label",
+                        "required": true,
+                        "nullable": false
+                    },
+                    "table_column": {
+                        "label": "Label",
+                        "sortable": true
+                    }
+                },
+                {
+                    "name": "created_at",
+                    "type_name": "datetime",
+                    "nullable": true,
+                    "field": null,
+                    "table_column": {
+                        "label": "Created At",
+                        "sortable": true
+                    }
+                },
+                {
+                    "name": "updated_at",
+                    "type_name": "datetime",
+                    "nullable": true,
+                    "field": null,
+                    "table_column": {
+                        "label": "Updated At",
+                        "sortable": true
+                    }
+                },
+                {
+                    "name": "deleted_at",
+                    "type_name": "datetime",
+                    "nullable": true,
+                    "field": null,
+                    "table_column": {
+                        "label": "Deleted At",
+                        "sortable": true
+                    }
+                }
+            ],
+            "search_columns": [
+                "title",
+                "slug",
+                "name",
+                "username"
+            ]
+        },
+        "users": {
+            "columns": [
+                {
+                    "name": "id",
+                    "type_name": "integer",
+                    "nullable": false,
+                    "field": null,
+                    "table_column": {
+                        "label": "Id",
+                        "sortable": true
+                    }
+                },
+                {
+                    "name": "username",
+                    "type_name": "varchar",
+                    "nullable": false,
+                    "field": {
+                        "kind": "Text",
+                        "label": "Username",
+                        "required": true,
+                        "nullable": false
+                    },
+                    "table_column": {
+                        "label": "Username",
+                        "sortable": true
+                    }
+                },
+                {
+                    "name": "email",
+                    "type_name": "varchar",
+                    "nullable": false,
+                    "field": {
+                        "kind": "Email",
+                        "label": "Email",
+                        "required": true,
+                        "nullable": false
+                    },
+                    "table_column": {
+                        "label": "Email",
+                        "sortable": true
+                    }
+                },
+                {
+                    "name": "email_verified_at",
+                    "type_name": "datetime",
+                    "nullable": true,
+                    "field": null,
+                    "table_column": {
+                        "label": "Email Verified At",
+                        "sortable": true
+                    }
+                },
+                {
+                    "name": "password",
+                    "type_name": "varchar",
+                    "nullable": false,
+                    "field": null,
+                    "table_column": null
+                },
+                {
+                    "name": "remember_token",
+                    "type_name": "varchar",
+                    "nullable": true,
+                    "field": null,
+                    "table_column": null
+                },
+                {
+                    "name": "created_at",
+                    "type_name": "datetime",
+                    "nullable": true,
+                    "field": null,
+                    "table_column": {
+                        "label": "Created At",
+                        "sortable": true
+                    }
+                },
+                {
+                    "name": "updated_at",
+                    "type_name": "datetime",
+                    "nullable": true,
+                    "field": null,
+                    "table_column": {
+                        "label": "Updated At",
+                        "sortable": true
+                    }
+                }
+            ],
+            "search_columns": [
+                "username",
+                "email"
+            ]
+        }
+    },
+    "headline": {
+        "first_name": "First Name",
+        "userID": "User I D",
+        "HTMLParser": "H T M L Parser",
+        "address2line": "Address2Line",
+        "line_2": "Line 2",
+        "line_0": "Line",
+        "0_line": "Line",
+        "2fa_secret": "2Fa Secret",
+        "is_active": "Is Active",
+        "o'neil_name": "O'neil Name",
+        "abc.def": "Abc.def",
+        "a.b_c": "A.b C",
+        "x__y": "X Y",
+        "-a-b": "A B",
+        "Already Spaced name": "Already Spaced Name",
+        "two  spaces": "Two Spaces",
+        "snake_Case_ID": "Snake Case I D",
+        "ab-cD": "Ab C D",
+        "a1b2": "A1B2",
+        "über_größe": "Über Größe",
+        "ÉCOLE_naam": "É C O L E Naam",
+        "straße_nr": "Straße Nr",
+        "": "",
+        "_": "",
+        "blog_post": "Blog Post",
+        "BlogPost": "Blog Post",
+        "ﬁle_name": "File Name",
+        "x:y_z": "X:y Z",
+        "a^b": "A^b",
+        "tab\tname": "Tab Name"
+    },
+    "studly": {
+        "first_name": "FirstName",
+        "userID": "UserID",
+        "HTMLParser": "HTMLParser",
+        "address2line": "Address2line",
+        "line_2": "Line2",
+        "line_0": "Line0",
+        "0_line": "0Line",
+        "2fa_secret": "2faSecret",
+        "is_active": "IsActive",
+        "o'neil_name": "O'neilName",
+        "abc.def": "Abc.def",
+        "a.b_c": "A.bC",
+        "x__y": "XY",
+        "-a-b": "AB",
+        "Already Spaced name": "AlreadySpacedName",
+        "two  spaces": "TwoSpaces",
+        "snake_Case_ID": "SnakeCaseID",
+        "ab-cD": "AbCD",
+        "a1b2": "A1b2",
+        "über_größe": "ÜberGröße",
+        "ÉCOLE_naam": "ÉCOLENaam",
+        "straße_nr": "StraßeNr",
+        "": "",
+        "_": "",
+        "blog_post": "BlogPost",
+        "BlogPost": "BlogPost",
+        "ﬁle_name": "FileName",
+        "x:y_z": "X:yZ",
+        "a^b": "A^b",
+        "tab\tname": "TabName"
+    }
+}
