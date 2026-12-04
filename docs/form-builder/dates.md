@@ -68,8 +68,13 @@ definition error, as in PHP.
 - `availability_rule()` and `bounds_rule(&settings)` return these rules, as PHP's `availabilityRule()` and
   `boundsRule()` do.
 - A date field with a time and a timezone returns its value in the application timezone, as `Y-m-d H:i:s`.
-- `DateBounds::timezone(Date::BROWSER_TIMEZONE)` reads the value in the application timezone. PHP cannot read a date in
-  `browser` and lets every value pass.
+- `DateBounds` fails a value it cannot read as a date with Laravel's `date` message, as in PHP 1.26.7. A readable value
+  is a `Y-m-d` date, optionally followed by a space or `T`, an `H:i` time, seconds with a fraction and a `Z` or `+02:00`
+  offset. Relative text such as `tomorrow`, and a value that is no text, fail. `null` and an empty text pass.
+- A bound that starts with a `Y-m-d` date keeps working: its time counts only when it has that shape, otherwise the
+  bound compares on its date.
+- A bound with a time compares in the timezone of the field (or the provider's `date_timezone`), not the application
+  timezone. A field in `Date::BROWSER_TIMEZONE` compares in the application timezone, as in PHP 1.26.8.
 
 How dates are read is in [Differences with PHP](differences.md#laravel-rust-gaps).
 
@@ -86,4 +91,5 @@ Time::make("call_from").label("Call me from").min("08:00").max("18:00")
 | `clearable(bool)` | Allow clearing the value |
 
 A time field has the `date_format:H:i` rule, and the `nullable` rule unless it is required. Its clear label is
-translated.
+translated. Calling `min` or `max` again replaces its `after_or_equal` or `before_or_equal` rule in place, so the last
+bound wins, as in PHP 1.26.7.

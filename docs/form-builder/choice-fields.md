@@ -42,6 +42,11 @@ The option methods belong to the `Choice` trait and `inline` to the `Inline` tra
 | `clearable(bool)` | Allow clearing the value |
 
 - A row with `"disabled": true` is a disabled option. Validation refuses it.
+- The value of a row is its `option_value` column, then `value`, then the key of a row in a map, for dependent and
+  disabled options alike, as in PHP 1.26.9.
+- In `option_groups` and `options_for`, a row in a map without a value sends its key under the `option_value` column,
+  such as `{ "id": "7", "name": "Gold" }` for `"7": { "name": "Gold" }`, so the frontend can select it. Separator rows,
+  rows in a list and plain options in a map are sent unchanged.
 - `options_for` makes the options depend on another field. Validation accepts only an option of the value the other
   field holds:
 
@@ -82,7 +87,8 @@ Select::make("city")
   holds that check. It drops control characters and spaces around a link, and tabs and newlines inside it, first, as a
   browser does.
 - Separate radios with a `value` and the same name become one `radios` group in the form, at the place of the first
-  one.
+  one. The group keeps a `false` value and leaves out a `null` one, and marks a radio disabled only when its `disabled`
+  value is truthy, as in PHP 1.26.9.
 
 ## Checkboxes
 

@@ -2,6 +2,10 @@
 
 All notable changes to `tranquil-tools-crud-builder` will be documented in this file.
 
+## 0.1.3 - 2026-12-04
+* The form builder docs describe `tranquil-tools-form-builder` 0.1.2 and 0.1.3: `DateBounds` fails an unreadable date and compares a bound with a time in the field's timezone, a repeated `Time::min` or `max` replaces its rule, select rows get their value from `option_value`, `value` or their key in a map, a keyed row in `option_groups` and `options_for` sends its key as value, a radio keeps `value(false)` and a falsy `disabled`, and money bounds convert with the final currency and decimals, round inwards and check every amount the `integer` rule accepts.
+* The difference "Bounds in the browser timezone" is gone from the form builder differences page: PHP 1.26.8 compares those bounds in the application timezone too.
+
 ## 0.1.2 - 2026-12-04
 * A `docs/` folder for docs.comfycoders.nl: one "Laravel Rust" docs project with an introduction to the three crates and a section per crate: the table builder in `docs/table-builder/`, the form builder in `docs/form-builder/` and the CRUD builder in `docs/crud-builder/`. Each section covers installation, usage per feature and the differences with PHP and the Laravel Rust gaps.
 * The README links to the docs on docs.comfycoders.nl. The crate leaves `docs/` out, so its content does not change.
