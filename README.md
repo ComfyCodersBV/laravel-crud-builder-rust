@@ -10,6 +10,8 @@ This first release holds the schema detection. The `make:crud` command, the cont
 cargo add tranquil-tools-crud-builder
 ```
 
+Until `tranquil-tools-form-builder` and `tranquil-tools-table-builder` are on crates.io, this crate depends on them by their `0.1.0` git tag. Publishing this crate to crates.io needs those two published first.
+
 Your application enables the database driver of `laravel-rust`, so no feature is needed there. Only to build the crate on its own, add one: `cargo add tranquil-tools-crud-builder --features sqlite`, or `mysql` or `postgres`.
 
 ## Detecting a table

@@ -12,3 +12,4 @@ All notable changes to `tranquil-tools-crud-builder` will be documented in this 
 * The column type picks a `Toggle`, `Textarea`, `Number`, `Date`, `DateTime` or `Text` field, or no field, and whether the table column is sortable.
 * Type names are read as PHP's `Schema::getColumns()` reports them: the declared SQLite type before its size, the MySQL data type and the Postgres internal type name.
 * Labels follow Laravel's `Str::headline()` and relation names `Str::studly()`.
+* The crate depends on `tranquil-tools-form-builder` and `tranquil-tools-table-builder` by their `0.1.0` git tag until they are on crates.io. Publishing this crate needs those two published first.
