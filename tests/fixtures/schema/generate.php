@@ -97,6 +97,7 @@ $tables = [
         $table->timestamp('reviewed_at')->nullable();
         $table->timestampTz('archived_at')->nullable();
         $table->time('starts_at');
+        $table->timeTz('closes_at')->nullable();
         $table->year('edition')->nullable();
         $table->json('metadata')->nullable();
         $table->jsonb('settings')->nullable();
@@ -120,6 +121,7 @@ $tables = [
         $table->mediumInteger('legacy_id')->nullable();
         $table->bigInteger('blog_post_id');
         $table->tinyInteger('flag_id');
+        $table->year('release_year_id')->nullable();
         $table->string('name');
         $table->string('username')->nullable();
         $table->string('label');

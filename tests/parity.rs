@@ -89,7 +89,7 @@ fn dump(schema: &DetectedSchema) -> Value {
                     dumped.insert("kind".into(), json!(field.kind.class_name()));
                     dumped.insert("label".into(), json!(field.label));
                     dumped.insert("required".into(), json!(field.required));
-                    dumped.insert("nullable".into(), json!(field.nullable));
+                    dumped.insert("nullable".into(), json!(false));
 
                     if field.kind == FieldKind::Select {
                         let relation = field.relation.as_ref().unwrap();

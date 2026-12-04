@@ -8,6 +8,14 @@ pub fn normalize_type_name(driver: Driver, type_name: &str) -> String {
     }
 }
 
+pub fn column_type(driver: Driver, type_name: &str) -> String {
+    if driver == Driver::Sqlite {
+        return type_name.to_ascii_lowercase();
+    }
+
+    type_name.to_owned()
+}
+
 fn sqlite_type_name(type_name: &str) -> String {
     let lowered = type_name.to_ascii_lowercase();
     let token = lowered

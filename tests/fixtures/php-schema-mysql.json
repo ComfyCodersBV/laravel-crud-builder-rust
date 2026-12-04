@@ -136,10 +136,15 @@
                     "name": "views",
                     "type_name": "int",
                     "nullable": false,
-                    "field": null,
+                    "field": {
+                        "kind": "Number",
+                        "label": "Views",
+                        "required": true,
+                        "nullable": false
+                    },
                     "table_column": {
                         "label": "Views",
-                        "sortable": false
+                        "sortable": true
                     }
                 },
                 {
@@ -191,10 +196,15 @@
                     "name": "reads",
                     "type_name": "int",
                     "nullable": false,
-                    "field": null,
+                    "field": {
+                        "kind": "Number",
+                        "label": "Reads",
+                        "required": true,
+                        "nullable": false
+                    },
                     "table_column": {
                         "label": "Reads",
-                        "sortable": false
+                        "sortable": true
                     }
                 },
                 {
@@ -277,7 +287,7 @@
                     "type_name": "tinyint",
                     "nullable": false,
                     "field": {
-                        "kind": "Toggle",
+                        "kind": "Number",
                         "label": "Priority",
                         "required": true,
                         "nullable": false
@@ -314,7 +324,7 @@
                     },
                     "table_column": {
                         "label": "Has Comments",
-                        "sortable": false
+                        "sortable": true
                     }
                 },
                 {
@@ -381,9 +391,29 @@
                     "name": "starts_at",
                     "type_name": "time",
                     "nullable": false,
-                    "field": null,
+                    "field": {
+                        "kind": "Time",
+                        "label": "Starts At",
+                        "required": true,
+                        "nullable": false
+                    },
                     "table_column": {
                         "label": "Starts At",
+                        "sortable": false
+                    }
+                },
+                {
+                    "name": "closes_at",
+                    "type_name": "time",
+                    "nullable": true,
+                    "field": {
+                        "kind": "Time",
+                        "label": "Closes At",
+                        "required": false,
+                        "nullable": false
+                    },
+                    "table_column": {
+                        "label": "Closes At",
                         "sortable": false
                     }
                 },
@@ -391,17 +421,27 @@
                     "name": "edition",
                     "type_name": "year",
                     "nullable": true,
-                    "field": null,
+                    "field": {
+                        "kind": "Number",
+                        "label": "Edition",
+                        "required": false,
+                        "nullable": false
+                    },
                     "table_column": {
                         "label": "Edition",
-                        "sortable": false
+                        "sortable": true
                     }
                 },
                 {
                     "name": "metadata",
                     "type_name": "json",
                     "nullable": true,
-                    "field": null,
+                    "field": {
+                        "kind": "Textarea",
+                        "label": "Metadata",
+                        "required": false,
+                        "nullable": false
+                    },
                     "table_column": {
                         "label": "Metadata",
                         "sortable": false
@@ -411,7 +451,12 @@
                     "name": "settings",
                     "type_name": "json",
                     "nullable": true,
-                    "field": null,
+                    "field": {
+                        "kind": "Textarea",
+                        "label": "Settings",
+                        "required": false,
+                        "nullable": false
+                    },
                     "table_column": {
                         "label": "Settings",
                         "sortable": false
@@ -436,10 +481,15 @@
                     "name": "status",
                     "type_name": "enum",
                     "nullable": false,
-                    "field": null,
+                    "field": {
+                        "kind": "Text",
+                        "label": "Status",
+                        "required": true,
+                        "nullable": false
+                    },
                     "table_column": {
                         "label": "Status",
-                        "sortable": false
+                        "sortable": true
                     }
                 },
                 {
@@ -553,7 +603,7 @@
                     },
                     "table_column": {
                         "label": "Is Email Public",
-                        "sortable": false
+                        "sortable": true
                     }
                 },
                 {
@@ -581,7 +631,7 @@
                         "kind": "Select",
                         "label": "Editor",
                         "required": false,
-                        "nullable": true,
+                        "nullable": false,
                         "relation": "Editor",
                         "label_column": null
                     },
@@ -594,10 +644,17 @@
                     "name": "category_id",
                     "type_name": "int",
                     "nullable": false,
-                    "field": null,
+                    "field": {
+                        "kind": "Select",
+                        "label": "Category",
+                        "required": true,
+                        "nullable": false,
+                        "relation": "Category",
+                        "label_column": "title"
+                    },
                     "table_column": {
                         "label": "Category Id",
-                        "sortable": false
+                        "sortable": true
                     }
                 },
                 {
@@ -608,7 +665,7 @@
                         "kind": "Select",
                         "label": "Reviewer",
                         "required": false,
-                        "nullable": true,
+                        "nullable": false,
                         "relation": "Reviewer",
                         "label_column": "name"
                     },
@@ -621,10 +678,17 @@
                     "name": "team_id",
                     "type_name": "int",
                     "nullable": false,
-                    "field": null,
+                    "field": {
+                        "kind": "Select",
+                        "label": "Team",
+                        "required": true,
+                        "nullable": false,
+                        "relation": "Team",
+                        "label_column": "id"
+                    },
                     "table_column": {
                         "label": "Team Id",
-                        "sortable": false
+                        "sortable": true
                     }
                 },
                 {
@@ -652,7 +716,7 @@
                         "kind": "Select",
                         "label": "Legacy",
                         "required": false,
-                        "nullable": true,
+                        "nullable": false,
                         "relation": "Legacy",
                         "label_column": null
                     },
@@ -683,13 +747,30 @@
                     "type_name": "tinyint",
                     "nullable": false,
                     "field": {
-                        "kind": "Toggle",
-                        "label": "Flag Id",
+                        "kind": "Select",
+                        "label": "Flag",
                         "required": true,
-                        "nullable": false
+                        "nullable": false,
+                        "relation": "Flag",
+                        "label_column": null
                     },
                     "table_column": {
                         "label": "Flag Id",
+                        "sortable": true
+                    }
+                },
+                {
+                    "name": "release_year_id",
+                    "type_name": "year",
+                    "nullable": true,
+                    "field": {
+                        "kind": "Number",
+                        "label": "Release Year Id",
+                        "required": false,
+                        "nullable": false
+                    },
+                    "table_column": {
+                        "label": "Release Year Id",
                         "sortable": true
                     }
                 },

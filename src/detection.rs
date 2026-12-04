@@ -1,7 +1,7 @@
 use laravel::db::AnyConnection;
 
 use crate::naming::{headline, replace_last, studly};
-use crate::type_name::normalize_type_name;
+use crate::type_name::{column_type, normalize_type_name};
 
 pub const FORM_EXCLUDED_COLUMNS: [&str; 7] = [
     "id",
@@ -22,43 +22,42 @@ pub const SEARCH_COLUMN_CANDIDATES: [&str; 5] = ["name", "title", "email", "user
 
 const FALLBACK_LABEL_COLUMN: &str = "id";
 
-const RELATION_TYPES: [&str; 4] = ["integer", "bigint", "smallint", "mediumint"];
-
-const TOGGLE_TYPES: [&str; 2] = ["boolean", "tinyint"];
-
-const TEXTAREA_TYPES: [&str; 4] = ["text", "mediumtext", "longtext", "tinytext"];
-
-const NUMBER_TYPES: [&str; 7] = [
+const INTEGER_TYPES: [&str; 9] = [
     "integer",
+    "int",
     "bigint",
     "smallint",
     "mediumint",
-    "decimal",
-    "float",
-    "double",
-];
-
-const DATE_TIME_TYPES: [&str; 2] = ["datetime", "timestamp"];
-
-const TEXT_TYPES: [&str; 3] = ["varchar", "char", "string"];
-
-const SORTABLE_TYPES: [&str; 15] = [
-    "varchar",
-    "char",
-    "string",
-    "integer",
-    "bigint",
-    "smallint",
-    "mediumint",
-    "decimal",
-    "float",
-    "double",
-    "date",
-    "datetime",
-    "timestamp",
-    "boolean",
     "tinyint",
+    "int2",
+    "int4",
+    "int8",
 ];
+
+const DECIMAL_TYPES: [&str; 6] = ["decimal", "numeric", "float", "double", "float4", "float8"];
+
+const YEAR_TYPES: [&str; 1] = ["year"];
+
+const BOOLEAN_TYPES: [&str; 2] = ["boolean", "bool"];
+
+const TEXTAREA_TYPES: [&str; 6] = [
+    "text",
+    "mediumtext",
+    "longtext",
+    "tinytext",
+    "json",
+    "jsonb",
+];
+
+const TEXT_TYPES: [&str; 6] = ["varchar", "char", "string", "bpchar", "enum", "uuid"];
+
+const DATE_TIME_TYPES: [&str; 3] = ["datetime", "timestamp", "timestamptz"];
+
+const TIME_TYPES: [&str; 2] = ["time", "timetz"];
+
+const BOOLEAN_COLUMN_TYPE: &str = "tinyint(1)";
+
+const BOOLEAN_TYPE_NAME: &str = "boolean";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum FieldKind {
@@ -71,6 +70,7 @@ pub enum FieldKind {
     Select,
     Text,
     Textarea,
+    Time,
     Toggle,
 }
 
@@ -87,6 +87,7 @@ impl FieldKind {
             Self::Select => "Select",
             Self::Text => "Text",
             Self::Textarea => "Textarea",
+            Self::Time => "Time",
             Self::Toggle => "Toggle",
         }
     }
@@ -105,7 +106,7 @@ impl FieldKind {
             return Some(Self::Color);
         }
 
-        if TOGGLE_TYPES.contains(&type_name) || name.starts_with("is_") || name.starts_with("has_")
+        if BOOLEAN_TYPES.contains(&type_name) || name.starts_with("is_") || name.starts_with("has_")
         {
             return Some(Self::Toggle);
         }
@@ -114,7 +115,10 @@ impl FieldKind {
             return Some(Self::Textarea);
         }
 
-        if NUMBER_TYPES.contains(&type_name) {
+        if is_integer_type(type_name)
+            || DECIMAL_TYPES.contains(&type_name)
+            || YEAR_TYPES.contains(&type_name)
+        {
             return Some(Self::Number);
         }
 
@@ -126,6 +130,10 @@ impl FieldKind {
             return Some(Self::DateTime);
         }
 
+        if TIME_TYPES.contains(&type_name) {
+            return Some(Self::Time);
+        }
+
         if TEXT_TYPES.contains(&type_name) {
             return Some(Self::Text);
         }
@@ -135,20 +143,43 @@ impl FieldKind {
 }
 
 #[must_use]
+pub fn is_integer_type(type_name: &str) -> bool {
+    INTEGER_TYPES.contains(&type_name)
+}
+
+#[must_use]
 pub fn is_sortable_type(type_name: &str) -> bool {
-    SORTABLE_TYPES.contains(&type_name)
+    TEXT_TYPES.contains(&type_name)
+        || is_integer_type(type_name)
+        || DECIMAL_TYPES.contains(&type_name)
+        || YEAR_TYPES.contains(&type_name)
+        || BOOLEAN_TYPES.contains(&type_name)
+        || type_name == "date"
+        || DATE_TIME_TYPES.contains(&type_name)
 }
 
 #[must_use]
 pub fn is_relation_column(name: &str, type_name: &str) -> bool {
-    name.ends_with("_id") && RELATION_TYPES.contains(&type_name)
+    name.ends_with("_id") && is_integer_type(type_name)
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SchemaColumn {
     pub name: String,
     pub type_name: String,
+    pub column_type: String,
     pub nullable: bool,
+}
+
+impl SchemaColumn {
+    #[must_use]
+    pub fn field_type_name(&self) -> &str {
+        if self.column_type.starts_with(BOOLEAN_COLUMN_TYPE) {
+            return BOOLEAN_TYPE_NAME;
+        }
+
+        &self.type_name
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -171,7 +202,6 @@ pub struct DetectedField {
     pub kind: FieldKind,
     pub label: String,
     pub required: bool,
-    pub nullable: bool,
     pub relation: Option<DetectedRelation>,
 }
 
@@ -243,6 +273,7 @@ impl SchemaDetector {
             .into_iter()
             .map(|column| SchemaColumn {
                 type_name: normalize_type_name(driver, &column.type_name),
+                column_type: column_type(driver, &column.type_name),
                 name: column.name,
                 nullable: column.nullable,
             })
@@ -262,7 +293,7 @@ impl SchemaDetector {
                 continue;
             }
 
-            if is_relation_column(&column.name, &column.type_name) {
+            if is_relation_column(&column.name, column.field_type_name()) {
                 fields.push(self.relation_field(connection, column).await);
 
                 continue;
@@ -300,7 +331,6 @@ impl SchemaDetector {
             kind: FieldKind::Select,
             label: headline(&model),
             required: !column.nullable,
-            nullable: column.nullable,
             relation: Some(DetectedRelation {
                 model,
                 table,
@@ -323,14 +353,13 @@ impl SchemaDetector {
 }
 
 fn plain_field(column: &SchemaColumn) -> Option<DetectedField> {
-    let kind = FieldKind::for_column(&column.name, &column.type_name)?;
+    let kind = FieldKind::for_column(&column.name, column.field_type_name())?;
 
     Some(DetectedField {
         name: column.name.clone(),
         kind,
         label: headline(&column.name),
         required: !column.nullable,
-        nullable: false,
         relation: None,
     })
 }
@@ -358,7 +387,9 @@ fn search_columns(columns: &[SchemaColumn]) -> Vec<String> {
 
 #[cfg(test)]
 mod tests {
-    use super::{FieldKind, is_relation_column};
+    use super::{FieldKind, SchemaColumn, is_relation_column};
+    use crate::type_name::{column_type, normalize_type_name};
+    use laravel::db::Driver;
 
     #[test]
     fn name_heuristics_win_over_the_column_type() {
@@ -385,9 +416,48 @@ mod tests {
     }
 
     #[test]
+    fn only_a_tinyint_1_column_is_a_boolean() {
+        let column = |column_type: &str| SchemaColumn {
+            name: "flag".to_owned(),
+            type_name: "tinyint".to_owned(),
+            column_type: column_type.to_owned(),
+            nullable: false,
+        };
+
+        assert_eq!(column("tinyint(1)").field_type_name(), "boolean");
+        assert_eq!(column("tinyint(1) unsigned").field_type_name(), "boolean");
+        assert_eq!(column("tinyint").field_type_name(), "tinyint");
+        assert_eq!(column("tinyint(4)").field_type_name(), "tinyint");
+    }
+
+    #[test]
+    fn the_column_type_is_read_per_driver_before_the_boolean_check() {
+        let column = |driver: Driver, reported: &str| SchemaColumn {
+            name: "flag".to_owned(),
+            type_name: normalize_type_name(driver, reported),
+            column_type: column_type(driver, reported),
+            nullable: false,
+        };
+
+        let sqlite = column(Driver::Sqlite, "TINYINT(1)");
+
+        assert_eq!(sqlite.column_type, "tinyint(1)");
+        assert_eq!(sqlite.field_type_name(), "boolean");
+        assert_eq!(
+            column(Driver::MySql, "tinyint(1) unsigned").field_type_name(),
+            "boolean"
+        );
+        assert_eq!(
+            column(Driver::MySql, "tinyint(4)").field_type_name(),
+            "tinyint"
+        );
+    }
+
+    #[test]
     fn only_integer_id_columns_are_relations() {
         assert!(is_relation_column("author_id", "bigint"));
-        assert!(!is_relation_column("author_id", "int"));
+        assert!(is_relation_column("author_id", "int"));
+        assert!(!is_relation_column("release_year_id", "year"));
         assert!(!is_relation_column("external_id", "varchar"));
         assert!(!is_relation_column("author", "bigint"));
     }
