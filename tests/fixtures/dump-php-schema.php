@@ -67,7 +67,7 @@ $parseFields = function (string $fields): array {
 
     foreach (array_filter(explode("\n\n", $fields), fn (string $block) => trim($block) !== '') as $block) {
         $matched = preg_match(
-            "/^\s*(\w+)::make\('([^']*)'\)\n\s*->label\('([^']*)'\)(?:\n\s*->options\((.*?)\))?(?:\n\s*->(required|nullable)\(\))?,$/s",
+            "/^\s*(\w+)::make\('([^']*)'\)\n\s*->label\('([^']*)'\)(?:\n\s*->options\((.*?)\))?(?:\n\s*->(required|nullable)\(\))?,(?: \/\/ TODO: add (\w+) options)?$/s",
             $block,
             $matches,
         );
@@ -86,7 +86,8 @@ $parseFields = function (string $fields): array {
         if ($matches[1] === 'Select') {
             $options = $matches[4];
             $model = preg_match("/^\\\\App\\\\Models\\\\(\w+)::query\(\)->pluck\('([^']*)', 'id'\)->toArray\(\)$/", $options, $optionMatches) === 1;
-            $todo = preg_match('/^\[\] \/\/ TODO: add (\w+) options$/', $options, $todoMatches) === 1;
+            $todo = $options === '[]' && ($matches[6] ?? '') !== '';
+            $todoMatches = [1 => $matches[6] ?? null];
 
             if (! $model && ! $todo) {
                 throw new RuntimeException("Unexpected options: {$options}");

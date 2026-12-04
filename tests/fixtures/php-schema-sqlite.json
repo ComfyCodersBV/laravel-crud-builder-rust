@@ -211,10 +211,15 @@
                     "name": "price",
                     "type_name": "numeric",
                     "nullable": false,
-                    "field": null,
+                    "field": {
+                        "kind": "Number",
+                        "label": "Price",
+                        "required": true,
+                        "nullable": false
+                    },
                     "table_column": {
                         "label": "Price",
-                        "sortable": false
+                        "sortable": true
                     }
                 },
                 {
@@ -386,9 +391,29 @@
                     "name": "starts_at",
                     "type_name": "time",
                     "nullable": false,
-                    "field": null,
+                    "field": {
+                        "kind": "Time",
+                        "label": "Starts At",
+                        "required": true,
+                        "nullable": false
+                    },
                     "table_column": {
                         "label": "Starts At",
+                        "sortable": false
+                    }
+                },
+                {
+                    "name": "closes_at",
+                    "type_name": "time",
+                    "nullable": true,
+                    "field": {
+                        "kind": "Time",
+                        "label": "Closes At",
+                        "required": false,
+                        "nullable": false
+                    },
+                    "table_column": {
+                        "label": "Closes At",
                         "sortable": false
                     }
                 },
@@ -606,7 +631,7 @@
                         "kind": "Select",
                         "label": "Editor",
                         "required": false,
-                        "nullable": true,
+                        "nullable": false,
                         "relation": "Editor",
                         "label_column": null
                     },
@@ -640,7 +665,7 @@
                         "kind": "Select",
                         "label": "Reviewer",
                         "required": false,
-                        "nullable": true,
+                        "nullable": false,
                         "relation": "Reviewer",
                         "label_column": "name"
                     },
@@ -691,7 +716,7 @@
                         "kind": "Select",
                         "label": "Legacy",
                         "required": false,
-                        "nullable": true,
+                        "nullable": false,
                         "relation": "Legacy",
                         "label_column": null
                     },
@@ -731,6 +756,23 @@
                     },
                     "table_column": {
                         "label": "Flag Id",
+                        "sortable": true
+                    }
+                },
+                {
+                    "name": "release_year_id",
+                    "type_name": "integer",
+                    "nullable": true,
+                    "field": {
+                        "kind": "Select",
+                        "label": "Release Year",
+                        "required": false,
+                        "nullable": false,
+                        "relation": "ReleaseYear",
+                        "label_column": null
+                    },
+                    "table_column": {
+                        "label": "Release Year Id",
                         "sortable": true
                     }
                 },
