@@ -330,6 +330,7 @@ async fn it_refuses_names_that_would_not_compile(app: Application) {
         "Inertia",
         "Option",
         "FormDefinition",
+        "FlashMessage",
         "type",
         "Article-Model",
         "ArticleForm",
