@@ -62,7 +62,7 @@ The pages import `@form-builder` and `@table-builder`, the Vue sources of `larav
 
 ## Installing the Vue side
 
-A Laravel Rust application has no Composer `vendor/` directory, so the Vue sources of the builders come from npm. They are not on the npm registry: install them from their Git repositories on GitHub. Add `#` and a tag to pin a version, such as `github:ComfyCodersBV/laravel-vue-form-builder#1.29.3`:
+A Laravel Rust application has no Composer `vendor/` directory, so the Vue sources of the builders come from npm. They are not on the npm registry: install them from their Git repositories on GitHub. Add `#` and a tag to pin a version, such as `github:ComfyCodersBV/laravel-vue-form-builder#1.29.4`:
 
 ```shell
 npm install reka-ui @lucide/vue github:ComfyCodersBV/laravel-vue-form-builder github:ComfyCodersBV/laravel-vue-table-builder
@@ -365,14 +365,12 @@ php /path/to/this/crate/tests/fixtures/dump-php-crud.php
 
 The CI pipeline dumps it again from PHP and compares that as well. Its `demo-generated` job runs `make:crud` and `crud-builder:install` in the demo app, fails when the result differs from the committed files, compiles it and runs its tests.
 
-`tests/fixtures/dump-php-install.php` runs the Vite, `tsconfig.json`, `app.css` and Inertia layout steps of PHP's `crud-builder:install` on each project of `tests/fixtures/install-cases.json`: configs that are already patched, have no `resolve` or `paths` block, use `__dirname`, tabs, CRLF line endings or comments, or cannot be patched. It writes the patched files and the messages to `tests/fixtures/php-install.json`. The tests run the Rust steps with the `vendor/` targets of PHP on the same projects and compare both, with 0 differences. The patchers live in `tranquil-tools/laravel-vue-form-builder`, so the fixture pins that package as well:
+`tests/fixtures/dump-php-install.php` runs the Vite, `tsconfig.json`, `app.css` and Inertia layout steps of PHP's `crud-builder:install` on each project of `tests/fixtures/install-cases.json`: configs that are already patched, have no `resolve` or `paths` block, use `__dirname`, tabs, CRLF line endings, comments or escaped quotes and backslashes in strings, or cannot be patched. It writes the patched files and the messages to `tests/fixtures/php-install.json`. The tests run the Rust steps with the `vendor/` targets of PHP on the same projects and compare both, with 0 differences. The patchers live in `tranquil-tools/laravel-vue-form-builder`, so the fixture pins that package as well:
 
 ```shell
-composer require "tranquil-tools/laravel-vue-crud-builder:1.9.0" "tranquil-tools/laravel-vue-form-builder:1.29.3"
+composer require "tranquil-tools/laravel-vue-crud-builder:1.9.0" "tranquil-tools/laravel-vue-form-builder:1.29.4"
 php /path/to/this/crate/tests/fixtures/dump-php-install.php
 ```
-
-The patches follow PHP also where PHP gets a file wrong. A `tsconfig.json` string that ends in an escaped backslash, such as `"./js\\"`, makes the `paths` block look unclosed, so the paths are not added and you get the warning. A block comment that opens with `/*/` is taken as closed right away, so `/*/ "paths": {} */` gets the paths inside the comment. A Vite config with CRLF line endings gets the new lines with LF endings.
 
 ## Differences with PHP
 

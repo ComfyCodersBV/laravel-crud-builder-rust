@@ -33,5 +33,8 @@ All notable changes to `tranquil-tools-crud-builder` will be documented in this 
 * The aliases, paths and `@source` lines point at `node_modules/@tranquil-tools/laravel-vue-form-builder` and `laravel-vue-table-builder`, installed from Git with npm, as a Laravel Rust application has no `vendor/`. The command warns with the `npm install` line when such a package is not in `package.json`.
 * The command publishes no config, as the crate has none, adds no `@source` for `laravel-vue-crud-builder` and tells you to copy the shared `Crud/` pages while they are missing.
 * `install_frontend` runs the same steps for a `Frontend` of aliases, paths, sources and packages, and returns the messages.
-* The patched files and messages match PHP 1.9.0 on 47 projects dumped by `tests/fixtures/dump-php-install.php`, also in CI. The crate depends on `regex` for this.
+* The patched files and messages match PHP 1.9.0 on 52 projects dumped by `tests/fixtures/dump-php-install.php`, also in CI. The crate depends on `regex` for this.
 * The demo registers `crud-builder:install`, and CI checks that it changes no file there.
+* The installer follows the fixes of `tranquil-tools/laravel-vue-form-builder` 1.29.4, and the fixture is dumped from that version. A `tsconfig.json` string that ends in an escaped backslash, such as `"./js\\"`, no longer makes the `paths` block look unclosed.
+* A block comment that opens with `/*/` stays open until its `*/`, so `/*/ "paths": {} */` no longer gets the paths inside the comment.
+* A Vite config or `tsconfig.json` with CRLF line endings keeps them: the new lines, and the `fileURLToPath` import, get CRLF endings too.
