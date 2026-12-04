@@ -1,7 +1,7 @@
 use laravel::inertia::{self, Page, props};
 use laravel::numeric::Decimal;
 use laravel::prelude::*;
-use laravel::time::civil::DateTime;
+use laravel::time::civil::{Date, DateTime, Time};
 use tranquil_tools_form_builder::FormDefinition;
 use tranquil_tools_table_builder::TableDefinition;
 
@@ -20,6 +20,12 @@ pub struct ArticleInput {
     pub published_at: Option<DateTime>,
     pub author_id: i64,
     pub category_id: Option<i64>,
+    pub editor_id: Option<i64>,
+    pub r#type: Option<String>,
+    pub published_on: Option<Date>,
+    pub starts_at: Option<Time>,
+    pub rating: Option<f64>,
+    pub reference: Option<String>,
 }
 
 pub async fn index(request: Request) -> laravel::Result<Page> {

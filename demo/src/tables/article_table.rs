@@ -24,6 +24,12 @@ impl TableDefinition for ArticleTable {
             .column(Column::new("published_at").label("Published At").sortable())
             .column(Column::new("author_id").label("Author Id").sortable())
             .column(Column::new("category_id").label("Category Id").sortable())
+            .column(Column::new("editor_id").label("Editor Id").sortable())
+            .column(Column::new("type").label("Type").sortable())
+            .column(Column::new("published_on").label("Published On").sortable())
+            .column(Column::new("starts_at").label("Starts At"))
+            .column(Column::new("rating").label("Rating").sortable())
+            .column(Column::new("reference").label("Reference").sortable())
             .column(Column::new("created_at").label("Created At").sortable())
             .column(Column::new("updated_at").label("Updated At").sortable())
             .row_link(RowLink::new(|article: &Article| {
