@@ -1,4 +1,5 @@
 mod app_css;
+mod command;
 mod ts_config;
 mod vite_config;
 
@@ -9,6 +10,8 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use regex::Regex;
+
+pub use command::InstallCrudBuilder;
 
 const VITE_CONFIGS: [&str; 4] = [
     "vite.config.ts",
