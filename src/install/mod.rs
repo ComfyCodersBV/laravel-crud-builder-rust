@@ -300,11 +300,7 @@ impl Installer<'_> {
 
         self.warn(format!(
             "The builder aliases resolve to node_modules, but {} not in package.json. Run `npm install {}`.",
-            if names.len() == 1 {
-                format!("{} is", names[0])
-            } else {
-                format!("{} are", names.join(" and "))
-            },
+            missing_subject(&names),
             installs.join(" ")
         ));
 
@@ -375,4 +371,12 @@ fn keys(entries: &[(String, String)]) -> String {
         .map(|(key, _)| key.as_str())
         .collect::<Vec<_>>()
         .join(", ")
+}
+
+fn missing_subject(names: &[&str]) -> String {
+    if let [name] = names {
+        return format!("{name} is");
+    }
+
+    format!("{} are", names.join(" and "))
 }

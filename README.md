@@ -62,7 +62,7 @@ The pages import `@form-builder` and `@table-builder`, the Vue sources of `larav
 
 ## Installing the Vue side
 
-A Laravel Rust application has no Composer `vendor/` directory, so the Vue sources of the builders come from npm. They are not on the npm registry: install them from their Git repositories, with `#` and a tag to pin a version:
+A Laravel Rust application has no Composer `vendor/` directory, so the Vue sources of the builders come from npm. They are not on the npm registry: install them from their Git repositories on GitHub. Add `#` and a tag to pin a version, such as `github:ComfyCodersBV/laravel-vue-form-builder#1.29.3`:
 
 ```shell
 npm install reka-ui @lucide/vue github:ComfyCodersBV/laravel-vue-form-builder github:ComfyCodersBV/laravel-vue-table-builder
@@ -80,7 +80,7 @@ npm puts them in `node_modules/@tranquil-tools/laravel-vue-form-builder` and `no
 
 The patches are those of PHP, with the same messages: the first of `vite.config.ts`, `vite.config.js`, `vite.config.mjs` and `vite.config.mts` gets the missing aliases in its `resolve.alias` block, or a new `resolve` block in `defineConfig({`, and `fileURLToPath` is imported from `node:url`. A `tsconfig.json` gets the missing entries in `compilerOptions.paths`, with its comments kept, and a wildcard such as `"@form-builder/*"` counts as present. An `@source` line goes after the first block of `@source` lines, or at the end of the file. The Inertia entry file is the first of `resources/js/inertia.ts`, `inertia.js`, `app.ts` and `app.js`, and is never changed.
 
-Each step only adds what is missing, so a second run changes nothing. An alias, path or `@source` that is already there is never changed, so an application that resolves the builders from somewhere else, such as the sibling checkouts of the demo, keeps its own. A step whose file is missing or has a shape the installer does not know is skipped with a warning, such as `Could not auto-inject Vite aliases into vite.config.ts. Add them manually (see docs).`, and you add the lines above by hand. A missing `tsconfig.json` is skipped without a message. The command always exits with `0`.
+Each step only adds what is missing, so a second run changes nothing. An alias, path or `@source` that is already there is never changed, so an application that resolves the builders from somewhere else, such as the sibling checkouts of the demo, keeps its own. A step whose file is missing or has a shape the installer does not know is skipped with a warning, such as `Could not auto-inject Vite aliases into vite.config.ts. Add them manually (see docs).`, and you add the lines above by hand. A missing `tsconfig.json` is skipped without a message. The command exits with `0`, also after such a warning. Only a file it cannot read as UTF-8 or cannot write stops it with an error.
 
 `install_frontend(base_path, &Frontend::node_modules())` runs the same steps and returns the messages, for use outside the command. `Frontend` holds the aliases, paths, `@source` lines and npm packages to check.
 

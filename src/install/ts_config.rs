@@ -32,15 +32,13 @@ pub(crate) fn add_paths(content: &str, paths: &[(String, String)]) -> Option<Str
     let content = content.as_bytes();
     let code = without_comments(content);
 
-    let updated = if let Some(found) = PATHS_BLOCK.find(&code) {
-        inject_into_paths(content, &code, found.end() - 1, paths)?
-    } else {
-        let found = COMPILER_OPTIONS_BLOCK.find(&code)?;
+    if let Some(found) = PATHS_BLOCK.find(&code) {
+        return String::from_utf8(inject_into_paths(content, &code, found.end() - 1, paths)?).ok();
+    }
 
-        inject_paths_block(content, &code, found.end() - 1, paths)
-    };
+    let found = COMPILER_OPTIONS_BLOCK.find(&code)?;
 
-    String::from_utf8(updated).ok()
+    String::from_utf8(inject_paths_block(content, &code, found.end() - 1, paths)).ok()
 }
 
 fn covers_path(code: &str, key: &str) -> bool {
@@ -223,10 +221,11 @@ fn block_comment_step(character: u8, previous: Option<u8>) -> (State, u8) {
         return (State::Code, b' ');
     }
 
-    (
-        State::BlockComment,
-        if character == b'\n' { character } else { b' ' },
-    )
+    if character == b'\n' {
+        return (State::BlockComment, character);
+    }
+
+    (State::BlockComment, b' ')
 }
 
 fn code_step(character: u8, next: Option<u8>) -> (State, u8) {
