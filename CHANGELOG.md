@@ -2,6 +2,11 @@
 
 All notable changes to `tranquil-tools-crud-builder` will be documented in this file.
 
+## 0.1.1 - 2026-12-04
+* Depends on `tranquil-tools-form-builder` and `tranquil-tools-table-builder` 0.1.1 from crates.io instead of the private Git repositories, so the crate can be published on crates.io.
+* `tranquil-tools-table-builder` is a dev-dependency now: only the tests use it. The application that runs `make:crud` already depends on it for the generated tables.
+* The crate metadata and the README link to the public GitHub repositories instead of the private GitLab ones.
+
 ## 0.1.0 - 2026-12-04
 * First release: a Laravel Rust port of the schema detection of `tranquil-tools/laravel-vue-crud-builder`'s `make:crud`.
   It detects the same form fields and table columns as the PHP package 1.8.2, on SQLite, MySQL and Postgres.
