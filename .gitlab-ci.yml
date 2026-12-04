@@ -129,6 +129,35 @@ rust-lint:
     - cargo fmt --check
     - cargo clippy --all-targets --locked -- -D warnings
 
+demo-generated:
+  extends: .rust
+  stage: test
+  needs: []
+  before_script:
+    - !reference [.rust, before_script]
+    - rustup component add rustfmt
+  script:
+    - cd demo
+    - cp .env.example .env
+    - mkdir -p storage/app
+    - cargo run --locked -- key:generate
+    - cargo run --locked -- migrate
+    - cargo run --locked -- make:crud Article --model=Article --pages --destroy --force
+    - git diff --exit-code -- .
+    - test -z "$(git status --porcelain -- .)"
+    - cargo check --locked
+    - cargo fmt --check
+  cache:
+    key:
+      prefix: "$CI_JOB_NAME"
+      files:
+        - demo/Cargo.lock
+    paths:
+      - .cargo/registry/index/
+      - .cargo/registry/cache/
+      - .cargo/git/db/
+      - demo/target/
+
 .rust-test:
   extends: .rust
   stage: test
