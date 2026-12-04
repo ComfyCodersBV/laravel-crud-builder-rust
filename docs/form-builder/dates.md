@@ -1,0 +1,89 @@
+# Date and Time
+
+## Date and date time
+
+```rust
+Date::make("birthday")
+    .label("Birthday")
+    .min_date("1900-01-01")
+    .max_date("2026-12-31")
+    .validate_bounds(true)
+
+DateTime::make("next_call_at")
+    .label("Next call")
+    .disabled_weekdays([0, 6])
+```
+
+`DateTime::make` is a date field with the time enabled.
+
+| Option | Description |
+|---|---|
+| `range(bool)` | Pick a range of dates |
+| `enable_time(bool)` | Pick a time too |
+| `touch_picker(bool)` | Use the touch picker |
+| `clearable(bool)` | Allow clearing the value |
+| `minute_step`, `hours(from, to)` | The minutes and hours the time picker offers |
+| `min_date`, `max_date` | The first and last date to pick |
+| `validate_bounds(bool)` | Check `min_date` and `max_date` on the server too |
+| `disabled_weekdays` | Weekdays that cannot be picked, `0` is Sunday |
+| `disabled_dates` | Dates and periods that cannot be picked |
+| `marked_dates`, `marked_dates_url` | Dates marked in the calendar, or a url that returns them |
+| `week_starts_on`, `week_numbers(bool)` | The first day of the week, and week numbers |
+| `format` | The display format |
+| `locale` | The locale of the picker |
+| `timezone` | The timezone of the value, or `Date::BROWSER_TIMEZONE` |
+
+Options that the field does not set take the defaults of the provider, see [Configuration](configuration.md#dates).
+
+### Disabled and marked dates
+
+`disabled_dates` takes `DisabledDate` values. `marked_dates` takes `MarkedDate` values. A text, such as
+`"2026-12-25".into()`, or a `laravel::time::civil::Date` is one date. PHP takes a date object there.
+
+```rust
+Date::make("arrival")
+    .disabled_dates([
+        DisabledDate::from("2026-12-25"),
+        DisabledDate::between("2026-07-01", "2026-07-14"),
+        DisabledDate::starting("2027-01-01"),
+    ])
+    .marked_dates([MarkedDate::between("2026-08-01", "2026-08-07").variant("muted").label("Requested")])
+```
+
+`DisabledDate::until(to)` disables every date up to `to`. A disabled or marked date that is not a `Y-m-d` date is a
+definition error, as in PHP.
+
+### Empty text instead of null
+
+- `marked_dates_url("")` turns off the provider's url, as PHP's `markedDatesUrl(null)` does.
+- `timezone("")` turns off the provider's timezone, as PHP's `timezone('')` does. PHP's `timezone(null)`, which goes
+  back to the config, has no counterpart.
+
+### Validation
+
+- The field adds the `AvailableDate` rule for its disabled weekdays and dates.
+- It adds the `DateBounds` rule for its `min_date` and `max_date` when the field or the provider validates bounds.
+- Both serialize to `available_date` and `date_bounds`, as PHP's `jsonSerialize()` does, and give the translated
+  messages of the PHP package.
+- `availability_rule()` and `bounds_rule(&settings)` return these rules, as PHP's `availabilityRule()` and
+  `boundsRule()` do.
+- A date field with a time and a timezone returns its value in the application timezone, as `Y-m-d H:i:s`.
+- `DateBounds::timezone(Date::BROWSER_TIMEZONE)` reads the value in the application timezone. PHP cannot read a date in
+  `browser` and lets every value pass.
+
+How dates are read is in [Differences with PHP](differences.md#laravel-rust-gaps).
+
+## Time
+
+```rust
+Time::make("call_from").label("Call me from").min("08:00").max("18:00")
+```
+
+| Option | Description |
+|---|---|
+| `step` | The minutes between the times, a quarter hour by default |
+| `min`, `max` | The first and last time to pick |
+| `clearable(bool)` | Allow clearing the value |
+
+A time field has the `date_format:H:i` rule, and the `nullable` rule unless it is required. Its clear label is
+translated.
