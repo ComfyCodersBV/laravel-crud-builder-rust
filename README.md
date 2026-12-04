@@ -1,6 +1,6 @@
 # tranquil-tools-crud-builder
 
-A [Laravel Rust](https://laravel.com/rust/docs) port of [`tranquil-tools/laravel-vue-crud-builder`](https://gitlab.comfycoders.nl/tranquil-tools/laravel-vue-crud-builder). Its `make:crud` command generates the handlers, form, table and Vue pages of a CRUD resource, as the PHP package's `make:crud` does, built on [`tranquil-tools-form-builder`](https://gitlab.comfycoders.nl/tranquil-tools/laravel-form-builder-rust) and [`tranquil-tools-table-builder`](https://gitlab.comfycoders.nl/tranquil-tools/laravel-table-builder-rust). It reads the database table of the model and detects the form fields and table columns as PHP does.
+A [Laravel Rust](https://laravel.com/rust/docs) port of [`tranquil-tools/laravel-vue-crud-builder`](https://github.com/ComfyCodersBV/laravel-vue-crud-builder). Its `make:crud` command generates the handlers, form, table and Vue pages of a CRUD resource, as the PHP package's `make:crud` does, built on [`tranquil-tools-form-builder`](https://github.com/ComfyCodersBV/laravel-form-builder-rust) and [`tranquil-tools-table-builder`](https://github.com/ComfyCodersBV/laravel-table-builder-rust). It reads the database table of the model and detects the form fields and table columns as PHP does.
 
 Its `crud-builder:install` command sets up the Vue side of the application, as the PHP package's `crud-builder:install` does.
 
@@ -11,7 +11,7 @@ cargo add tranquil-tools-crud-builder tranquil-tools-form-builder tranquil-tools
 cargo add serde_json --features preserve_order
 ```
 
-The generated code uses the form builder, the table builder and `serde_json`, so the application depends on all of them. Until `tranquil-tools-form-builder` and `tranquil-tools-table-builder` are on crates.io, add them by their `0.1.0` git tag, as this crate does. Publishing this crate to crates.io needs those two published first.
+The generated code uses the form builder, the table builder and `serde_json`, so the application depends on all of them.
 
 Your application enables the database driver of `laravel-rust`, so no feature is needed there. Only to build the crate on its own, add one: `cargo add tranquil-tools-crud-builder --features sqlite`, or `mysql` or `postgres`.
 

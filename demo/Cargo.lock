@@ -3750,19 +3750,19 @@ dependencies = [
 
 [[package]]
 name = "tranquil-tools-crud-builder"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "laravel-rust",
  "regex",
  "serde_json",
  "tranquil-tools-form-builder",
- "tranquil-tools-table-builder",
 ]
 
 [[package]]
 name = "tranquil-tools-form-builder"
-version = "0.1.0"
-source = "git+https://gitlab.comfycoders.nl/tranquil-tools/laravel-form-builder-rust.git?tag=0.1.0#2f1e9bc33a96685305d8d434e19ac3bc4fc5ecc3"
+version = "0.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "92f7ff98932b3e2f0600b6ecc6a78a36d3c231fc84f19f29059d5f09ed593d31"
 dependencies = [
  "form_urlencoded",
  "laravel-rust",
@@ -3772,8 +3772,9 @@ dependencies = [
 
 [[package]]
 name = "tranquil-tools-table-builder"
-version = "0.1.0"
-source = "git+https://gitlab.comfycoders.nl/tranquil-tools/laravel-table-builder-rust.git?tag=0.1.0#84c088c365e077c0a77eb5feaf1e2c02a514260f"
+version = "0.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b98100815edd543035f4ec98e176930673cd28db0fd8a4bb1a0abcdab62bb9f4"
 dependencies = [
  "base64 0.22.1",
  "form_urlencoded",
