@@ -4,7 +4,7 @@ stages:
   - release
 
 variables:
-  PHP_CRUD_BUILDER_VERSION: "1.8.2"
+  PHP_CRUD_BUILDER_VERSION: "1.9.0"
   PHP_LARAVEL_VERSION: "13.45.0"
   PHP_TESTBENCH_VERSION: "11.3.1"
   PHP_TESTBENCH_CORE_VERSION: "11.6.2"
@@ -147,6 +147,7 @@ demo-generated:
     - test -z "$(git status --porcelain -- .)"
     - cargo check --locked
     - cargo fmt --check
+    - cargo test --locked
   cache:
     key:
       prefix: "$CI_JOB_NAME"

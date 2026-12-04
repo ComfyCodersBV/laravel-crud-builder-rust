@@ -1,7 +1,8 @@
 use serde_json::{Value, json};
-use tranquil_tools_crud_builder::{Crud, ResourceNames, Stubs, translations};
+use tranquil_tools_crud_builder::{Crud, ResourceNames, Stubs, translate, translations};
 
 const PHP_CRUD: &str = include_str!("fixtures/php-crud.json");
+const CONTROLLER_STUB: &str = include_str!("../resources/stubs/crud-controller.stub");
 const PHP_CRUD_FILE_VARIABLE: &str = "PHP_CRUD_FILE";
 
 fn php_fixtures() -> Vec<(String, Value)> {
@@ -98,4 +99,70 @@ fn the_translations_match_php() {
             );
         }
     }
+}
+
+fn translated_lines_of_the_handlers() -> Vec<(String, String)> {
+    let mut handler = String::new();
+    let mut lines = Vec::new();
+
+    for line in CONTROLLER_STUB.lines() {
+        if let Some(signature) = line.strip_prefix("pub async fn ") {
+            handler = signature.split('(').next().unwrap_or_default().to_owned();
+        }
+
+        let Some((_, call)) = line.split_once("crud_translation(\"") else {
+            continue;
+        };
+
+        let key = call.split('"').next().unwrap_or_default().to_owned();
+
+        assert!(
+            call.starts_with(&format!("{key}\", \"{{{{ singularTitle }}}}\")")),
+            "{handler}: {line}"
+        );
+
+        lines.push((handler.clone(), key));
+    }
+
+    lines
+}
+
+#[test]
+fn the_handlers_translate_the_same_lines_as_the_php_controller() {
+    let rust_lines = translated_lines_of_the_handlers();
+    let mut compared = 0;
+
+    for (fixture, php) in php_fixtures() {
+        for (name, locales) in php["messages"].as_object().unwrap() {
+            let names = ResourceNames::parse(name).unwrap();
+
+            for (locale, lines) in locales.as_object().unwrap() {
+                let php_lines: Vec<(String, String)> = lines
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .map(|line| {
+                        (
+                            line["handler"].as_str().unwrap().to_owned(),
+                            line["key"].as_str().unwrap().to_owned(),
+                        )
+                    })
+                    .collect();
+
+                assert_eq!(rust_lines, php_lines, "{fixture}: {name} {locale}");
+
+                for line in lines.as_array().unwrap() {
+                    assert_eq!(
+                        translate(locale, line["key"].as_str().unwrap(), &names.singular_title),
+                        line["line"].as_str().unwrap(),
+                        "{fixture}: {name} {locale}"
+                    );
+
+                    compared += 1;
+                }
+            }
+        }
+    }
+
+    assert!(compared >= 10);
 }

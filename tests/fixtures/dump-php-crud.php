@@ -72,9 +72,46 @@ foreach ($resources as $name) {
 
 $filesystem->deleteDirectory($sandbox);
 
+$app['translator']->addNamespace('vue-crud-builder', "{$package}/lang");
+
+preg_match_all(
+    "/function (\\w+)\\(|__\\('vue-crud-builder::crud\\.(\\w+)', \\['name' => '\\{\\{ singularTitle \\}\\}'\\]\\)/",
+    file_get_contents("{$package}/stubs/crud-controller.stub"),
+    $matches,
+    PREG_SET_ORDER,
+);
+
+$handler = null;
+$translatedLines = [];
+
+foreach ($matches as $match) {
+    if ($match[1] !== '') {
+        $handler = $match[1];
+
+        continue;
+    }
+
+    $translatedLines[] = [$handler, $match[2]];
+}
+
+$messages = [];
+
+foreach ($resources as $name) {
+    foreach (['en', 'nl'] as $locale) {
+        foreach ($translatedLines as [$handler, $key]) {
+            $messages[$name][$locale][] = [
+                'handler' => $handler,
+                'key' => $key,
+                'line' => __("vue-crud-builder::crud.{$key}", ['name' => $naming[$name]['singular_title']], $locale),
+            ];
+        }
+    }
+}
+
 file_put_contents($outputFile, json_encode([
     'naming' => $naming,
     'pages' => $pages,
+    'messages' => $messages,
     'translations' => [
         'en' => require "{$package}/lang/en/crud.php",
         'nl' => require "{$package}/lang/nl/crud.php",

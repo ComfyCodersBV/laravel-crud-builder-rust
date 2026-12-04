@@ -17,5 +17,5 @@ pub use detection::{
 };
 pub use generator::{Crud, InputField, Stubs, page_contents};
 pub use resource::ResourceNames;
-pub use translations::{TRANSLATIONS_PROP, translations};
+pub use translations::{TRANSLATIONS_PROP, crud_translation, translate, translations};
 pub use type_name::normalize_type_name;

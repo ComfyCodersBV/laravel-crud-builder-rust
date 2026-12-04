@@ -37,20 +37,25 @@ The Vue pages read their labels from the `vue_crud_builder_translations` prop, a
 ```rust
 use laravel::inertia::{self, Props, props};
 use laravel::prelude::*;
+use tranquil_tools_form_builder::FormSettings;
 
 pub struct HandleInertiaRequests;
 
 impl inertia::Middleware for HandleInertiaRequests {
     async fn share(&self, _request: &Request) -> laravel::Result<Props> {
+        let settings = FormSettings::current().await;
+
         Ok(props! {
             "vue_table_builder_table_translations" => tranquil_tools_table_builder::translations(),
-            "vue_crud_builder_translations" => tranquil_tools_crud_builder::translations("en"),
+            "vue_crud_builder_translations" => tranquil_tools_crud_builder::translations(settings.locale()),
         })
     }
 }
 ```
 
 `translations(locale)` returns the English or Dutch lines of the PHP package, and English for a line or locale it does not have, as Laravel falls back to `en`. `TRANSLATIONS_PROP` holds the prop name.
+
+Laravel Rust has no application locale or translator. The locale is the one of the form builder, set with `FormBuilderServiceProvider::new().locale("nl")`, `en` by default, as the form builder uses it for its own lines. `translate(locale, key, name)` returns a line with its `:name` filled in, as Laravel's `__('vue-crud-builder::crud.created', ['name' => 'Article'])` does, also `:Name` and `:NAME`. `crud_translation(key, name)` does the same in the locale of the form builder. A key the crate does not have returns `vue-crud-builder::crud.{key}`, as Laravel returns a missing key.
 
 The pages import `@form-builder` and `@table-builder`, the Vue sources of `laravel-vue-form-builder` and `laravel-vue-table-builder`, as the PHP installer sets them up. Until `crud-builder:install` is ported, add those aliases to `vite.config.ts` by hand, as `demo/vite.config.ts` does.
 
@@ -87,7 +92,7 @@ cargo run -- make:crud Article --model=Article --pages --destroy
 | `resources/js/pages/Articles/Show.vue` | The detail page |
 | `resources/js/pages/Articles/Form.vue` | The create and edit page |
 
-The Vue pages are the same files PHP 1.8.2 generates, byte for byte. With the shared style no pages are generated, and the handlers render `Crud/Index`, `Crud/Show` and `Crud/Form`. The command warns when `Crud/Index.vue` does not exist yet. This crate ships no shared pages: until `crud-builder:install` is ported, copy them from the PHP package `tranquil-tools/laravel-vue-crud-builder`. The pages directory is `resources/js/pages`, or `resources/js/Pages` when the application has that one.
+The Vue pages are the same files PHP 1.9.0 generates, byte for byte. With the shared style no pages are generated, and the handlers render `Crud/Index`, `Crud/Show` and `Crud/Form`. The command warns when `Crud/Index.vue` does not exist yet. This crate ships no shared pages: until `crud-builder:install` is ported, copy them from the PHP package `tranquil-tools/laravel-vue-crud-builder`. The pages directory is `resources/js/pages`, or `resources/js/Pages` when the application has that one.
 
 Laravel Rust has no module discovery, so the command prints what to register by hand:
 
@@ -129,7 +134,9 @@ pub async fn store(request: Request) -> laravel::Result<Redirect> {
 
     laravel::model::create!(Article { ..input }).await?;
 
-    inertia::flash("success", "Article created.")?;
+    let flash_message = crud_translation("created", "Article").await;
+
+    inertia::flash("success", flash_message)?;
 
     Ok(redirect!(index))
 }
@@ -153,6 +160,8 @@ The field types follow the field:
 A nullable column wraps its type in `Option`. A column named after a Rust keyword, such as `type`, becomes a raw identifier, `r#type`. A column whose name is no Rust identifier is left out of the fill struct with a warning: add it by hand. When your model uses another type, such as `Timestamp` for a `timestamp` column or `i32` for an `integer`, change the field of the fill struct to match. SQLite reports a `uuid()` column as `varchar`, as it does to PHP, so there the field is a `String`.
 
 The other handlers do what the PHP controller does: `index` renders the table with the create url, `show` the record with the edit and index urls, `create` and `edit` render the form with the `store` and `update` url, `edit` with the `destroyRoute` of the delete button, and `destroy` deletes the record. `store`, `update` and `destroy` redirect to the index with a `success` flash message, through `inertia::flash`.
+
+As in PHP 1.9.0, the create and edit titles and the `created`, `updated` and `deleted` flash messages are the `create_title`, `edit_title`, `created`, `updated` and `deleted` lines of the crate, through `crud_translation`, with the singular title as `:name`. A Dutch application gets `Article aanmaken` and `Article aangemaakt.`. The index and show titles are the resource name and are not translated, as in PHP. Handlers generated before, and handlers from a `crud-controller.stub` published before, keep their English strings: copy the `crud_translation` lines from the stub of the crate.
 
 ### The form
 
@@ -312,24 +321,24 @@ A column type that a database stores as another type is detected as that type, i
 
 ## Parity with PHP
 
-The tests compare the detection with fixtures dumped from the PHP package 1.8.2, on SQLite, MySQL and Postgres, with 0 differences. `tests/fixtures/schema/generate.php` writes the fixture tables with Laravel's PHP schema builder, and `tests/fixtures/dump-php-schema.php` dumps what PHP detects on them:
+The tests compare the detection with fixtures dumped from the PHP package 1.9.0, on SQLite, MySQL and Postgres, with 0 differences. `tests/fixtures/schema/generate.php` writes the fixture tables with Laravel's PHP schema builder, and `tests/fixtures/dump-php-schema.php` dumps what PHP detects on them:
 
 ```shell
 cd /tmp/php-fixture
-composer require orchestra/testbench "tranquil-tools/laravel-vue-crud-builder:1.8.2"
+composer require orchestra/testbench "tranquil-tools/laravel-vue-crud-builder:1.9.0"
 php /path/to/this/crate/tests/fixtures/dump-php-schema.php
 TEST_DATABASE_URL=mysql://root:secret@127.0.0.1:3306/crud_builder php /path/to/this/crate/tests/fixtures/dump-php-schema.php
 ```
 
 The script writes `tests/fixtures/php-schema-{driver}.json`. Run the Rust tests on MySQL or Postgres with the same `TEST_DATABASE_URL`. The CI pipeline dumps the fixtures again from PHP on each database and compares those as well.
 
-`tests/fixtures/dump-php-crud.php` dumps what PHP 1.8.2 generates for the resources in `tests/fixtures/resources.json`: the Vue pages, the route prefix, page names and titles, and the English and Dutch translations. The tests compare them with the Rust output, byte for byte for the pages, with 0 differences:
+`tests/fixtures/dump-php-crud.php` dumps what PHP 1.9.0 generates for the resources in `tests/fixtures/resources.json`: the Vue pages, the route prefix, page names and titles, the English and Dutch translations, and per handler the translated title or flash message of the controller in English and Dutch. The tests check that the handlers translate the same keys as the PHP controller, and that each line is the same. The tests compare them with the Rust output, byte for byte for the pages, with 0 differences:
 
 ```shell
 php /path/to/this/crate/tests/fixtures/dump-php-crud.php
 ```
 
-The CI pipeline dumps it again from PHP and compares that as well. Its `demo-generated` job runs `make:crud` into the demo app, fails when the result differs from the committed files, and compiles it.
+The CI pipeline dumps it again from PHP and compares that as well. Its `demo-generated` job runs `make:crud` into the demo app, fails when the result differs from the committed files, compiles it and runs its tests.
 
 ## Differences with PHP
 
@@ -343,7 +352,7 @@ The CI pipeline dumps it again from PHP and compares that as well. Its `demo-gen
 - `--model=` with an empty value skips the schema detection. In PHP an empty answer to the model question does that. Laravel Rust gives the default for an empty answer, so in Rust the prompt cannot skip it.
 - Without a `pages` or `Pages` directory, the pages go to `resources/js/pages`, as Laravel Rust's Inertia starter has it. PHP then looks at the Blade root view and falls back to `Pages`.
 - There is no `pages` config either: the page style is asked, or set with `--shared` or `--pages`.
-- The titles and flash messages are English, as in the PHP controller.
+- The translated titles and flash messages follow the locale of the form builder, where PHP follows the locale of the application, which a middleware can set per request. Laravel Rust has neither an application locale nor a translator.
 
 ## Laravel Rust gaps
 
@@ -372,6 +381,8 @@ cargo run -- serve
 ```
 
 The Vue pages import the Vue sources of `laravel-vue-form-builder` and `laravel-vue-table-builder`. `vite.config.ts` looks for them next to this repository, in `../laravel-vue-form-builder` and `../laravel-vue-table-builder`, or in the directories of `VUE_FORM_BUILDER_PATH` and `VUE_TABLE_BUILDER_PATH`. The `@source` lines of `resources/css/app.css` use the sibling directories only. Its `Article` model has columns of each field type, a keyword column `type` and a relation without a model, `editor_id`, so the CI build compiles each kind of generated code.
+
+`demo/tests/translations.rs` runs the generated handlers with the Dutch locale and checks their titles and flash messages. Run it with `cargo test` in `demo/`.
 
 Open <http://127.0.0.1:8124/articles>. To generate the resource again, run `cargo run -- make:crud Article --model=Article --pages --destroy --force`.
 

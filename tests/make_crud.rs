@@ -138,16 +138,17 @@ async fn it_generates_a_crud_resource_from_the_schema(app: Application) {
     let handlers = project.read("src/http/handlers/articles.rs");
 
     for expected in [
-        "use laravel::inertia::{self, Page, props};\nuse laravel::numeric::Decimal;\nuse laravel::prelude::*;\nuse laravel::time::civil::{Date, DateTime, Time};\nuse tranquil_tools_form_builder::FormDefinition;\nuse tranquil_tools_table_builder::TableDefinition;\n\nuse crate::forms::article_form::ArticleForm;\nuse crate::models::Article;\nuse crate::tables::article_table::ArticleTable;\n",
+        "use laravel::inertia::{self, Page, props};\nuse laravel::numeric::Decimal;\nuse laravel::prelude::*;\nuse laravel::time::civil::{Date, DateTime, Time};\nuse tranquil_tools_crud_builder::crud_translation;\nuse tranquil_tools_form_builder::FormDefinition;\nuse tranquil_tools_table_builder::TableDefinition;\n\nuse crate::forms::article_form::ArticleForm;\nuse crate::models::Article;\nuse crate::tables::article_table::ArticleTable;\n",
         "#[laravel::input(fills = Article)]\npub struct ArticleInput {\n    pub title: String,\n    pub slug: Option<String>,\n    pub body: Option<String>,\n    #[serde(default)]\n    pub is_published: bool,\n    pub price: Decimal,\n    pub rating: Option<f64>,\n    pub views: i64,\n    pub published_on: Option<Date>,\n    pub published_at: Option<DateTime>,\n    pub starts_at: Option<Time>,\n    pub author_id: i64,\n    pub category_id: Option<i64>,\n    pub r#type: String,\n}\n",
         "        \"Articles/Index\",",
         "            title => \"Articles\",",
-        "            title => \"Create Article\",",
+        "            title => crud_translation(\"create_title\", \"Article\").await,",
+        "            title => crud_translation(\"edit_title\", \"Article\").await,\n            \"destroyRoute\"",
         "pub async fn edit(article: Article, request: Request) -> laravel::Result<Page> {",
         "            \"destroyRoute\" => route!(destroy, &article)?,",
         "    laravel::model::create!(Article { ..input }).await?;",
         "    laravel::model::update!(article { ..input }).await?;",
-        "    inertia::flash(\"success\", \"Article deleted.\")?;",
+        "    let flash_message = crud_translation(\"deleted\", \"Article\").await;\n\n    inertia::flash(\"success\", flash_message)?;",
     ] {
         assert!(
             handlers.contains(expected),
@@ -329,6 +330,7 @@ async fn it_refuses_names_that_would_not_compile(app: Application) {
         "Inertia",
         "Option",
         "FormDefinition",
+        "FlashMessage",
         "type",
         "Article-Model",
         "ArticleForm",
