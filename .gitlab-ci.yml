@@ -5,6 +5,9 @@ stages:
 
 variables:
   PHP_CRUD_BUILDER_VERSION: "1.8.1"
+  PHP_LARAVEL_VERSION: "13.45.0"
+  PHP_TESTBENCH_VERSION: "11.3.1"
+  PHP_TESTBENCH_CORE_VERSION: "11.6.2"
   CARGO_HOME: "$CI_PROJECT_DIR/.cargo"
   CARGO_TERM_COLOR: "always"
   CARGO_INCREMENTAL: "0"
@@ -47,7 +50,7 @@ variables:
   script:
     - mkdir -p /tmp/php-fixture
     - cd /tmp/php-fixture
-    - composer require --no-interaction --no-progress orchestra/testbench "tranquil-tools/laravel-vue-crud-builder:$PHP_CRUD_BUILDER_VERSION"
+    - composer require --no-interaction --no-progress "laravel/framework:$PHP_LARAVEL_VERSION" "orchestra/testbench:$PHP_TESTBENCH_VERSION" "orchestra/testbench-core:$PHP_TESTBENCH_CORE_VERSION" "tranquil-tools/laravel-vue-crud-builder:$PHP_CRUD_BUILDER_VERSION"
     - php "$CI_PROJECT_DIR/tests/fixtures/dump-php-schema.php" "$CI_PROJECT_DIR/$PHP_SCHEMA_ARTIFACT"
   cache:
     key: php-fixture
