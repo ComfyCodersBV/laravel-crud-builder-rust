@@ -1,5 +1,6 @@
 mod detection;
 mod naming;
+mod translations;
 mod type_name;
 
 pub use detection::{
@@ -7,4 +8,5 @@ pub use detection::{
     FieldKind, LABEL_COLUMN_CANDIDATES, SEARCH_COLUMN_CANDIDATES, SchemaColumn, SchemaDetector,
     TABLE_EXCLUDED_COLUMNS, is_integer_type, is_relation_column, is_sortable_type,
 };
+pub use translations::{TRANSLATIONS_PROP, translations};
 pub use type_name::normalize_type_name;
