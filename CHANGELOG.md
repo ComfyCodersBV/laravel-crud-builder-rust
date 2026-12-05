@@ -2,6 +2,10 @@
 
 All notable changes to `tranquil-tools-crud-builder` will be documented in this file.
 
+## 0.1.4 - 2026-12-05
+* The form builder docs describe `tranquil-tools-form-builder` 0.1.4 and 0.2.0: a wysiwyg field without `options` sends the provider's options of its own editor, and `min_date_from` and `max_date_from` take a date field's first or last date from another field, also checked on the server with `validate_bounds`.
+* The form builder parity fixtures come from PHP 1.27.0.
+
 ## 0.1.3 - 2026-12-04
 * The form builder docs describe `tranquil-tools-form-builder` 0.1.2 and 0.1.3: `DateBounds` fails an unreadable date and compares a bound with a time in the field's timezone, a repeated `Time::min` or `max` replaces its rule, select rows get their value from `option_value`, `value` or their key in a map, a keyed row in `option_groups` and `options_for` sends its key as value, a radio keeps `value(false)` and a falsy `disabled`, and money bounds convert with the final currency and decimals, round inwards and check every amount the `integer` rule accepts.
 * The difference "Bounds in the browser timezone" is gone from the form builder differences page: PHP 1.26.8 compares those bounds in the application timezone too.

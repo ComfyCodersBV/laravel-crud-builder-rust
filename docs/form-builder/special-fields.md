@@ -93,8 +93,9 @@ Wysiwyg::make("signature").label("Email signature").profile("email")
 | `options` | The options of the editor, as any JSON value |
 | `profile` | A profile of the provider, which sets the features |
 
-- Without `options` a field sends the options of the provider's default editor, also when it sets another editor, as
-  PHP does.
+- Without `options` a field sends the provider's options of its own editor, so `editor("trix")` sends the options of
+  `trix` and not those of the default editor, as PHP 1.26.11 does. An editor without options in the provider sends no
+  `options`. Options set with `options()` win, before or after `editor()`.
 - A profile sends its `features`, and empty options unless the field sets its own.
 - An unknown profile is a definition error from `render` and `get_rules`. PHP throws it when the form is defined.
 - The field returns its HTML as it is posted. The PHP package does not sanitise it and neither does the crate: sanitise

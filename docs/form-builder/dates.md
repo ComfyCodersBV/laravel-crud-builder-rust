@@ -24,7 +24,8 @@ DateTime::make("next_call_at")
 | `clearable(bool)` | Allow clearing the value |
 | `minute_step`, `hours(from, to)` | The minutes and hours the time picker offers |
 | `min_date`, `max_date` | The first and last date to pick |
-| `validate_bounds(bool)` | Check `min_date` and `max_date` on the server too |
+| `min_date_from`, `max_date_from` | Take the first or last date to pick from the current value of another field |
+| `validate_bounds(bool)` | Check `min_date`, `max_date`, `min_date_from` and `max_date_from` on the server too |
 | `disabled_weekdays` | Weekdays that cannot be picked, `0` is Sunday |
 | `disabled_dates` | Dates and periods that cannot be picked |
 | `marked_dates`, `marked_dates_url` | Dates marked in the calendar, or a url that returns them |
@@ -34,6 +35,25 @@ DateTime::make("next_call_at")
 | `timezone` | The timezone of the value, or `Date::BROWSER_TIMEZONE` |
 
 Options that the field does not set take the defaults of the provider, see [Configuration](configuration.md#dates).
+
+### Min and max date from another field
+
+```rust
+DateTime::make("starts_at").label("Begint om"),
+
+DateTime::make("ends_at")
+    .label("Eindigt om")
+    .min_date_from("starts_at")
+```
+
+The field sends `minDateFrom` and `maxDateFrom`, and the renderer greys out the days before (or after) the day of the
+other field's current value. That day itself stays selectable. Next to a fixed `min_date` or `max_date` the stricter
+bound wins, and an empty or unreadable other field falls back to the fixed bound or to no limit. The other field's
+value is never changed. Inside a repeater the name points to a field in the same row. A name without text is a
+definition error, as PHP throws for it. Available since crate 0.2.0, as in PHP 1.27.0.
+
+The bound is a calendar day, not a moment: an end time before the start time on the same day is allowed. Check the
+order of the two moments with your own rule, such as `after:starts_at`.
 
 ### Disabled and marked dates
 
@@ -62,7 +82,11 @@ definition error, as in PHP.
 ### Validation
 
 - The field adds the `AvailableDate` rule for its disabled weekdays and dates.
-- It adds the `DateBounds` rule for its `min_date` and `max_date` when the field or the provider validates bounds.
+- It adds the `DateBounds` rule for its `min_date`, `max_date`, `min_date_from` and `max_date_from` when the field or
+  the provider validates bounds.
+- A bound from another field reads that field from the posted input, from the same repeater row inside a repeater, and
+  counts its calendar date only, so its day stays valid at any time. The stricter of it and a fixed bound wins and is
+  named in the message, as in PHP 1.27.0.
 - Both serialize to `available_date` and `date_bounds`, as PHP's `jsonSerialize()` does, and give the translated
   messages of the PHP package.
 - `availability_rule()` and `bounds_rule(&settings)` return these rules, as PHP's `availabilityRule()` and
