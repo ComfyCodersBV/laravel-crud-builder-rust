@@ -90,6 +90,7 @@ also post `state`, the query string of the table as the user sees it now.
 | `authorize(bool)` | Whether the user may run the action, see [Authorization](#authorization) |
 | `require_password()`, `require_password_field(name)` | Only send `requirePassword` to the Vue component, see below |
 | `button(true)` | Shows the action as a button on the bulk actions bar instead of in its menu. Every action sends `button`, `false` by default |
+| `icon("archive")` | The icon of the action, on its button and in the menu. The Vue component resolves the name like a row action icon. Every action sends `icon`, `null` by default |
 
 `bulk_actions_always_visible(true)` on the table keeps the bulk actions bar visible without a selection.
 
@@ -116,6 +117,9 @@ products_table()
   `bulk_actions_always_visible(true)` to reach them with nothing selected.
 - A row that already has a `__selectionPresets` field makes `render` return `Error::Definition`, like `__class` for
   `row_class`.
+- `selection_preset_with_icon(label, icon, matches)` adds a preset with an icon, such as
+  `.selection_preset_with_icon("Select sold out", "list-checks", |product: &Product| product.stock == 0)`. Every preset
+  sends `icon`, `null` for one added with `selection_preset`.
 
 `require_password()` is not a security check, as in PHP. Neither package checks a password on the endpoint, and the Vue
 component does not ask for one yet.

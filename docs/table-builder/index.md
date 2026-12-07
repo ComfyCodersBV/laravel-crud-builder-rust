@@ -101,7 +101,7 @@ see the [Form Builder](../form-builder/index.md).
 ## Parity with PHP
 
 The tests render every scenario of a fixture through the Laravel Rust router and compare the props with those of the PHP
-package `laravel-table-builder` 1.15.0, on SQLite, MySQL and PostgreSQL, with 0 differences. Where the API or
+package `laravel-table-builder` 1.16.0, on SQLite, MySQL and PostgreSQL, with 0 differences. Where the API or
 Laravel Rust differs, see [Differences with PHP](differences.md).
 
 ## Dependencies
