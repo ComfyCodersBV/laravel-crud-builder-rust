@@ -40,6 +40,7 @@ The option methods belong to the `Choice` trait and `inline` to the `Inline` tra
 | `search_url`, `min_search_length` | Search the options on the server |
 | `selected(value, label)`, `selected_with_code(value, label, code)` | The stored value with its label, so a server search select shows it without searching |
 | `clearable(bool)` | Allow clearing the value |
+| `unique_in_repeater(bool)` | In a repeater row, hide the options another row already chose in this field |
 
 - A row with `"disabled": true` is a disabled option. Validation refuses it.
 - The value of a row is its `option_value` column, then `value`, then the key of a row in a map, for dependent and
@@ -47,6 +48,9 @@ The option methods belong to the `Choice` trait and `inline` to the `Inline` tra
 - In `option_groups` and `options_for`, a row in a map without a value sends its key under the `option_value` column,
   such as `{ "id": "7", "name": "Gold" }` for `"7": { "name": "Gold" }`, so the frontend can select it. Separator rows,
   rows in a list and plain options in a map are sent unchanged.
+- `unique_in_repeater(true)` sends `uniqueInRepeater`, so the renderer hides an option from a select in a repeater row
+  once another row chose it in the same field, as in PHP 1.28.0. The row's own value stays visible. It adds no rule:
+  add `distinct` to refuse a value chosen twice. `unique_in_repeater(false)` removes it again.
 - `options_for` makes the options depend on another field. Validation accepts only an option of the value the other
   field holds:
 

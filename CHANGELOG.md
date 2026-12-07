@@ -2,6 +2,10 @@
 
 All notable changes to `tranquil-tools-crud-builder` will be documented in this file.
 
+## 0.1.6 - 2026-12-07
+* The form builder docs describe `tranquil-tools-form-builder` 0.3.0: `Select::unique_in_repeater` hides the options another row of the same repeater already chose in that field. It adds no rule, `distinct` stays the server check.
+* The form builder parity fixtures come from PHP 1.28.0.
+
 ## 0.1.5 - 2026-12-07
 * The form builder docs describe `tranquil-tools-form-builder` 0.2.1: each `exclude_unless` rule appears once, also when a field repeats the condition of its section, step or repeater, `enable_time(false)` removes an earlier `enable_time(true)`, and a translatable locale without a known name is named by its code in upper case, such as `XX_YY`.
 * The form builder parity fixtures come from PHP 1.27.3.

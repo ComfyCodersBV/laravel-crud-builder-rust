@@ -144,7 +144,7 @@ These parts of PHP have no Laravel Rust counterpart, so the crate works around t
 ## Parity
 
 The tests render every scenario through the Laravel Rust router and compare the props with fixtures dumped from
-`tranquil-tools/laravel-form-builder` 1.27.3, object key order included. They also post every validation input and
+`tranquil-tools/laravel-form-builder` 1.28.0, object key order included. They also post every validation input and
 compare the rules, the attributes, the error bag, the errors and the validated values. There are no differences.
 
 The scenarios cover every field and form option, conditions and their chains, sections, steps, repeaters, files,
