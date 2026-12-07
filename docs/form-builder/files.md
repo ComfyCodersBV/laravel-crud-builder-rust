@@ -42,7 +42,10 @@ Files::make("photos")
   `basename(parse_url($url, PHP_URL_PATH))` does. `current_as(url, name)` gives the name. PHP's `current(null)` is
   `current("")`.
 - An empty url, or a url that `SafeHref::is_safe_file_url()` refuses, such as `javascript:alert(1)`, leaves the current
-  file out. That check also allows `data:image/` urls.
+  file out. That check also allows a `data:` url of a raster image: `png`, `jpeg`, `gif`, `webp`, `avif`, `bmp` or
+  `x-icon`, followed by `;` or `,`, in any case and after the same clean-up as `SafeHref::is_safe()`. Every other
+  `data:` url is refused, such as `data:image/svg+xml`, which can run a script. This holds since crate 0.3.1, as in PHP
+  1.28.2.
 - A files field takes a list of `CurrentFile` values, each with a `key`, `name`, `size` and `url`:
 
 ```rust
