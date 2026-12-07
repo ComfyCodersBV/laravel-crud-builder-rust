@@ -76,7 +76,8 @@ Another rule makes `validate` fail with `Error::Definition`, a `500`, instead of
 ### Rule objects
 
 Of PHP's rule objects, only the ones of this package are ported: `AvailableDate`, `Charset`, `DateBounds`,
-`DependentOption`, `DisabledOption` and `MoneyBounds`. The fields add them by themselves. Pass one yourself as a `FieldRule`:
+`DependentOption`, `DisabledOption` and `MoneyBounds`. The fields add them by themselves.
+Pass one yourself as a `FieldRule`:
 
 ```rust
 Select::make("post_id").rules([FieldRule::from(DependentOption::new("post_id", "kind", [("income", ["9"])]))])

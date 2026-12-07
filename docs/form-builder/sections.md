@@ -73,8 +73,9 @@ FormConfig::new()
   which `validate` answers. See [Validation](validation.md#precognition).
 - `step_param("step")` keeps the current step in the url, such as `?step=who`.
 - Steps are only checked on a form whose method is not `GET`.
-- Laravel Rust does not read `_method`, so the step check of a `PUT`, `PATCH` or `DELETE` form arrives as a `POST`. Give
-  a form whose steps are checked on the server the method `POST`, with a `POST` route.
+- Laravel Rust's `SpoofMethods` does not read `_method` from a JSON body, so the step check of a `PUT`, `PATCH` or
+  `DELETE` form arrives as a `POST`. Give a form whose steps are checked on the server the method `POST`, with a `POST`
+  route. See [Differences with PHP](differences.md).
 
 ## Repeaters
 
