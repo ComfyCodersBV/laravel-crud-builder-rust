@@ -2,6 +2,10 @@
 
 All notable changes to `tranquil-tools-crud-builder` will be documented in this file.
 
+## 0.1.5 - 2026-12-07
+* The form builder docs describe `tranquil-tools-form-builder` 0.2.1: each `exclude_unless` rule appears once, also when a field repeats the condition of its section, step or repeater, `enable_time(false)` removes an earlier `enable_time(true)`, and a translatable locale without a known name is named by its code in upper case, such as `XX_YY`.
+* The form builder parity fixtures come from PHP 1.27.3.
+
 ## 0.1.4 - 2026-12-05
 * The form builder docs describe `tranquil-tools-form-builder` 0.1.4 and 0.2.0: a wysiwyg field without `options` sends the provider's options of its own editor, and `min_date_from` and `max_date_from` take a date field's first or last date from another field, also checked on the server with `validate_bounds`.
 * The form builder parity fixtures come from PHP 1.27.0.
