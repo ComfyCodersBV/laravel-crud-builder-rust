@@ -75,11 +75,21 @@ Text::make("notes").condition("form.country === \"nl\"")
 | Option | Fields |
 |---|---|
 | `max_length`, `min_length` | Text, email, password |
+| `charset("0-9")` | Text, email, password. Allows only the characters of the class, see below |
 | `uppercase(bool)` | Text, email, password. Validation uppercases the value |
 | `suggestions` | Text, email, password. A list of values to offer while typing |
 | `input_type`, `email()`, `password()` | Text. PHP's `type()` is `input_type` |
 | `prepend`, `append`, `tooltip`, `autocomplete` | Text, email, password, number |
 | `rows` | Textarea |
+
+`charset("0-9")` sends `charset` and adds the `Charset` rule, as PHP's `Text::charset()` does, since crate 0.4.0:
+
+- The rule serializes to `{"charset": "0-9"}` and fails a value outside `^[0-9]*$` with Laravel's `regex` message.
+- An empty value passes, a value that is no text or number fails, and one final line break passes, as PHP's `$` allows.
+- A second `charset` replaces the first. A charset that is empty or does not compile is a definition error.
+- Laravel Rust has no PCRE, so the `regex` crate reads the class. `\d`, `\w` and `\s` also match Unicode digits,
+  letters and spaces, where PCRE matches ASCII only. A class such as `[` that PCRE reads is refused. `&&`, `--` and
+  `~~` are set operations.
 
 Password fields also have `stored(bool)`, `removable(bool)` and `remove_flag(flag)`. PHP's `removable(true, 'flag')` is
 `remove_flag("flag")`. See [Removing a stored value](validation.md#removing-a-stored-value).

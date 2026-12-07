@@ -96,6 +96,8 @@ on its day too, also with a time after it, since crate 0.3.1, as in PHP 1.28.1.
 - `DateBounds` fails a value it cannot read as a date with Laravel's `date` message, as in PHP 1.26.7. A readable value
   is a `Y-m-d` date, optionally followed by a space or `T`, an `H:i` time, seconds with a fraction and a `Z` or `+02:00`
   offset. Relative text such as `tomorrow`, and a value that is no text, fail. `null` and an empty text pass.
+- The `date` rule of the field and of your own `rules` accepts a time and a zone after the date, see
+  [Validation](validation.md#rules). Before crate 0.4.0 the rule only accepted `Y-m-d`.
 - A bound that starts with a `Y-m-d` date keeps working: its time counts only when it has that shape, otherwise the
   bound compares on its date.
 - A bound with a time compares in the timezone of the field (or the provider's `date_timezone`), not the application

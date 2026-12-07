@@ -2,6 +2,14 @@
 
 All notable changes to `tranquil-tools-crud-builder` will be documented in this file.
 
+## 0.1.10 - 2026-12-07
+* The form builder docs describe `tranquil-tools-form-builder` 0.4.0: the `date` rule accepts a time and a zone after the date, `after` and `after_or_equal` compare date times, and `in` on a field with an `array` rule checks every entry.
+* The form builder docs describe that `required_if` and `required_unless` are ported with Laravel's messages, and no longer list them as not ported.
+* The form builder docs describe `charset()` on text, email and password fields with the `Charset` rule, including how the `regex` crate differs from PCRE, and no longer list `charset` as not ported.
+* The form builder docs describe how Laravel Rust's `SpoofMethods` reads `_method` instead of saying it does not, and which requests of the renderer still arrive as a `POST`.
+* The form builder docs describe that `UsesForm` changes of PHP 1.30.0 and 1.31.0 need no port, because `validate(&request)` already prepares the input and returns the normalized values.
+* The form builder parity fixtures come from PHP 1.31.0.
+
 ## 0.1.9 - 2026-12-07
 * The form builder docs describe `tranquil-tools-form-builder` 0.3.1: a marked date or the end of a marked range whose `Y-m-d` part is not a real day, such as `2026-02-30`, is a definition error, also with a time after it.
 * The form builder docs describe that `SafeHref::is_safe_file_url()` in `tranquil-tools-form-builder` 0.3.1 only allows a `data:` url of a raster image, `png`, `jpeg`, `gif`, `webp`, `avif`, `bmp` or `x-icon`, and refuses every other `data:` url, such as `data:image/svg+xml`.
