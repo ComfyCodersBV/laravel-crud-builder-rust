@@ -127,3 +127,6 @@ Select::make("city")
 | `readonly_value_keys` | Keys whose value cannot change |
 
 A key value field has the `array` rule.
+
+The `in` rule checks every entry of a field with an `array` rule, such as a multiple select or a checkboxes field, since
+crate 0.4.0. See [Validation](validation.md#rules).

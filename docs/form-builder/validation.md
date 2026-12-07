@@ -50,17 +50,34 @@ The string rules map onto the rules of Laravel Rust:
 `extensions`, `exclude`, `exclude_if`, `exclude_unless`, `exclude_with`, `exclude_without`, `file`, `filled`, `gt`,
 `gte`, `hex_color`, `image`, `in`, `integer`, `ip`, `ipv4`, `ipv6`, `json`, `list`, `lowercase`, `lt`, `lte`,
 `mac_address`, `max`, `max_digits`, `mimes`, `mimetypes`, `min`, `min_digits`, `missing`, `multiple_of`, `not_in`,
-`nullable`, `numeric`, `present`, `prohibited`, `recaptcha`, `required`, `required_with`, `required_with_all`,
-`required_without`, `required_without_all`, `same`, `sometimes`, `starts_with`, `string`, `timezone`, `ulid`,
-`uppercase` and `uuid`.
+`nullable`, `numeric`, `present`, `prohibited`, `recaptcha`, `required`, `required_if`, `required_unless`,
+`required_with`, `required_with_all`, `required_without`, `required_without_all`, `same`, `sometimes`, `starts_with`,
+`string`, `timezone`, `ulid`, `uppercase` and `uuid`.
+
+Some of them work a little differently from what you might expect:
+
+- `date` accepts a time after the date, as Laravel's `date` rule does: `2026-12-07 14:30`, `2026-12-07T14:30`, an ISO
+  date time with seconds, a fraction and a `Z` or `+01:00` offset, and a zone name such as `Europe/Amsterdam`. The day
+  must be a real calendar day, so `2026-02-30` fails. A text without a date, such as `14:30`, `now` or `tomorrow`,
+  fails. `after` and `after_or_equal` compare date times too. This holds since crate 0.4.0.
+- `in` on a field with an `array` rule checks every entry of a posted list or map. Each entry must be in the list,
+  compared as text, and a nested list fails. Without an `array` rule a list still fails, as in Laravel. This holds
+  since crate 0.4.0, so a multiple select or a checkboxes field can use `in`.
+- `required_if:field,value,...` and `required_unless:field,value,...` give Laravel's messages. They compare the posted
+  value of the other field as Laravel does: `true` and `false` against a boolean or a field with a `boolean` rule,
+  `null` against a missing or null field, and otherwise loosely, so `1` matches `"1"` and `"1.0"`. `required_if`
+  passes when the other field is missing. A `*` in the other field name is replaced with the keys of the repeater row,
+  as for the `exclude_*` rules. A rule without a field name and a value is a definition error. This holds since crate
+  0.4.0.
 
 Another rule makes `validate` fail with `Error::Definition`, a `500`, instead of skipping the rule. See
 [Not Ported Yet](not-ported.md) for the rules that are missing.
 
 ### Rule objects
 
-Of PHP's rule objects, only the ones of this package are ported: `AvailableDate`, `DateBounds`, `DependentOption`,
-`DisabledOption` and `MoneyBounds`. The fields add them by themselves. Pass one yourself as a `FieldRule`:
+Of PHP's rule objects, only the ones of this package are ported: `AvailableDate`, `Charset`, `DateBounds`,
+`DependentOption`, `DisabledOption` and `MoneyBounds`. The fields add them by themselves.
+Pass one yourself as a `FieldRule`:
 
 ```rust
 Select::make("post_id").rules([FieldRule::from(DependentOption::new("post_id", "kind", [("income", ["9"])]))])
@@ -71,6 +88,8 @@ Select::make("post_id").rules([FieldRule::from(DependentOption::new("post_id", "
 - `DependentOption` and `DisabledOption` fail with Laravel's `in` message.
 - `DependentOption` and `DisabledOption` read an option row's value from `option_value`, then `value`, then its key in a map, see [Choice Fields](choice-fields.md#options).
 - `DateBounds` fails an unreadable date with the `date` message and `MoneyBounds` reads every amount the `integer` rule accepts, see [Date and Time](dates.md#validation) and [Money](special-fields.md#money).
+- `Charset` is added by `charset()` on a text, email or password field, see
+  [Fields](fields.md#text-email-and-password-fields).
 - PHP compares rule objects by identity and keeps two equal `DependentOption` objects. Rust compares them by value and
   keeps one. Both validate the same.
 

@@ -129,8 +129,14 @@ These parts of PHP have no Laravel Rust counterpart, so the crate works around t
   does not know.
 - **No precognition middleware:** `validate` reads the `Precognition` headers itself. Every route that validates a form
   answers a precognitive request, and the handler runs until it calls `validate`.
-- **No method spoofing:** Laravel Rust does not read `_method`. Give a form whose steps are checked on the server the
-  method `POST`.
+- **Method spoofing reads `_method` in fewer places:** Laravel Rust's `SpoofMethods` middleware, in the global group by
+  default, turns a `POST` into a `PUT`, `PATCH` or `DELETE` from the `X-HTTP-Method-Override` header, from `_method` in
+  the query string or in a URL-encoded body within the `LimitBody` limit, and from `_method` in a multipart body only
+  when it comes before the first file, within the first 64 KB. It does not read `_method` from a JSON body. The Vue
+  renderer sends a form without files with its own method, so that works. Two requests of the renderer arrive as a
+  `POST`: the step check of `validate_steps`, which is JSON, and the save of a `PUT` or `PATCH` form with a file, whose
+  multipart body has `_method` after the files. Give a form with steps that are checked on the server, or with file
+  fields, the method `POST`, or register its route for `POST` as well.
 - **The HTTP client needs an application:** the recaptcha rule asks Google through `laravel::http::client`. Outside a
   running application it fails the token. The application must keep its `laravel::http::client::Client` instance, or
   the rule panics.
@@ -147,7 +153,7 @@ These parts of PHP have no Laravel Rust counterpart, so the crate works around t
 ## Parity
 
 The tests render every scenario through the Laravel Rust router and compare the props with fixtures dumped from
-`tranquil-tools/laravel-form-builder` 1.28.2, object key order included. They also post every validation input and
+`tranquil-tools/laravel-form-builder` 1.31.0, object key order included. They also post every validation input and
 compare the rules, the attributes, the error bag, the errors and the validated values. There are no differences.
 
 The scenarios cover every field and form option, conditions and their chains, sections, steps, repeaters, files,
