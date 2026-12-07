@@ -1,7 +1,7 @@
 # Differences with PHP
 
 `tranquil-tools-table-builder` renders the same props as the PHP package
-[`tranquil-tools/laravel-table-builder`](https://docs.comfycoders.nl/laravel-vue-table-builder) 1.14.0, so the Vue
+[`tranquil-tools/laravel-table-builder`](https://docs.comfycoders.nl/laravel-vue-table-builder) 1.15.0, so the Vue
 component shows the same table. The Rust API follows Rust and Laravel Rust, so it differs where they differ from PHP and
 Laravel.
 
@@ -194,7 +194,7 @@ These parts of PHP have no Laravel Rust counterpart, so the crate works around t
 ## Parity
 
 The tests render every scenario of a fixture through the Laravel Rust router and compare the props with fixtures dumped
-from the PHP package `laravel-table-builder` 1.14.0. The comparison includes object key order and every pagination url,
+from the PHP package `laravel-table-builder` 1.15.0. The comparison includes object key order and every pagination url,
 on SQLite, MySQL and PostgreSQL, with 0 differences. Both sides freeze the clock, so the date presets give the same
 ranges.
 
