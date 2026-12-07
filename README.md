@@ -13,7 +13,7 @@ cargo add tranquil-tools-crud-builder tranquil-tools-form-builder tranquil-tools
 cargo add serde_json --features preserve_order
 ```
 
-The generated code uses the form builder, the table builder and `serde_json`, so the application depends on all of them.
+The generated code uses the form builder, the table builder and `serde_json`, so the application depends on all of them. This crate needs `tranquil-tools-form-builder` 0.4.1 and `tranquil-tools-table-builder` 0.2.1 or newer.
 
 Your application enables the database driver of `laravel-rust`, so no feature is needed there. Only to build the crate on its own, add one: `cargo add tranquil-tools-crud-builder --features sqlite`, or `mysql` or `postgres`.
 
