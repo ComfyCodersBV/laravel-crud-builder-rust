@@ -2,6 +2,11 @@
 
 All notable changes to `tranquil-tools-crud-builder` will be documented in this file.
 
+## 0.1.12 - 2026-12-07
+* The table builder docs describe `tranquil-tools-table-builder` 0.4.0: `Table::for_rows` builds a table from rows in memory, the reorder tie breaker follows the orders of the table's query, `with_normalized_global_search`, `SearchInput::normalize` and `Column::normalize_search` normalize the typed search value, `global_search_label` sets the label of the global search, a search value of `0` is ignored, `paginate(0)` uses the default page size, and the provider sets `per_page_options` and `default_per_page`.
+* The form builder docs describe `tranquil-tools-form-builder` 0.5.0: the `size`, `url`, `regex` and `not_regex` rules with their PCRE translation and its differences, `charset` read through the same translation, and zones before a time read as `strtotime` reads them, including the abbreviations PHP knows.
+* The form builder docs no longer list `regex`, `url` and `size` as not ported.
+
 ## 0.1.11 - 2026-12-07
 * The crate depends on `tranquil-tools-form-builder` 0.4.1 and `tranquil-tools-table-builder` 0.2.1, where it resolved only to 0.1.x before. The generated code and the demo compile against them unchanged.
 
