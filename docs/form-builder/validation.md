@@ -50,9 +50,9 @@ The string rules map onto the rules of Laravel Rust:
 `extensions`, `exclude`, `exclude_if`, `exclude_unless`, `exclude_with`, `exclude_without`, `file`, `filled`, `gt`,
 `gte`, `hex_color`, `image`, `in`, `integer`, `ip`, `ipv4`, `ipv6`, `json`, `list`, `lowercase`, `lt`, `lte`,
 `mac_address`, `max`, `max_digits`, `mimes`, `mimetypes`, `min`, `min_digits`, `missing`, `multiple_of`, `not_in`,
-`nullable`, `numeric`, `present`, `prohibited`, `recaptcha`, `required`, `required_if`, `required_unless`,
-`required_with`, `required_with_all`, `required_without`, `required_without_all`, `same`, `sometimes`, `starts_with`,
-`string`, `timezone`, `ulid`, `uppercase` and `uuid`.
+`not_regex`, `nullable`, `numeric`, `present`, `prohibited`, `recaptcha`, `regex`, `required`, `required_if`,
+`required_unless`, `required_with`, `required_with_all`, `required_without`, `required_without_all`, `same`, `size`,
+`sometimes`, `starts_with`, `string`, `timezone`, `ulid`, `uppercase`, `url` and `uuid`.
 
 Some of them work a little differently from what you might expect:
 
@@ -63,6 +63,16 @@ Some of them work a little differently from what you might expect:
 - `in` on a field with an `array` rule checks every entry of a posted list or map. Each entry must be in the list,
   compared as text, and a nested list fails. Without an `array` rule a list still fails, as in Laravel. This holds
   since crate 0.4.0, so a multiple select or a checkboxes field can use `in`.
+- `size:n` measures the value as `min` and `max` do: the number with a `numeric`, `integer` or `decimal` rule, the count
+  with an `array` or `list` rule, the kilobytes of an upload, and otherwise the length of the text, also for a number.
+  The measure must equal `n`. A `size` without a number is a definition error. This holds since crate 0.5.0.
+- `url` and `url:scheme,...` use the pattern of Laravel's `Str::isUrl()` and its message, where Laravel Rust's own `url`
+  rule accepts `http` and `https` only. A number, a boolean, a list or a map fails. Write a `+` in a scheme as `\+`.
+  This holds since crate 0.5.0.
+- `regex:/pattern/modifiers` and `not_regex:/pattern/modifiers` keep the PCRE delimiters and modifiers and give
+  Laravel's message. A comma stays part of the pattern, as Laravel reads the whole text after `regex:`. The pattern is
+  translated for the `regex` crate, see [Differences with PHP](differences.md#regex-and-url). A pattern the crate cannot
+  express, or that PCRE refuses, is a definition error. This holds since crate 0.5.0.
 - `required_if:field,value,...` and `required_unless:field,value,...` give Laravel's messages. They compare the posted
   value of the other field as Laravel does: `true` and `false` against a boolean or a field with a `boolean` rule,
   `null` against a missing or null field, and otherwise loosely, so `1` matches `"1"` and `"1.0"`. `required_if`
@@ -128,8 +138,8 @@ PHP package, in English and Dutch.
   `string` and `in` for the keys of its entries.
 - A later field with the same name replaces the rules of an earlier one.
 
-`min`, `max` and `between` measure as Laravel does: the value with a `numeric`, `integer` or `decimal` rule, the count
-with an `array` or `list` rule, and otherwise the length of the text, also for a number.
+`min`, `max`, `between` and `size` measure as Laravel does: the value with a `numeric`, `integer` or `decimal` rule, the
+count with an `array` or `list` rule, an upload in kilobytes, and otherwise the length of the text, also for a number.
 
 ## Repeaters
 

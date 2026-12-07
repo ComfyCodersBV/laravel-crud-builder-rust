@@ -69,6 +69,8 @@ a table without a table class, so the Vue component shows no button.
 The rows are the definition's query with the filters, search and sort of the request, without pagination. They are read
 with one database cursor and streamed as they come.
 
+On a [table of rows](tables.md#tables-from-rows) the export writes the rows that match the search, in their own order.
+
 The CSV starts with a UTF-8 byte order mark and a header row with the column labels. It is sent as
 `text/csv; charset=UTF-8`.
 

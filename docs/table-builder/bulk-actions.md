@@ -128,6 +128,9 @@ products_table()
 `require_password()` is not a security check, as in PHP. Neither package checks a password on the endpoint, and the Vue
 component does not ask for one yet.
 
+On a [table of rows](tables.md#tables-from-rows) a bulk action runs none of its callbacks and answers as if it was
+performed, as PHP's `performBulkAction` returns for a table that is not built from a query.
+
 ## Signatures and routes
 
 - `TableBuilderServiceProvider::new().signature_ttl(Duration)` changes how long a url stays valid, 720 minutes by

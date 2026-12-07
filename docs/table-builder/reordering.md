@@ -60,9 +60,13 @@ without a table class, so the Vue component does not save the new order.
   written.
 - A decimal column, which this crate reads as neither an integer nor a float on MySQL, is written for every row on each
   move.
-- The current order is the reorder column ascending, then the table's default sort, then the row key. Rows that share a
-  position, such as new rows that all have `0`, are numbered in that order on the first move. Set `default_sort` to the
-  tie breaker you want.
+- The current order is the reorder column ascending, then the orders of the table's query, then the table's default
+  sort, then the row key, as in PHP. Rows that share a position, such as new rows that all have `0`, are numbered in
+  that order on the first move. Rows without a position come first, and last on PostgreSQL, as an ascending `ORDER BY`
+  puts them.
+- The endpoint reads the rows in the order of the table's query, its default sort and its row key, and sorts them on the
+  reorder column in memory with a stable sort, because Laravel Rust cannot put an order in front of the orders of a
+  query.
 - The positions are read with `lock_for_update` and written in one transaction on the default connection. A table on
   another connection is still reordered, but its reads and writes do not share the transaction.
 
@@ -72,6 +76,8 @@ without a table class, so the Vue component does not save the new order.
   reordered. Cast it in the query or use another row key.
 - The positions are written through the table's query and the row key. A query with joins, a limit or a union cannot be
   reordered, and the endpoint answers `500`.
+- A table built with [`Table::for_rows`](tables.md#tables-from-rows) is not built from a query, so reordering answers
+  `500`, as PHP's `moveRow` does.
 
 ## Security
 

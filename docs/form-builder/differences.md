@@ -98,16 +98,30 @@ These parts of PHP have no Laravel Rust counterpart, so the crate works around t
 - **No exclusion rules:** the crate evaluates the `exclude_*` rules itself, with Laravel's loose comparison.
 - **No type rules for untyped input:** the crate brings its own `numeric`, `integer`, `boolean` and `array` rules, with
   Laravel's messages.
-- **Sizes need a type:** the crate measures `min`, `max` and `between` itself, as Laravel does.
+- **Sizes need a type:** the crate measures `min`, `max`, `between` and `size` itself, as Laravel does. The value is
+  measured as a number with a `numeric`, `integer` or `decimal` rule, as a count with an `array` or `list` rule, in
+  kilobytes for an upload, and otherwise as the length of the text, also for a number. `size` compares the measure with
+  its number as a float, where Laravel compares exact decimals, so two numbers that differ only past the precision of a
+  float, such as `0.1` and `0.10000000000000001`, are equal for the crate.
 - **No date comparison with a literal date:** the crate brings its own `date_format`, `after`, `after_or_equal`,
   `before`, `before_or_equal` and `date_equals` rules. They compare with a date or another field, and read a
   `date_format` of the field first. Their messages show the PHP format, such as `H:i`.
 - **No `strtotime`:** the crate reads `Y-m-d`, an optional time `H:i` or `H:i:s` after a space or a `T`, an optional
-  zone, a time on its own for today, and `now`, `today`, `midnight`, `tomorrow` and `yesterday`. A zone is an offset
-  such as `Z` or `+02:00`, `UTC` or `GMT`, or an IANA name such as `Europe/Amsterdam`. Abbreviations such as `CET` and
-  texts such as `next monday` are not read. Out of range dates roll over as in PHP, so `2026-10-00` is 30 September.
-  `date_format` reads the format characters `d`, `j`, `m`, `n`, `Y`, `y`, `H`, `G`, `i` and `s`. Another character is a
-  definition error.
+  zone, a time on its own for today, and `now`, `today`, `midnight`, `tomorrow` and `yesterday`.
+  - The zone may come after the time, before it or after the date alone, after spaces or without them, as `strtotime`
+    reads it. A `T` after spaces, as in `2026-12-07 T14:30`, starts the time.
+  - A zone is an offset such as `+02:00`, `+0100` or `+2`, also after `GMT`, such as `GMT+01:00`, an abbreviation that
+    PHP knows, such as `Z`, `UTC`, `CET`, `cest` or `EST`, or an IANA name such as `Europe/Amsterdam`. An abbreviation
+    is read in any case and has the fixed offset PHP gives it, so `CET` is `+01:00` in summer too.
+  - The first part of an IANA name starts with a capital followed by small letters and the rest may have any case, as in
+    PHP, so `Europe/london` is read and `europe/london` and `EUROPE/LONDON` are not.
+  - A second zone is ignored and the first one counts, as in PHP. Rarer shapes that PHP reads, such as `+01:5`,
+    `+01:00:30` and `(UTC)`, are not read.
+  - Out of range dates roll over as in PHP, so `2026-10-00` is 30 September.
+  - Other texts, such as `next monday`, are no date for the crate, so a comparison treats them as unreadable and a date
+    time field returns them unchanged.
+  - `date_format` reads the format characters `d`, `j`, `m`, `n`, `Y`, `y`, `H`, `G`, `i` and `s`. Another character is
+    a definition error.
 - **No models or collections as options:** pass rows that serialize to maps.
 - **Entry rules are one level deep:** Laravel Rust validates entries with `each_value`. The crate expands deeper
   wildcards, such as `barrels.*.kind`, over the posted values itself, as Laravel's `ValidationRuleParser` does.
@@ -149,6 +163,42 @@ These parts of PHP have no Laravel Rust counterpart, so the crate works around t
   own options in `register`. Laravel Rust has no `env()` call from a config file.
 - **No Vue option:** `laravel new --rust` scaffolds React only. Set up Vue by hand, see
   [Installation](installation.md#vue-side).
+
+### Regex and url
+
+Laravel Rust has no PCRE, and its `regex` and `not_regex` rules take a pattern of the `regex` crate without delimiters.
+Its `url` rule accepts `http` and `https` only. The crate brings its own rules, since crate 0.5.0.
+
+- **Patterns keep their delimiters:** the crate reads Laravel's pattern with its delimiters, such as `/^[a-z]+$/i` or
+  `{^\d{2,3}$}`. The whole text after `regex:` is the pattern, commas included, as in Laravel. It reads the modifiers
+  `i`, `m`, `s`, `x`, `u`, `U`, `A` and `D`, and ignores `n`, `J`, `S` and `X`, which do not change a match.
+- **The pattern is translated:** the common syntax matches as in PHP. Without `u`, `\d`, `\w`, `\s` and `\b` are ASCII
+  only, and with `u` they are Unicode, as PHP's `u` turns on Unicode properties. `$` also matches before a final line
+  break unless `D` is set. `\Z`, `\h`, `\v`, `\e`, `\Q...\E`, `(?#...)`, `(?'name'...)`, `{,n}` and a `{` that is no
+  quantifier work as in PCRE, and `[` inside a class and `&&`, `--` and `~~` are plain characters. With `u` the POSIX
+  classes `[:alpha:]`, `[:lower:]`, `[:upper:]`, `[:alnum:]`, `[:digit:]`, `[:space:]`, `[:word:]`, `[:blank:]` and
+  `[:cntrl:]` are Unicode, as in PHP.
+- **What PCRE refuses is a definition error:** `\u`, a class such as `\d` in a range, and a count above 65535.
+- **What the `regex` crate does not have is a definition error,** where PHP matches: look-ahead and look-behind, back
+  references, atomic groups, possessive quantifiers such as `a++`, recursion, conditionals, `\K`, `\R`, `\X`, octal
+  escapes, verbs such as `(*SKIP)`, `[:punct:]`, `[:graph:]` and `[:print:]` with `u`, and `[:lower:]` and `[:upper:]`
+  with `i` and `u`, which PCRE does not fold.
+- **A few patterns match differently:**
+  - Without `u` PHP matches bytes, so `.` matches one byte of `é` and `[é]` is a class of two bytes, where the crate
+    matches characters.
+  - `i` also folds letters outside ASCII without `u`, and a duplicate group name, which `J` allows, is refused.
+  - With `m`, `^` also matches after a final line break, where PCRE does not. Laravel Rust trims the posted texts first,
+    as Laravel's `TrimStrings` does, so a value never ends with one.
+  - An inline `(?x)` also ignores spaces inside a class, as the `regex` crate does, where PCRE keeps them.
+- **A pattern that does not compile is a definition error,** as Laravel turns PHP's warning into an exception. Each
+  pattern is compiled once. The value goes through Laravel Rust's `regex` rule, so a number is matched as its text and
+  a boolean, list or map fails, as in Laravel.
+- **A charset uses the same translation:** `charset("0-9")` checks the value against PHP's `/^[0-9]*$/u`, see
+  [Fields](fields.md#text-email-and-password-fields).
+- **`url` has the pattern of `Str::isUrl()`:** the same long list of schemes, or the schemes of `url:https,ftp`, a host
+  with Unicode letters, an IPv4 or IPv6 address, and the characters Laravel allows in the path, the query and the
+  fragment. The schemes go into the pattern as they are, as in Laravel, so write a `+` in a scheme as `\+`. The pattern
+  is compiled once for each list of schemes.
 
 ## Parity
 

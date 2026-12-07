@@ -48,6 +48,8 @@ each value under the column with the same key.
 - An average over the filtered query runs two queries: a sum and a count of the non-null values.
 - A page-only average of whole numbers that divides evenly is a whole number, as PHP's `/` gives.
 - A total with the key of an earlier one replaces it in its place.
+- On a [table of rows](tables.md#tables-from-rows) the aggregates add up every row that matches the search. There is no
+  query, so `Total::using` makes `render` return `Error::Definition`. Use `Total::using_rows`.
 
 ## Your own totals
 

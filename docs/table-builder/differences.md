@@ -25,8 +25,14 @@ Laravel.
   subclass, and the provider's registry replaces the class name in the url. Each bulk action in the props carries the
   `NAME` as `tableClass`.
 - **App defaults are on the provider:** PHP's static `TableBuilder::defaultDensity()` and `defaultSearchPlacement()`
-  become `default_density` and `default_search_placement` on the `TableBuilderServiceProvider`. A table rendered without
-  the provider uses `normal` and `inline`.
+  become `default_density` and `default_search_placement` on the `TableBuilderServiceProvider`, and
+  `table-builder.per_page_options` and `table-builder.default_per_page` become `per_page_options` and
+  `default_per_page` on it. A table rendered without the provider uses `normal` and `inline`, the options
+  `10, 25, 50, 100` and the page size `25`.
+- **Rows in memory come from `Table::for_rows`:** it replaces `TableBuilder::for(collect([...]))`, and does what PHP
+  does with a collection, see [Tables from rows](tables.md#tables-from-rows). The rows need `Clone`, and `paginate` on
+  such a table returns `Error::Definition` from `render`, where PHP throws a `PaginationException`, and so does
+  `Total::using`, which needs a query. Use `Total::using_rows`.
 - **Endpoint configuration is on the provider:** `signature_ttl`, `signatures_never_expire` and `without_routes` replace
   `table-builder.routes.signature_ttl` and `table-builder.routes.middleware`.
 - **`LIKE` escaping uses `\`:** PHP escapes wildcards with `ESCAPE '!'`. This crate uses the `contains` condition of
@@ -44,6 +50,11 @@ Laravel.
 - **Row classes are typed:** `row_class` returns a text or a `RowClass`. PHP's `['font-bold' => $condition]` becomes
   `RowClass::list([...]).when("font-bold", condition)`.
 - **Cell and head classes are split:** `cell_class` and `head_class` replace `class($cell, $head)`.
+- **The normalized search is its own method:** `with_normalized_global_search(columns, normalize)` replaces
+  `withGlobalSearch(columns:, normalize:)`, `SearchInput::normalize` replaces `searchInput(normalize:)` and
+  `Column::normalize_search` replaces `column(normalizeSearch:)`. The label of `withGlobalSearch(label:)` becomes
+  `global_search_label`. Normalizers are `Fn(&str) -> String` closures, see
+  [Normalizing the search value](columns.md#normalizing-the-search-value).
 - **The poll interval is checked in `render`:** an interval of `0` returns `Error::Definition` from `render`, where PHP's
   `poll(0)` throws.
 
@@ -157,9 +168,10 @@ See [Model Tables and Relations](model-tables.md).
 - **Authorization hides the drag handles:** PHP asks `authorizeReorder($request)` on the endpoint only and still sends
   the reorder config. Rust takes `Reorder::authorize(bool)`, sends `reorder: null` when it is `false` and refuses the
   move with `403`. A table without reordering gets `404` before any authorization, where PHP authorizes first.
-- **The query's own order is not a tie breaker:** PHP numbers rows that share a position by the reorder column, then by
-  the orders of the table's query, then by the default sort and the key. Rust drops the query's orders. Set
-  `default_sort` to the tie breaker you want.
+- **The tie breaker is read in memory:** rows that share a position are numbered by the reorder column, then by the
+  orders of the table's query, then by the default sort and the key, as in PHP. Rows without a position come first, and
+  last on PostgreSQL. Rust cannot put an order in front of the orders of a query, so the endpoint reads the rows in the
+  order of the query and sorts them on the reorder column in memory with a stable sort.
 - **Row keys are integers or text:** a key column of another type, such as a PostgreSQL `uuid`, cannot be reordered.
 - **Updates keep the table's query:** PHP writes the positions with a fresh query on the table. Rust writes them through
   the table's query and the row key, so a query with joins, a limit or a union cannot be reordered.
@@ -182,8 +194,9 @@ These parts of PHP have no Laravel Rust counterpart, so the crate works around t
   container. Rust has no reflection, so the provider keeps a registry of `TableDefinition` types by `NAME`.
 - **`chunk_by_id` only pages by integer keys:** the bulk action endpoint pages through the rows itself, ordered by the
   row key, so text keys such as a SKU or UUID work as in PHP.
-- **A query's orders cannot be read:** a package cannot see the `order_by` of a `laravel::db::Builder`, so reordering
-  cannot keep a query's own order as a tie breaker.
+- **An order cannot be put in front of a query's orders:** a package cannot add an `order_by` before the ones of a
+  `laravel::db::Builder`, so reordering reads the rows in the order of the query and sorts them on the reorder column
+  itself.
 - **Policies need the user type:** a package cannot call `request.can(...)` for the application's `User`, so bulk
   actions, the export and reordering take the outcome of your policy check as a `bool`.
 - **A model query cannot be read as rows of another type:** `Table::for_model` turns a `Builder<M>` into a plain query

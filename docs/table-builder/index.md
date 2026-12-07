@@ -79,14 +79,15 @@ defineProps<{ products: TableData }>()
 - Columns with label, sortable, searchable, hideable, alignment, classes, boolean and a format closure
 - Select, text and callback filters
 - Date and date range filters with presets, a display timezone and an end column for overlapping periods
-- Global search and per-column search inputs
-- Default sort, per-page options, length-aware pagination and prefixed query keys
+- Global search and per-column search inputs, with a normalizer for the typed value
+- Default sort, per-page options, length-aware pagination, prefixed query keys and defaults on the provider
 - Totals over every page of the filtered query or over the current page
 - Row actions with per row visibility, disabled states, confirmations, icons, downloads, new tabs and Inertia visit options
 - Bulk actions over selected rows or every row matching the filters, on a signed endpoint
 - CSV export of every row matching the filters, search and sort, on a signed endpoint
 - Reordering rows by dragging, on a signed endpoint
 - Tables built from a model query, with relation columns such as `supplier.name`
+- Tables built from rows in memory, as PHP builds a table from a `Collection`
 - A list or grid layout, density, polling, the empty state, row classes and row and cell links
 - English translations
 
