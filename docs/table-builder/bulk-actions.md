@@ -94,6 +94,10 @@ also post `state`, the query string of the table as the user sees it now.
 
 `bulk_actions_always_visible(true)` on the table keeps the bulk actions bar visible without a selection.
 
+`selection_noun(singular, plural)` on the table names the selected rows, such as `.selection_noun("product", "products")`,
+so the Vue component counts "1 product selected". The props send `selectionNoun`, `null` without one, and the count
+then reads "1 selected".
+
 The Vue component shows the buttons disabled until a row is selected. Below the `md` breakpoint and on a touch screen
 they fold back into the menu.
 
