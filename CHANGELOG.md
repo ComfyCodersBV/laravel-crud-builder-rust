@@ -2,6 +2,9 @@
 
 All notable changes to `tranquil-tools-crud-builder` will be documented in this file.
 
+## 0.1.11 - 2026-12-07
+* The crate depends on `tranquil-tools-form-builder` 0.4.1 and `tranquil-tools-table-builder` 0.2.1, where it resolved only to 0.1.x before. The generated code and the demo compile against them unchanged.
+
 ## 0.1.10 - 2026-12-07
 * The form builder docs describe `tranquil-tools-form-builder` 0.4.0: the `date` rule accepts a time and a zone after the date, `after` and `after_or_equal` compare date times, and `in` on a field with an `array` rule checks every entry.
 * The form builder docs describe that `required_if` and `required_unless` are ported with Laravel's messages, and no longer list them as not ported.

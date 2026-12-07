@@ -13,8 +13,8 @@ laravel-rust = { version = "=0.1.5", default-features = false, features = ["data
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order"] }
 tranquil-tools-crud-builder = { path = ".." }
-tranquil-tools-form-builder = "0.1.1"
-tranquil-tools-table-builder = "0.1.1"
+tranquil-tools-form-builder = "0.4.1"
+tranquil-tools-table-builder = "0.2.1"
 
 [profile.dev]
 debug = "line-tables-only"
