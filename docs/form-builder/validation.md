@@ -138,8 +138,8 @@ PHP package, in English and Dutch.
   `string` and `in` for the keys of its entries.
 - A later field with the same name replaces the rules of an earlier one.
 
-`min`, `max` and `between` measure as Laravel does: the value with a `numeric`, `integer` or `decimal` rule, the count
-with an `array` or `list` rule, and otherwise the length of the text, also for a number.
+`min`, `max`, `between` and `size` measure as Laravel does: the value with a `numeric`, `integer` or `decimal` rule, the
+count with an `array` or `list` rule, an upload in kilobytes, and otherwise the length of the text, also for a number.
 
 ## Repeaters
 
