@@ -5,6 +5,7 @@ All notable changes to `tranquil-tools-crud-builder` will be documented in this 
 ## 0.1.9 - 2026-12-07
 * The form builder docs describe `tranquil-tools-form-builder` 0.3.1: a marked date or the end of a marked range whose `Y-m-d` part is not a real day, such as `2026-02-30`, is a definition error, also with a time after it.
 * The form builder docs describe that `SafeHref::is_safe_file_url()` in `tranquil-tools-form-builder` 0.3.1 only allows a `data:` url of a raster image, `png`, `jpeg`, `gif`, `webp`, `avif`, `bmp` or `x-icon`, and refuses every other `data:` url, such as `data:image/svg+xml`.
+* The form builder docs describe that PHP 1.29.0 can sanitise wysiwyg html when it is turned on, and that the crate does not, so the html stays as posted.
 * The form builder parity fixtures come from PHP 1.28.2.
 
 ## 0.1.8 - 2026-12-07
