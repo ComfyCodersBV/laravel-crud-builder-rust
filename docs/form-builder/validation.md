@@ -76,8 +76,9 @@ Select::make("post_id").rules([FieldRule::from(DependentOption::new("post_id", "
 
 ## Hidden fields
 
-A field with `when()` gets `exclude_unless` for its own condition and for the chain of fields it depends on. A hidden
-field is left out of the validation and of the validated values.
+A field with `when()` gets `exclude_unless` for its own condition and for the chain of fields it depends on. Each
+`exclude_unless` appears once, in the order it was first added, also when a field repeats the condition of its section,
+step or repeater. A hidden field is left out of the validation and of the validated values.
 
 Laravel Rust has no `exclude_*` rules, so the crate evaluates them against the posted values as Laravel does, with its
 loose comparison, before Laravel Rust validates the rest.

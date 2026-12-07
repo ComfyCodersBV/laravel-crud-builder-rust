@@ -122,7 +122,8 @@ These parts of PHP have no Laravel Rust counterpart, so the crate works around t
 - **No `intl`:** the crate brings the currency symbols and patterns of ICU 74 for `en`, `en-US`, `en-GB`, `nl`, `nl-NL`
   and `nl-BE`. Another locale gets the format PHP uses without `intl`, such as `€1,000.00`. A translatable locale
   without a name is named after its language only for the 23 languages the crate knows, with the application locale in
-  English or Dutch. Otherwise it is named by its code in upper case, such as `PT_BR`.
+  English or Dutch. Otherwise it is named by its code in upper case, such as `PT_BR`, as PHP names a locale `intl`
+  does not know.
 - **No precognition middleware:** `validate` reads the `Precognition` headers itself. Every route that validates a form
   answers a precognitive request, and the handler runs until it calls `validate`.
 - **No method spoofing:** Laravel Rust does not read `_method`. Give a form whose steps are checked on the server the
@@ -143,7 +144,7 @@ These parts of PHP have no Laravel Rust counterpart, so the crate works around t
 ## Parity
 
 The tests render every scenario through the Laravel Rust router and compare the props with fixtures dumped from
-`tranquil-tools/laravel-form-builder` 1.27.0, object key order included. They also post every validation input and
+`tranquil-tools/laravel-form-builder` 1.27.3, object key order included. They also post every validation input and
 compare the rules, the attributes, the error bag, the errors and the validated values. There are no differences.
 
 The scenarios cover every field and form option, conditions and their chains, sections, steps, repeaters, files,

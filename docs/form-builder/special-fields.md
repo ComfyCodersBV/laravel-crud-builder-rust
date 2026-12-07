@@ -79,7 +79,8 @@ Validation:
   `nullable` for the others.
 - It returns a value for each of its own locales, normalized by its field, and leaves out other locales.
 - A list posted instead of a map is left out of the validated values, as Laravel does.
-- Its locales are named in the messages as `Label (Locale name)`, also when labels are not attributes.
+- Its locales are named in the messages as `Label (Locale name)`, also when labels are not attributes. A locale without
+  a known name is named by its code in upper case, such as `XX` for `xx` and `XX_YY` for `xx_YY`.
 
 ## WYSIWYG
 

@@ -35,7 +35,8 @@ returned as if they stood in the form itself. Separate radios inside a section b
 
 A section takes `when` and `condition` like any field. A field inside a hidden section is hidden too:
 
-- Every field in it gets the `exclude_unless` rules of the section's condition before its own.
+- Every field in it gets the `exclude_unless` rules of the section's condition before its own. A field with the same
+  condition as its section gets that rule once.
 - A field that depends on a field inside a conditional section also inherits the section's condition, as PHP's
   condition chain does.
 

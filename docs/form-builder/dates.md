@@ -19,7 +19,7 @@ DateTime::make("next_call_at")
 | Option | Description |
 |---|---|
 | `range(bool)` | Pick a range of dates |
-| `enable_time(bool)` | Pick a time too |
+| `enable_time(bool)` | Pick a time too. `false` removes an earlier `enable_time(true)`, also the time of `DateTime::make` |
 | `touch_picker(bool)` | Use the touch picker |
 | `clearable(bool)` | Allow clearing the value |
 | `minute_step`, `hours(from, to)` | The minutes and hours the time picker offers |
