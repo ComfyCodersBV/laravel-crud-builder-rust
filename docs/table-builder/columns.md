@@ -27,6 +27,7 @@ The key is the field of the row. A column with the key of an earlier one replace
 | `label("Name")` | The header. Defaults to the key as a headline, such as `Supplier Name` for `supplier.name` |
 | `sortable()` | Lets the user sort on the column, see [Sorting](tables.md#sorting) |
 | `searchable()` | Adds a search input for the column, see [Per-column search](#per-column-search) |
+| `normalize_search(closure)` | Transforms the typed search value of the column, see [Normalizing](#normalizing-the-search-value) |
 | `hidden()` | Hides the column until the user shows it |
 | `can_be_hidden(false)` | Keeps the column out of the column toggle, always visible |
 | `highlight(true)` | Emphasizes the column |
@@ -80,6 +81,9 @@ let table = table.with_global_search(["name", "sku"]);
 One search input over several columns. A row matches when one of its columns contains a term. The value lives in the
 `global` key of the filters, such as `?filter[global]=chair`.
 
+`global_search_label("Find a product")` sets the label of the global search, before or after the search is added. The
+label is `Search...` by default, and an empty label or `0` falls back to it, as PHP's `?:` does.
+
 ## Per-column search
 
 `searchable()` on a column adds a search input for that column, labelled like the column. `search_input` adds one with
@@ -104,8 +108,47 @@ The value lives in the filters under the key of the input, such as `?filter[supp
 - A row matches when one of the columns contains one of the terms.
 - `parse_terms(false)` on a `SearchInput` searches the whole value as one term.
 - `%`, `_` and `\` match literally.
+- A value of `0` is ignored, for the global search and for every column search, as PHP skips a falsy value. The props
+  still send `0` as the value.
 - Search inputs and filters with a dotted key search a relation, see
   [Model Tables and Relations](model-tables.md#search-and-filters).
+
+## Normalizing the search value
+
+A normalizer transforms the typed value before the search is applied, such as removing the dashes of a phone number:
+
+```rust
+use laravel::str::Str;
+use tranquil_tools_table_builder::{Column, SearchInput};
+
+let table = table
+    .with_normalized_global_search(["name", "email"], |term: &str| term.squish())
+    .column(
+        Column::new("phone")
+            .label("Phone")
+            .searchable()
+            .normalize_search(|term: &str| {
+                term.chars()
+                    .filter(|character| character.is_ascii_digit() || *character == '+')
+                    .collect()
+            }),
+    )
+    .search_input(
+        SearchInput::new("city", ["city"]).normalize(|term: &str| term.trim().to_owned()),
+    );
+```
+
+| Method | Description |
+|---|---|
+| `with_normalized_global_search(columns, normalize)` | The global search with one normalizer for all its columns |
+| `Column::normalize_search(normalize)` | The normalizer of the column's search input. It does nothing without `searchable()` |
+| `SearchInput::normalize(normalize)` | The normalizer of any search input |
+
+- A normalizer is an `Fn(&str) -> String` closure. It gets the whole typed value, before it is split into
+  [terms](#terms), on query tables and on [tables of rows](tables.md#tables-from-rows).
+- A search whose normalized value is empty, or holds only the characters PHP's `trim` removes, is skipped.
+- A value of `0` is skipped before it is normalized, so a value that normalizes to `0`, such as `0-`, is still applied.
+- The props send the value as typed.
 
 ## Search placement
 

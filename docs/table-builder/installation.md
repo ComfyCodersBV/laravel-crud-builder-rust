@@ -29,8 +29,8 @@ A table rendered with `Table::render` works without the provider. You need it fo
 - [Bulk actions](bulk-actions.md), [CSV export](export.md) and [reordering](reordering.md). The provider registers their
   endpoints and keeps the registry of table definitions they rebuild a table from. Register each definition with
   `.table::<ProductsTable>()`, see [Table definitions](tables.md#table-definitions).
-- Application defaults for the density and the search placement, see
-  [Layout and Appearance](layout.md#density-and-search-placement).
+- Application defaults for the density, the search placement and the pagination, see
+  [Layout and Appearance](layout.md#density-and-search-placement) and [Pagination](tables.md#pagination).
 
 The provider has these options:
 
@@ -39,6 +39,8 @@ The provider has these options:
 | `table::<D>()` | Registers a `TableDefinition`. The provider fails to boot when two definitions share a `NAME` |
 | `signature_ttl(Duration)` | How long a signed url stays valid, 720 minutes by default |
 | `signatures_never_expire()` | Signs urls without an expiry |
+| `per_page_options([5, 10, 25])` | The per-page options of every table that sets none, `10, 25, 50, 100` by default |
+| `default_per_page(n)` | The page size of `paginate_with_default()` for every table, `25` by default |
 | `default_density(Density)` | The density of every table that does not set its own |
 | `default_search_placement(SearchPlacement)` | The search placement of every table that does not set its own |
 | `without_routes()` | Leaves the routes of the endpoints to you, see [Registering the routes yourself](bulk-actions.md#registering-the-routes-yourself) |
