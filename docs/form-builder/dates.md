@@ -70,8 +70,9 @@ Date::make("arrival")
     .marked_dates([MarkedDate::between("2026-08-01", "2026-08-07").variant("muted").label("Requested")])
 ```
 
-`DisabledDate::until(to)` disables every date up to `to`. A disabled or marked date that is not a `Y-m-d` date is a
-definition error, as in PHP.
+`DisabledDate::until(to)` disables every date up to `to`. A disabled or marked date that is not a `Y-m-d` date, or not a
+real day such as `2026-02-30`, is a definition error, as in PHP. A marked date or the end of a marked range is checked
+on its day too, also with a time after it, since crate 0.3.1, as in PHP 1.28.1.
 
 ### Empty text instead of null
 

@@ -1,6 +1,6 @@
 [package]
 name = "tranquil-tools-crud-builder"
-version = "0.1.8"
+version = "0.1.9"
 edition = "2024"
 rust-version = "1.99"
 description = "CRUD scaffolding for Laravel Rust, built on the tranquil-tools form and table builders"

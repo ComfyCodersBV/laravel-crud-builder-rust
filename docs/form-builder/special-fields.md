@@ -99,8 +99,9 @@ Wysiwyg::make("signature").label("Email signature").profile("email")
   `options`. Options set with `options()` win, before or after `editor()`.
 - A profile sends its `features`, and empty options unless the field sets its own.
 - An unknown profile is a definition error from `render` and `get_rules`. PHP throws it when the form is defined.
-- The field returns its HTML as it is posted. The PHP package does not sanitise it and neither does the crate: sanitise
-  the HTML before you show it to others.
+- The field returns its HTML as it is posted. The crate does not sanitise it: sanitise the HTML before you show it to
+  others. The PHP package sanitises it since 1.29.0, but only when you turn it on, see
+  [Differences](differences.md#validation).
 
 Registering an editor in the browser is the same as in PHP, see the
 [PHP docs](https://docs.comfycoders.nl/laravel-vue-form-builder).
