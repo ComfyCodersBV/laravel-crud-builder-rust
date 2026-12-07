@@ -2,6 +2,12 @@
 
 All notable changes to `tranquil-tools-crud-builder` will be documented in this file.
 
+## 0.1.8 - 2026-12-07
+* The table builder docs describe `tranquil-tools-table-builder` 0.3.0: `button(true)` shows a bulk action as a button on the bulk actions bar, and `selection_preset(label, matches)` adds a button that selects the matching rows of the current page.
+* The table builder docs describe the icons of 0.3.0: `icon(name)` on a bulk action and `selection_preset_with_icon(label, icon, matches)` on the table, resolved by the Vue component like a row action icon.
+* The table builder docs describe `selection_noun(singular, plural)`, the noun the bulk actions bar counts the selection with.
+* The table builder parity fixture comes from PHP 1.16.0.
+
 ## 0.1.6 - 2026-12-07
 * The form builder docs describe `tranquil-tools-form-builder` 0.3.0: `Select::unique_in_repeater` hides the options another row of the same repeater already chose in that field. It adds no rule, `distinct` stays the server check.
 * The form builder parity fixtures come from PHP 1.28.0.
