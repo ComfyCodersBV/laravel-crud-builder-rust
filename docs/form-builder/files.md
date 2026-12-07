@@ -92,7 +92,7 @@ row that holds only files stays in the values as an empty map, so the rows keep 
 
 - `file`, `image`, `mimes` and `mimetypes` recognize the type by the contents of the file, as Laravel does.
 - `extensions` reads the name the browser sent.
-- `min`, `max` and `between` measure a file in kilobytes.
+- `min`, `max`, `between` and `size` measure a file in kilobytes.
 - A value that is not an uploaded file fails them, also a list of files. Give a files field its rules with
   `file_rules`.
 

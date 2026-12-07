@@ -98,6 +98,9 @@ on its day too, also with a time after it, since crate 0.3.1, as in PHP 1.28.1.
   offset. Relative text such as `tomorrow`, and a value that is no text, fail. `null` and an empty text pass.
 - The `date` rule of the field and of your own `rules` accepts a time and a zone after the date, see
   [Validation](validation.md#rules). Before crate 0.4.0 the rule only accepted `Y-m-d`.
+- A zone before the time, such as `2026-12-07 UTC 14:30`, counts since crate 0.5.0, so the `date` rule, `before`, `after`
+  and the other comparisons no longer read the time in the application timezone. Before it the zone was read and then
+  dropped.
 - A bound that starts with a `Y-m-d` date keeps working: its time counts only when it has that shape, otherwise the
   bound compares on its date.
 - A bound with a time compares in the timezone of the field (or the provider's `date_timezone`), not the application

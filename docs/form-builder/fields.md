@@ -87,9 +87,10 @@ Text::make("notes").condition("form.country === \"nl\"")
 - The rule serializes to `{"charset": "0-9"}` and fails a value outside `^[0-9]*$` with Laravel's `regex` message.
 - An empty value passes, a value that is no text or number fails, and one final line break passes, as PHP's `$` allows.
 - A second `charset` replaces the first. A charset that is empty or does not compile is a definition error.
-- Laravel Rust has no PCRE, so the `regex` crate reads the class. `\d`, `\w` and `\s` also match Unicode digits,
-  letters and spaces, where PCRE matches ASCII only. A class such as `[` that PCRE reads is refused. `&&`, `--` and
-  `~~` are set operations.
+- Laravel Rust has no PCRE, so the crate translates PHP's pattern `/^[0-9]*$/u` for the `regex` crate, as it does for the
+  `regex` rule, since crate 0.5.0. `\d`, `\w` and `\s` match Unicode digits, letters and spaces, as with PHP's `u`, a `/`
+  is escaped as PHP escapes it, and `[`, `&&`, `--` and `~~` are plain characters. Before 0.5.0 the `regex` crate read
+  the class as it is, so `a-z&&0-9` was an intersection.
 
 Password fields also have `stored(bool)`, `removable(bool)` and `remove_flag(flag)`. PHP's `removable(true, 'flag')` is
 `remove_flag("flag")`. See [Removing a stored value](validation.md#removing-a-stored-value).

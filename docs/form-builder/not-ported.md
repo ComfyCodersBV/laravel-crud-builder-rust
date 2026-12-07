@@ -4,8 +4,8 @@ These parts of the PHP package have no counterpart in the crate yet:
 
 - Rule objects other than `AvailableDate`, `Charset`, `DateBounds`, `DependentOption`, `DisabledOption` and
   `MoneyBounds`.
-- The rules that have no Laravel Rust counterpart yet, such as `regex`, `url` and `size`. Using one makes `validate`
-  fail with `Error::Definition`. See [Validation](validation.md#rules) for the rules that work.
+- The rules that have no Laravel Rust counterpart yet, such as `active_url`, `exists` and `unique`. Using one makes
+  `validate` fail with `Error::Definition`. See [Validation](validation.md#rules) for the rules that work.
 - PHP's extra `validate()` arguments for messages and attributes. Use labels as attributes to name the fields, see
   [Validation](validation.md#labels-in-messages).
 - `UsesForm`, `make:form-request` and the `--request` option of `make:form`, because Laravel Rust has no form requests.
