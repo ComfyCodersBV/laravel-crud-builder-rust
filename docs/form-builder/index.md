@@ -81,7 +81,7 @@ See [Creating Forms](usage.md) for the rest.
 
 ## Parity with PHP
 
-The crate sends the same props as `tranquil-tools/laravel-form-builder` 1.27.3, object key order included, and
+The crate sends the same props as `tranquil-tools/laravel-form-builder` 1.28.0, object key order included, and
 validates to the same rules, errors and values. The tests compare it with fixtures dumped from that PHP release, with
 0 differences. Where Laravel Rust lacks something PHP uses, the crate works around it, see
 [Differences with PHP](differences.md).
