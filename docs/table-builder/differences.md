@@ -1,7 +1,7 @@
 # Differences with PHP
 
 `tranquil-tools-table-builder` renders the same props as the PHP package
-[`tranquil-tools/laravel-table-builder`](https://docs.comfycoders.nl/laravel-vue-table-builder) 1.16.0, so the Vue
+[`tranquil-tools/laravel-table-builder`](https://docs.comfycoders.nl/laravel-vue-table-builder) 1.17.0, so the Vue
 component shows the same table. The Rust API follows Rust and Laravel Rust, so it differs where they differ from PHP and
 Laravel.
 
@@ -16,7 +16,7 @@ Laravel.
 - **Rows are typed:** a table is `Table<T: FromRow + Serialize>`. Format closures get `&T` instead of `mixed`. The JSON
   value types come from the struct, so a `bool` field sends `true` where PHP on SQLite or MySQL sends `1`.
 - **Closures must be thread-safe:** they need `Send + Sync + 'static`. Callback filters are
-  `Fn(db::Builder, &str) -> db::Builder`.
+  `Fn(db::Builder, &str) -> db::Builder`, multiple callback filters `Fn(db::Builder, &str, &[String]) -> db::Builder`.
 - **The request is explicit:** `render` takes a `TableRequest`, built with `TableRequest::from_request(&request)`,
   instead of reading the global request.
 - **Definition errors come from `render`:** PHP throws while the table is defined. Rust returns `Error::Definition` from
@@ -209,7 +209,7 @@ These parts of PHP have no Laravel Rust counterpart, so the crate works around t
 ## Parity
 
 The tests render every scenario of a fixture through the Laravel Rust router and compare the props with fixtures dumped
-from the PHP package `laravel-table-builder` 1.16.0. The comparison includes object key order and every pagination url,
+from the PHP package `laravel-table-builder` 1.17.0. The comparison includes object key order and every pagination url,
 on SQLite, MySQL and PostgreSQL, with 0 differences. Both sides freeze the clock, so the date presets give the same
 ranges.
 

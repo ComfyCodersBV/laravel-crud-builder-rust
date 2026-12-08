@@ -2,6 +2,10 @@
 
 All notable changes to `tranquil-tools-crud-builder` will be documented in this file.
 
+## 0.1.13 - 2026-12-08
+* The table builder docs describe `tranquil-tools-table-builder` 0.5.0: `multiple(true)` lets a select or callback filter take several values as one comma separated string, `Filter::multiple_callback` gets the known values as a list and is not called without one, values are matched case sensitively against the option keys, and an option key with a comma on a multiple filter is a definition error.
+* The table builder docs compare with the PHP package `laravel-table-builder` 1.17.0.
+
 ## 0.1.12 - 2026-12-07
 * The table builder docs describe `tranquil-tools-table-builder` 0.4.0: `Table::for_rows` builds a table from rows in memory, the reorder tie breaker follows the orders of the table's query, `with_normalized_global_search`, `SearchInput::normalize` and `Column::normalize_search` normalize the typed search value, `global_search_label` sets the label of the global search, a search value of `0` is ignored, `paginate(0)` uses the default page size, and the provider sets `per_page_options` and `default_per_page`.
 * The form builder docs describe `tranquil-tools-form-builder` 0.5.0: the `size`, `url`, `regex` and `not_regex` rules with their PCRE translation and its differences, `charset` read through the same translation, and zones before a time read as `strtotime` reads them, including the abbreviations PHP knows.

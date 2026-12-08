@@ -77,7 +77,7 @@ defineProps<{ products: TableData }>()
 ## What it covers
 
 - Columns with label, sortable, searchable, hideable, alignment, classes, boolean and a format closure
-- Select, text and callback filters
+- Select, text and callback filters, select and callback filters with several values
 - Date and date range filters with presets, a display timezone and an end column for overlapping periods
 - Global search and per-column search inputs, with a normalizer for the typed value
 - Default sort, per-page options, length-aware pagination, prefixed query keys and defaults on the provider
@@ -102,7 +102,7 @@ see the [Form Builder](../form-builder/index.md).
 ## Parity with PHP
 
 The tests render every scenario of a fixture through the Laravel Rust router and compare the props with those of the PHP
-package `laravel-table-builder` 1.16.0, on SQLite, MySQL and PostgreSQL, with 0 differences. Where the API or
+package `laravel-table-builder` 1.17.0, on SQLite, MySQL and PostgreSQL, with 0 differences. Where the API or
 Laravel Rust differs, see [Differences with PHP](differences.md).
 
 ## Dependencies
