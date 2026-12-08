@@ -20,6 +20,7 @@ A filter with the key of an earlier one replaces it. These options work on every
 | `default_value("1")` | The value when the request has none |
 | `without_no_filter_option()` | Leaves out the option that clears a select filter |
 | `no_filter_option_label("All")` | The label of that option, `-` by default |
+| `multiple(true)` | Lets a select or callback filter take several values, see [Several values](#several-values) |
 
 ## Select filter
 
@@ -58,6 +59,42 @@ let table = table.filter(Filter::callback(
 ```
 
 The closure gets the query and the chosen value, and returns the query. It must be `Send + Sync + 'static`.
+
+## Several values
+
+`multiple(true)` on a select or callback filter lets the renderer offer several values at once, like `multiple: true` of
+`selectFilter()` and `callbackFilter()` in the PHP package. Every filter sends `multiple` in the props, `false` by
+default. On text and date filters `multiple` does nothing.
+
+```rust
+use laravel::db::col;
+use tranquil_tools_table_builder::Filter;
+
+let table = table
+    .filter(
+        Filter::select("status", [("open", "Open"), ("in_progress", "In progress"), ("closed", "Closed")])
+            .multiple(true)
+            .default_value("open,in_progress"),
+    )
+    .filter(Filter::multiple_callback(
+        "skus",
+        [("CH-100", "Chair"), ("DK-200", "Desk")],
+        |query, _raw, skus| query.filter(col("sku").is_in(skus.to_vec())),
+    ));
+```
+
+- The value stays one comma separated string in the query, such as `?filter[status]=open,in_progress`. A default value
+  can be comma separated too.
+- The values are trimmed and matched case sensitively against the option keys. Unknown and empty values are dropped,
+  and a value given twice counts once.
+- A select filter applies an `in (...)` condition on the known values, bound with the type of the option keys, also on a
+  relation column of a [model table](model-tables.md) such as `supplier.name`. Without any known value left it applies
+  nothing.
+- `Filter::multiple_callback(key, options, closure)` gets the query, the raw value and the known values as `&[String]`.
+  It is not called when no value matches a known option. A `Filter::callback` with `multiple(true)` gets the raw value
+  only and is skipped the same way. Without `multiple`, a callback filter is called with every value, as before.
+- An option key with a comma can never be chosen, so a multiple filter with one makes `render` return
+  `Error::Definition`. A single value filter may have such a key.
 
 ## Date filter
 
