@@ -5,6 +5,7 @@ All notable changes to `tranquil-tools-crud-builder` will be documented in this 
 ## 0.1.14 - 2026-12-14
 * The table builder docs describe `tranquil-tools-table-builder` 0.6.0: `select_presets` gives a multiple select or callback filter quick choices of option values, sent as `presets` with a `label` and `values` each, and a preset without a label or values, with an unknown value or on a filter that is not multiple is a definition error.
 * The table builder docs compare with the PHP package `laravel-table-builder` 1.18.0.
+* The differences with PHP note that a bool preset value of `select_presets` is sent as `1` or `0`, where PHP throws for a preset value that is not an int or a string.
 
 ## 0.1.13 - 2026-12-08
 * The table builder docs describe `tranquil-tools-table-builder` 0.5.0: `multiple(true)` lets a select or callback filter take several values as one comma separated string, `Filter::multiple_callback` gets the known values as a list and is not called without one, values are matched case sensitively against the option keys, and an option key with a comma on a multiple filter is a definition error.

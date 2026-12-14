@@ -82,6 +82,9 @@ See [Model Tables and Relations](model-tables.md).
 - **Presets are values, not strings:** `DateRangePreset::today()` instead of `'today'`, and
   `DateRangePreset::custom(key, closure)` instead of a `key => fn` entry. A second preset with the same key replaces the
   first in its place, as in PHP.
+- **Select filter presets take option values:** `select_presets([("Done", vec![true])])` sends `1`, because a preset
+  value converts like an option key. PHP throws an `InvalidArgumentException` for a preset value that is not an int or a
+  string, such as a bool.
 - **Date range defaults are builders:** `default_from`, `default_to` and `default_preset` instead of `defaultFrom:`,
   `defaultTo:` and `defaultPreset:`.
 - **No model casts:** PHP treats a column with a `date` or `immutable_date` cast as date only. Rust tables have no casts,
