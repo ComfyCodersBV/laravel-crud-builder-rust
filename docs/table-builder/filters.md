@@ -21,6 +21,7 @@ A filter with the key of an earlier one replaces it. These options work on every
 | `without_no_filter_option()` | Leaves out the option that clears a select filter |
 | `no_filter_option_label("All")` | The label of that option, `-` by default |
 | `multiple(true)` | Lets a select or callback filter take several values, see [Several values](#several-values) |
+| `select_presets([("Action needed", vec![7, 5])])` | Quick choices of a multiple filter, see [Presets](#presets) |
 
 ## Select filter
 
@@ -95,6 +96,27 @@ let table = table
   only and is skipped the same way. Without `multiple`, a callback filter is called with every value, as before.
 - An option key with a comma can never be chosen, so a multiple filter with one makes `render` return
   `Error::Definition`. A single value filter may have such a key.
+
+### Presets
+
+`select_presets(presets)` on a multiple select or callback filter takes label and option value pairs in order, like
+`presets:` of `selectFilter()` and `callbackFilter()` in the PHP package. The Vue renderer shows each preset as a pill
+above the table that sets the filter to exactly those values.
+
+```rust
+let table = table.filter(
+    Filter::select("status", [(1, "Open"), (2, "Waiting"), (5, "Review"), (7, "Feedback")])
+        .multiple(true)
+        .select_presets([("Action needed", vec![7, 5]), ("All open", vec![1, 2])]),
+);
+```
+
+- The props send `presets` next to the options, a list of `label` and `values`, with the values as strings like the
+  option keys and a value given twice once. A filter without presets sends no `presets`.
+- A second preset with the same label replaces the first in its place.
+- A preset needs a label and at least one value, every value must be one of the option keys, and the filter must be
+  multiple. Otherwise `render` returns `Error::Definition`.
+- On text and date filters `select_presets` does nothing. Date range filters keep `presets` with `DateRangePreset`.
 
 ## Date filter
 
