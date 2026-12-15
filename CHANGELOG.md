@@ -5,6 +5,7 @@ All notable changes to `tranquil-tools-crud-builder` will be documented in this 
 ## 0.1.14 - 2026-12-15
 * The crate depends on `tranquil-tools-table-builder` 0.6.1 and `tranquil-tools-form-builder` 0.5.0, where it resolved only to table builder 0.2.x and form builder 0.4.x before, so an application can use multiple select filters, select presets, pinned filters and toggle filters with a default value. The generated code and the demo compile against them unchanged.
 * The table builder docs describe `tranquil-tools-table-builder` 0.6.1: a toggle filter sends `defaultValue` after `toggle`, and the Vue renderer leaves `filter[key]` out of the url when the default option is picked. They compare with the PHP package `laravel-table-builder` 1.20.1.
+* The CI fixtures run on Laravel 13.47.0 with Testbench 11.4.0 and Testbench Core 11.7.0, as Laravel 13.45.0 is blocked by composer security advisories.
 
 ## 0.1.13 - 2026-12-08
 * The table builder docs describe `tranquil-tools-table-builder` 0.5.0: `multiple(true)` lets a select or callback filter take several values as one comma separated string, `Filter::multiple_callback` gets the known values as a list and is not called without one, values are matched case sensitively against the option keys, and an option key with a comma on a multiple filter is a definition error.
