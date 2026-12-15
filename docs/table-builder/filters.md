@@ -21,6 +21,8 @@ A filter with the key of an earlier one replaces it. These options work on every
 | `without_no_filter_option()` | Leaves out the option that clears a select filter |
 | `no_filter_option_label("All")` | The label of that option, `-` by default |
 | `multiple(true)` | Lets a select or callback filter take several values, see [Several values](#several-values) |
+| `select_presets([...])` | Quick choices of a multiple filter, see [Presets of a multiple filter](#presets-of-a-multiple-filter) |
+| `pinned(true)` | Shows the filter in the toolbar, see [Pinned filters](#pinned-filters) |
 
 ## Select filter
 
@@ -95,6 +97,66 @@ let table = table
   only and is skipped the same way. Without `multiple`, a callback filter is called with every value, as before.
 - An option key with a comma can never be chosen, so a multiple filter with one makes `render` return
   `Error::Definition`. A single value filter may have such a key.
+
+### Presets of a multiple filter
+
+`select_presets(presets)` on a multiple select or callback filter offers each preset as a quick choice that sets the
+filter to exactly those values, like `presets` of `selectFilter()` in the PHP package.
+
+```rust
+let table = table.filter(
+    Filter::select("status", [(1, "Open"), (2, "Waiting"), (7, "Review")])
+        .multiple(true)
+        .select_presets([("Action needed", vec![7, 1]), ("All open", vec![1, 2])]),
+);
+```
+
+- The props send `presets`, a list of `label` and `values`, with the values as strings like the option keys, in their
+  order and without duplicates. A label given twice keeps its first place and its last values.
+- A preset needs a label and at least one value, and every value must be one of the option keys. Presets on a filter
+  without `multiple(true)` or with any of those mistakes make `render` return `Error::Definition`.
+- On text, date and toggle filters `select_presets` does nothing. A date range filter keeps its own
+  [presets](#presets).
+
+## Pinned filters
+
+`pinned(true)` on any filter except a [toggle filter](#toggle-filter) shows it in the toolbar, next to the search,
+instead of in the filter dropdown. The props send `pinned: true` on that filter, and no `pinned` key otherwise.
+
+```rust
+let table = table.filter(Filter::text("sku").label("SKU").pinned(true));
+```
+
+## Toggle filter
+
+`Filter::toggle(key, options, closure)` is a single choice filter the renderer shows as a segmented control in the
+toolbar, like `toggleFilter()` in the PHP package. It works like a [callback filter](#callback-filter) without the option
+that clears it: it always has a value.
+
+```rust
+use laravel::db::{Builder, col};
+
+let table = table.filter(
+    Filter::toggle(
+        "scope",
+        [("all", "All bookings"), ("without_subscription", "Without subscription")],
+        |query: Builder, value: &str| match value {
+            "without_subscription" => query.filter(col("subscription_id").is_null()),
+            _ => query,
+        },
+    )
+    .default_value("all"),
+);
+```
+
+- The default value is the first option unless `default_value` names another one. The closure is called with the chosen
+  value, also with the default value, so the closure decides what the default does.
+- A value in the query that is not one of the options, an empty value or a list falls back to the default value.
+- A toggle filter needs at least two options and a default value that is one of them. Otherwise `render` returns
+  `Error::Definition`.
+- `multiple`, `select_presets` and `pinned` do nothing on a toggle filter: a toggle always sits in the toolbar.
+- The props send it like a select filter, without the option that clears it, plus `toggle: true` after `pinned`. Other
+  filters send no `toggle` key.
 
 ## Date filter
 
