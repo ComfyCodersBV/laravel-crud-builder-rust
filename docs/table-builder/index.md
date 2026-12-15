@@ -6,7 +6,7 @@ Sortable, searchable and filterable tables for [Laravel Rust](https://laravel.co
 [`tranquil-tools/laravel-table-builder`](https://docs.comfycoders.nl/laravel-vue-table-builder). Define a table in Rust:
 columns, filters, search, sorting and pagination. The crate turns it into the same Inertia props as the PHP package, so
 the unchanged Vue renderer [`laravel-vue-table-builder`](https://github.com/ComfyCodersBV/laravel-vue-table-builder)
-displays it.
+displays it. These docs describe `tranquil-tools-table-builder` 0.6.1.
 
 ## Quick start
 
@@ -102,7 +102,7 @@ see the [Form Builder](../form-builder/index.md).
 ## Parity with PHP
 
 The tests render every scenario of a fixture through the Laravel Rust router and compare the props with those of the PHP
-package `laravel-table-builder` 1.20.0, on SQLite, MySQL and PostgreSQL, with 0 differences. Where the API or
+package `laravel-table-builder` 1.20.1, on SQLite, MySQL and PostgreSQL, with 0 differences. Where the API or
 Laravel Rust differs, see [Differences with PHP](differences.md).
 
 ## Dependencies

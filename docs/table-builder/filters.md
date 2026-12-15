@@ -157,6 +157,10 @@ let table = table.filter(
 - `multiple`, `select_presets` and `pinned` do nothing on a toggle filter: a toggle always sits in the toolbar.
 - The props send it like a select filter, without the option that clears it, plus `toggle: true` after `pinned`. Other
   filters send no `toggle` key.
+- A toggle filter sends `defaultValue` right after `toggle`: the default option key as a string, such as
+  `defaultValue: "all"`. Other filters send no `defaultValue`. Since `tranquil-tools-table-builder` 0.6.1, as in PHP 1.20.1.
+  The Vue renderer (`laravel-vue-table-builder` 1.33.1) drops `filter[key]` from the url when the default option is
+  picked, so the url stays clean and a refresh lands on the default again.
 
 ## Date filter
 
