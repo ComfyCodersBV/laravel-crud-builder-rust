@@ -44,6 +44,7 @@ The provider has these options:
 | `default_per_page(n)` | The page size of `paginate_with_default()` for every table, `25` by default |
 | `default_density(Density)` | The density of every table that does not set its own |
 | `default_search_placement(SearchPlacement)` | The search placement of every table that does not set its own |
+| `inline_edit_batch_limit(n)` | The most changes one batch of [inline edits](inline-editing.md#batches) holds, `500` by default, at least `1` |
 | `without_routes()` | Leaves the routes of the endpoints to you, see [Registering the routes yourself](bulk-actions.md#registering-the-routes-yourself) |
 
 ## Sharing the translations

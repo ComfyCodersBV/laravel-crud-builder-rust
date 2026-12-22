@@ -2,6 +2,11 @@
 
 All notable changes to `tranquil-tools-crud-builder` will be documented in this file.
 
+## 0.3.0 - 2026-12-22
+* The table builder docs describe `tranquil-tools-table-builder` 0.8.0: the spreadsheet layout with `spreadsheet()` and `Layout::Spreadsheet`, `layout_toggle_between` and its definition error, `sticky_first_column`, the `layouts` and `stickyFirstColumn` props and the `layout.spreadsheet` and `spreadsheet` translations.
+* The table builder docs describe the signed `POST /table/update-cells` endpoint for a batch of cells with its `403`, `404` and `422` answers, `inline_edit_batch_limit`, the `batchUrl` and `batchLimit` of `inlineEdit` and the `nullable` prop of an editor, and name `update_cells` among the routes to register with `without_routes()`.
+* The table builder docs list the difference with PHP for `layout_toggle_between` and the batch limit on the provider, and compare with the PHP package `laravel-table-builder` 1.22.0.
+
 ## 0.2.0 - 2026-12-22
 * The table builder docs describe `tranquil-tools-table-builder` 0.7.0 on the new Inline Editing page: `Column::editable` with the text, select, number, checkbox and toggle editors, `required`, `rule`, `can` and `save_using`, `TableDefinition::authorize_edit`, which refuses by default, the `POST /table/update-cell` endpoint with its validation, responses and security, and the `editable`, `__editable` and `inlineEdit` props.
 * The table builder docs list the differences with PHP for inline editing and the Laravel Rust gap that a package cannot save the application's model, and name `update_cell` among the routes to register with `without_routes()`.
