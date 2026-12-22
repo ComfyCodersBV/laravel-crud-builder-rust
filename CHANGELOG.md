@@ -11,6 +11,7 @@ All notable changes to `tranquil-tools-crud-builder` will be documented in this 
 * The docs describe the editable columns on the new Editable Columns page, with the differences with PHP: there is no `editable` config, an email column gets no email check, the policy is called by name, and a column whose name is no Rust identifier stays read only.
 * The table builder docs say that `TableRequest` trims every query value and turns an empty one into `null`, as Laravel's default middleware does, and that the PHP fixture is dumped behind that middleware.
 * The table builder docs say that the endpoints read their body through Laravel Rust's own middleware, which keeps the invisible characters PHP's `Str::trim` removes.
+* The parity fixtures are dumped from the PHP package 1.10.0, also in CI. The committed fixture files did not change.
 
 ## 0.4.0 - 2026-12-22
 * The table builder docs describe `tranquil-tools-table-builder` 0.9.0 on the new Power Search page: `global_search_syntax`, the token syntax, `search_key` and `without_search_key`, the values per filter type, negation with `NULL` rows, ignored tokens and notices, the `validate_using` and `apply_using` hooks of callback filters, the `searchSyntax` prop and the `search_syntax` translations.

@@ -68,5 +68,5 @@ English and Dutch translations and the patches of `crud-builder:install`. The
 [README](https://github.com/ComfyCodersBV/laravel-crud-builder-rust#parity-with-php) explains how to dump the fixtures
 again.
 
-The fixtures come from the PHP package 1.9.0, so they do not cover `--editable` of 1.10.0. The tests of this crate check
-its editors, read only columns and warnings against the tests of PHP 1.10.0 instead.
+The fixtures come from the PHP package 1.10.0, but they do not cover `--editable`. The tests of this crate check
+its editors, read only columns and warnings against the tests of the PHP package instead.

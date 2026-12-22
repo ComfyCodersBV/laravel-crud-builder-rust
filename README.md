@@ -120,7 +120,7 @@ cargo run -- make:crud Article --model=Article --pages --destroy
 | `resources/js/pages/Articles/Show.vue` | The detail page |
 | `resources/js/pages/Articles/Form.vue` | The create and edit page |
 
-The Vue pages are the same files PHP 1.9.0 generates, byte for byte. With the shared style no pages are generated, and the handlers render `Crud/Index`, `Crud/Show` and `Crud/Form`. The command warns when `Crud/Index.vue` does not exist yet. This crate ships no shared pages: copy `resources/js/pages/Crud` of the PHP package `tranquil-tools/laravel-vue-crud-builder` into your pages directory. `crud-builder:install` reminds you while they are missing. The pages directory is `resources/js/pages`, or `resources/js/Pages` when the application has that one.
+The Vue pages are the same files PHP 1.10.0 generates, byte for byte. With the shared style no pages are generated, and the handlers render `Crud/Index`, `Crud/Show` and `Crud/Form`. The command warns when `Crud/Index.vue` does not exist yet. This crate ships no shared pages: copy `resources/js/pages/Crud` of the PHP package `tranquil-tools/laravel-vue-crud-builder` into your pages directory. `crud-builder:install` reminds you while they are missing. The pages directory is `resources/js/pages`, or `resources/js/Pages` when the application has that one.
 
 Laravel Rust has no module discovery, so the command prints what to register by hand:
 
@@ -189,7 +189,7 @@ A nullable column wraps its type in `Option`. A column named after a Rust keywor
 
 The other handlers do what the PHP controller does: `index` renders the table with the create url, `show` the record with the edit and index urls, `create` and `edit` render the form with the `store` and `update` url, `edit` with the `destroyRoute` of the delete button, and `destroy` deletes the record. `store`, `update` and `destroy` redirect to the index with a `success` flash message, through `inertia::flash`.
 
-As in PHP 1.9.0, the create and edit titles and the `created`, `updated` and `deleted` flash messages are the `create_title`, `edit_title`, `created`, `updated` and `deleted` lines of the crate, through `crud_translation`, with the singular title as `:name`. A Dutch application gets `Article aanmaken` and `Article aangemaakt.`. The index and show titles are the resource name and are not translated, as in PHP. Handlers generated before, and handlers from a `crud-controller.stub` published before, keep their English strings: copy the `crud_translation` lines from the stub of the crate.
+As in PHP 1.10.0, the create and edit titles and the `created`, `updated` and `deleted` flash messages are the `create_title`, `edit_title`, `created`, `updated` and `deleted` lines of the crate, through `crud_translation`, with the singular title as `:name`. A Dutch application gets `Article aanmaken` and `Article aangemaakt.`. The index and show titles are the resource name and are not translated, as in PHP. Handlers generated before, and handlers from a `crud-controller.stub` published before, keep their English strings: copy the `crud_translation` lines from the stub of the crate.
 
 ### The form
 
@@ -382,18 +382,18 @@ A column type that a database stores as another type is detected as that type, i
 
 ## Parity with PHP
 
-The tests compare the detection with fixtures dumped from the PHP package 1.9.0, on SQLite, MySQL and Postgres, with 0 differences. `tests/fixtures/schema/generate.php` writes the fixture tables with Laravel's PHP schema builder, and `tests/fixtures/dump-php-schema.php` dumps what PHP detects on them:
+The tests compare the detection with fixtures dumped from the PHP package 1.10.0, on SQLite, MySQL and Postgres, with 0 differences. `tests/fixtures/schema/generate.php` writes the fixture tables with Laravel's PHP schema builder, and `tests/fixtures/dump-php-schema.php` dumps what PHP detects on them:
 
 ```shell
 cd /tmp/php-fixture
-composer require orchestra/testbench "tranquil-tools/laravel-vue-crud-builder:1.9.0"
+composer require orchestra/testbench "tranquil-tools/laravel-vue-crud-builder:1.10.0"
 php /path/to/this/crate/tests/fixtures/dump-php-schema.php
 TEST_DATABASE_URL=mysql://root:secret@127.0.0.1:3306/crud_builder php /path/to/this/crate/tests/fixtures/dump-php-schema.php
 ```
 
 The script writes `tests/fixtures/php-schema-{driver}.json`. Run the Rust tests on MySQL or Postgres with the same `TEST_DATABASE_URL`. The CI pipeline dumps the fixtures again from PHP on each database and compares those as well.
 
-`tests/fixtures/dump-php-crud.php` dumps what PHP 1.9.0 generates for the resources in `tests/fixtures/resources.json`: the Vue pages, the route prefix, page names and titles, the English and Dutch translations, and per handler the translated title or flash message of the controller in English and Dutch. The tests check that the handlers translate the same keys as the PHP controller, and that each line is the same. The tests compare them with the Rust output, byte for byte for the pages, with 0 differences:
+`tests/fixtures/dump-php-crud.php` dumps what PHP 1.10.0 generates for the resources in `tests/fixtures/resources.json`: the Vue pages, the route prefix, page names and titles, the English and Dutch translations, and per handler the translated title or flash message of the controller in English and Dutch. The tests check that the handlers translate the same keys as the PHP controller, and that each line is the same. The tests compare them with the Rust output, byte for byte for the pages, with 0 differences:
 
 ```shell
 php /path/to/this/crate/tests/fixtures/dump-php-crud.php
@@ -404,7 +404,7 @@ The CI pipeline dumps it again from PHP and compares that as well. Its `demo-gen
 `tests/fixtures/dump-php-install.php` runs the Vite, `tsconfig.json`, `app.css` and Inertia layout steps of PHP's `crud-builder:install` on each project of `tests/fixtures/install-cases.json`: configs that are already patched, have no `resolve` or `paths` block, use `__dirname`, tabs, CRLF line endings, comments or escaped quotes and backslashes in strings, or cannot be patched. It writes the patched files and the messages to `tests/fixtures/php-install.json`. The tests run the Rust steps with the `vendor/` targets of PHP on the same projects and compare both, with 0 differences. The patchers live in `tranquil-tools/laravel-vue-form-builder`, so the fixture pins that package as well:
 
 ```shell
-composer require "tranquil-tools/laravel-vue-crud-builder:1.9.0" "tranquil-tools/laravel-vue-form-builder:1.29.4"
+composer require "tranquil-tools/laravel-vue-crud-builder:1.10.0" "tranquil-tools/laravel-vue-form-builder:1.29.4"
 php /path/to/this/crate/tests/fixtures/dump-php-install.php
 ```
 
