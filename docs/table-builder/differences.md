@@ -20,6 +20,12 @@ Laravel.
   and `apply_using` is `Fn(db::Builder, &str, bool) -> db::Builder`.
 - **The request is explicit:** `render` takes a `TableRequest`, built with `TableRequest::from_request(&request)`,
   instead of reading the global request.
+- **The request is trimmed:** `TableRequest` trims every query value and turns an empty one into `null`, as Laravel's
+  default `TrimStrings` and `ConvertEmptyStringsToNull` middleware do, and leaves those values out of the urls it
+  builds. The table reads the same values as a PHP table behind that middleware.
+  The endpoints read their body through Laravel Rust's own `TrimStrings` and `ConvertEmptyStringsToNull`, so a cell, a
+  bulk action or a new order follows the middleware of your app. That `TrimStrings` trims whitespace only, where PHP's
+  `Str::trim` also trims invisible characters such as a zero width space: a Laravel Rust gap.
 - **Definition errors come from `render`:** PHP throws while the table is defined. Rust returns `Error::Definition` from
   `render`, whether a filter value is present or not.
 - **Table definitions replace table classes:** a `TableDefinition` with a `NAME` replaces PHP's `AbstractTable`
@@ -274,6 +280,8 @@ ranges.
 - The signed urls are the only normalized fields: the test checks that the PHP and the Rust signatures are both valid on
   the Rust endpoints.
 - The export of a sorted, filtered table is compared byte for byte with a CSV the PHP package exported.
+- The PHP fixture sends every request through Laravel's default `TrimStrings` and `ConvertEmptyStringsToNull`
+  middleware, as the request pipeline of a Laravel app does.
 - Separate tests cover what the fixture cannot show, such as the security checks of the endpoints.
 
 The [README](https://github.com/ComfyCodersBV/laravel-table-builder-rust#regenerating-the-php-fixture) explains how to

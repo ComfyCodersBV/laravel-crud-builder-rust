@@ -8,6 +8,9 @@ the default page style. This crate has no config: Laravel Rust has no package co
 - The page style is asked by `make:crud`, or set per run with `--pages` or `--shared`, see
   [Vue Pages](vue-pages.md#choosing-the-page-style).
 - The pages directory is `resources/js/pages`, or `resources/js/Pages` when the application has that one.
+- Editable columns are set per run with `--editable` or `--editable=title,price`, see
+  [Editable Columns](editable-columns.md). PHP's `editable` config has no counterpart, so without the option every column
+  stays read only, as with PHP's default `false`.
 
 ## Locale
 

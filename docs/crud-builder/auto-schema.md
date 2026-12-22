@@ -26,8 +26,8 @@ for field in &schema.fields {
 
 `DetectedSchema` holds:
 
-- `columns`: every column of the table, with its name, type name and whether it is nullable. `form_columns()` leaves out
-  the columns the form never shows.
+- `columns`: every column of the table, with its name, type name, whether it is nullable and whether it is
+  `auto_increment`. `form_columns()` leaves out the columns the form never shows.
 - `fields`: the form fields in column order, with their `FieldKind`, label, `required` and, for a relation, the
   `DetectedRelation`.
 - `table_columns`: the table columns in column order, with their label and whether they are sortable.

@@ -8,7 +8,7 @@ cargo add serde_json --features preserve_order
 ```
 
 The generated code uses the form builder, the table builder and `serde_json`, so the application depends on all of
-them.
+them. `make:crud --editable` needs `tranquil-tools-table-builder` 0.7.0 or later, see [Editable Columns](editable-columns.md).
 
 Your application enables the database driver of `laravel-rust`, so no feature is needed there. Only to build the crate
 on its own, add one: `cargo add tranquil-tools-crud-builder --features sqlite`, or `mysql` or `postgres`.

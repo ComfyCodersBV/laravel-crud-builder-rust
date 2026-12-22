@@ -7,13 +7,13 @@ impl TableDefinition for {{ class }} {
 
     const NAME: &'static str = "{{ class }}";
 
-    async fn table(&self, _request: &Request) -> laravel::Result<Table<{{ modelClass }}>> {
-        Ok(Table::for_model({{ modelClass }}::query()){{ columns }}
+    async fn table(&self, {{ request }}: &Request) -> laravel::Result<Table<{{ modelClass }}>> {
+{{ editors }}        Ok(Table::for_model({{ modelClass }}::query()){{ columns }}
             .row_link(RowLink::new(|{{ modelVariable }}: &{{ modelClass }}| {
                 route!({{ handlersModule }}::show, {{ modelVariable }}).ok()
             }))
             .paginate(25))
-    }
+    }{{ authorization }}
 
     async fn from_signed_parameters(
         _parameters: Map<String, Value>,
@@ -21,4 +21,4 @@ impl TableDefinition for {{ class }} {
     ) -> laravel::Result<Self> {
         Ok(Self)
     }
-}
+}{{ helpers }}

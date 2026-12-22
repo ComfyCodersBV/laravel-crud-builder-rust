@@ -36,6 +36,7 @@
     - [Installation](crud-builder/installation.md)
     - [Scaffolding a Resource](crud-builder/usage.md)
     - [Auto Schema Detection](crud-builder/auto-schema.md)
+    - [Editable Columns](crud-builder/editable-columns.md)
     - [Vue Pages](crud-builder/vue-pages.md)
     - [Configuration](crud-builder/configuration.md)
     - [Customising Stubs](crud-builder/customising.md)

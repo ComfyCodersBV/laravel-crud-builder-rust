@@ -34,6 +34,9 @@ Laravel.
   application, which a middleware can set per request.
 - The translations are not shared with Inertia automatically: the application adds the `vue_crud_builder_translations`
   prop to its Inertia middleware.
+- `--editable` is the only switch for editable columns: there is no `editable` config, so its `true` and `'ask'` have no
+  counterpart. The generated editors differ from PHP where Laravel Rust differs, see
+  [Editable Columns](editable-columns.md#differences-with-php).
 
 ## Laravel Rust gaps
 
@@ -52,6 +55,10 @@ These parts of PHP's `make:crud` have no Laravel Rust counterpart, so the crate 
 - No Composer `vendor/` directory with the Vue sources: the application installs the builders from Git with npm.
 - `laravel-rust`'s database needs a driver feature, so this crate builds on its own only with `sqlite`, `mysql` or
   `postgres`.
+- No gate that finds a policy by model, and an editor's `can` is synchronous: the editable table calls
+  `ArticlePolicy::update` by name in a closure, with the user read before the table is defined.
+- The `laravel` facade does not re-export `valid_email`, and `Rule::email()` only runs in async request validation: the
+  editor of an email column checks no address format.
 
 ## Parity
 
@@ -60,3 +67,6 @@ differences. They also compare the generated Vue pages byte for byte, the route 
 English and Dutch translations and the patches of `crud-builder:install`. The
 [README](https://github.com/ComfyCodersBV/laravel-crud-builder-rust#parity-with-php) explains how to dump the fixtures
 again.
+
+The fixtures come from the PHP package 1.10.0, but they do not cover `--editable`. The tests of this crate check
+its editors, read only columns and warnings against the tests of the PHP package instead.

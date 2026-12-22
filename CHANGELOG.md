@@ -2,6 +2,20 @@
 
 All notable changes to `tranquil-tools-crud-builder` will be documented in this file.
 
+## 0.5.0 - 2026-12-22
+* `make:crud --editable` makes every suitable table column editable inline, and `--editable=title,price` only the listed ones, as `make:crud --editable` of the PHP package 1.10.0 does. Each column gets the editor of its type: a text with `required` and the length of its type, a select of a MySQL `enum`, a number with the decimals and bounds of its precision, or a toggle. The key of the model, `auto_increment` columns, relations and the columns the form leaves out stay read only, and a listed column that cannot be edited stays read only with a warning. The generated code needs `tranquil-tools-table-builder` 0.7.0.
+* The editable table requires a signed-in user in `authorize_edit` and allows a row only when `update` of the model's policy allows it for that user. The command warns when it finds no `User` model or no policy in `src/models` or `src/policies`.
+* `max_characters(label, max)` is a rule for a text editor with Laravel's `max` message.
+* The table stub has the `{{ request }}`, `{{ editors }}`, `{{ authorization }}` and `{{ helpers }}` placeholders. A table stub copied before keeps every column read only with `--editable`, with a warning. With editable columns, a resource or model named `Arc`, `Editable`, `can_update`, `max_characters` or `signed_in` fails with exit code `1`. `--editable=*` takes `*` as a column name and warns, as PHP does.
+* `SchemaColumn` has `auto_increment`, `AppModel` has `key`, the column of the field marked `#[key]` or `id`, and `Crud` has `editable_columns` and `policy_module`. `is_decimal_type` is public.
+* The docs describe the editable columns on the new Editable Columns page, with the differences with PHP: there is no `editable` config, an email column gets no email check, the policy is called by name, and a column whose name is no Rust identifier stays read only.
+* The table builder docs say that `TableRequest` trims every query value and turns an empty one into `null`, as Laravel's default middleware does, and that the PHP fixture is dumped behind that middleware.
+* The table builder docs say that the endpoints read their body through Laravel Rust's own middleware, which keeps the invisible characters PHP's `Str::trim` removes.
+* The parity fixtures are dumped from the PHP package 1.10.0, also in CI. The committed fixture files did not change.
+* The crate and the demo depend on `tranquil-tools-table-builder` 0.9.0. Only that package moved in the lockfiles.
+* The `demo-generated` CI job adds a `User` model and an `ArticlePolicy` from `ci/editable` to the demo, runs `make:crud --editable` and compiles and formats the editable table.
+* The Editable Columns docs say that the `User` model must implement `Authenticatable`, with an example of a model user that derives it.
+
 ## 0.4.0 - 2026-12-22
 * The table builder docs describe `tranquil-tools-table-builder` 0.9.0 on the new Power Search page: `global_search_syntax`, the token syntax, `search_key` and `without_search_key`, the values per filter type, negation with `NULL` rows, ignored tokens and notices, the `validate_using` and `apply_using` hooks of callback filters, the `searchSyntax` prop and the `search_syntax` translations.
 * The table builder docs describe `Filter::number` with its range syntax, `column` and the `filters.min` and `filters.max` translations.

@@ -57,6 +57,9 @@ The handlers file holds the seven CRUD handlers and a fill struct with the field
 with the generated form, as Laravel Rust has no form requests. The Vue pages are byte-identical to those of the PHP
 package. See [Scaffolding a Resource](usage.md).
 
+With `--editable` the table columns are editable inline, checked against the policy of the model per row. See
+[Editable Columns](editable-columns.md).
+
 ## Parity with PHP
 
 The crate detects the same form fields and table columns as the PHP package, on SQLite, MySQL and Postgres. The tests
