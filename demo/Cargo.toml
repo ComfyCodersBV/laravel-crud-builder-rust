@@ -14,7 +14,7 @@ serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order"] }
 tranquil-tools-crud-builder = { path = ".." }
 tranquil-tools-form-builder = "0.5.0"
-tranquil-tools-table-builder = "0.6.1"
+tranquil-tools-table-builder = "0.9.0"
 
 [profile.dev]
 debug = "line-tables-only"
