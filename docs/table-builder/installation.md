@@ -26,9 +26,10 @@ Application::configure()
 
 A table rendered with `Table::render` works without the provider. You need it for:
 
-- [Bulk actions](bulk-actions.md), [CSV export](export.md) and [reordering](reordering.md). The provider registers their
-  endpoints and keeps the registry of table definitions they rebuild a table from. Register each definition with
-  `.table::<ProductsTable>()`, see [Table definitions](tables.md#table-definitions).
+- [Bulk actions](bulk-actions.md), [CSV export](export.md), [reordering](reordering.md) and
+  [inline editing](inline-editing.md). The provider registers their endpoints and keeps the registry of table
+  definitions they rebuild a table from. Register each definition with `.table::<ProductsTable>()`, see
+  [Table definitions](tables.md#table-definitions).
 - Application defaults for the density, the search placement and the pagination, see
   [Layout and Appearance](layout.md#density-and-search-placement) and [Pagination](tables.md#pagination).
 

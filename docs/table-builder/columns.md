@@ -41,6 +41,7 @@ The key is the field of the row. A column with the key of an earlier one replace
 | `format_html(…)` | Formats the value as HTML, see below |
 | `url(…)` | Links the cell, see [Column links](layout.md#column-links) |
 | `export_as(…)`, `export(false)` | The value in the CSV export, see [CSV Export](export.md#columns-and-values) |
+| `editable(Editable::text())` | Lets the user change the cell in place, see [Inline Editing](inline-editing.md) |
 
 The Vue side of these options is the same as in PHP, see the
 [PHP docs on columns](https://docs.comfycoders.nl/laravel-vue-table-builder).

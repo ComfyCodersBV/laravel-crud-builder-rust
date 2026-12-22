@@ -139,9 +139,10 @@ It does what PHP does with a collection, no more:
 
 ## Table definitions
 
-A table with [bulk actions](bulk-actions.md), an [export](export.md) or [reordering](reordering.md) is defined by a
-type that implements `TableDefinition`, the counterpart of PHP's `AbstractTable`. Their endpoints rebuild the table from
-it, so the definition is registered with the `TableBuilderServiceProvider`:
+A table with [bulk actions](bulk-actions.md), an [export](export.md), [reordering](reordering.md) or
+[inline editing](inline-editing.md) is defined by a type that implements `TableDefinition`, the counterpart of PHP's
+`AbstractTable`. Their endpoints rebuild the table from it, so the definition is registered with the
+`TableBuilderServiceProvider`:
 
 ```rust
 use laravel::http::Request;
