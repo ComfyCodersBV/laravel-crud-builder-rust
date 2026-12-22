@@ -106,12 +106,9 @@ pub fn models_in(source: &str) -> Vec<AppModel> {
 }
 
 fn key_column(source: &str) -> String {
-    let item = source.split(';').next().unwrap_or_default();
-
-    let Some((_, body)) = item.split_once('{') else {
+    let Some(body) = struct_body(source) else {
         return DEFAULT_KEY.to_owned();
     };
-    let body = body.split('}').next().unwrap_or_default();
 
     let Some((_, after_key)) = body.split_once(KEY_ATTRIBUTE) else {
         return DEFAULT_KEY.to_owned();
@@ -126,6 +123,23 @@ fn key_column(source: &str) -> String {
         .split(|character: char| !is_identifier_character(character))
         .rfind(|word| is_identifier(word))
         .map_or_else(|| DEFAULT_KEY.to_owned(), str::to_owned)
+}
+
+fn struct_body(source: &str) -> Option<&str> {
+    let opening = source.find(['{', ';'])?;
+    let body = source[opening..].strip_prefix('{')?;
+    let mut depth = 0usize;
+
+    for (index, character) in body.char_indices() {
+        match character {
+            '{' => depth += 1,
+            '}' if depth == 0 => return Some(&body[..index]),
+            '}' => depth -= 1,
+            _ => {}
+        }
+    }
+
+    None
 }
 
 fn column_attribute(field: &str) -> Option<String> {
@@ -328,5 +342,24 @@ pub struct Tag {
             .collect();
 
         assert_eq!(keys, ["code", "product_number", "id"]);
+    }
+
+    #[test]
+    fn it_reads_the_key_field_after_a_field_with_an_array_type() {
+        let source = r#"
+#[model]
+pub struct Device {
+    pub fingerprint: [u8; 16],
+    #[key]
+    pub serial: String,
+}
+"#;
+
+        let keys: Vec<String> = models_in(source)
+            .into_iter()
+            .map(|model| model.key)
+            .collect();
+
+        assert_eq!(keys, ["serial"]);
     }
 }
