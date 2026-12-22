@@ -9,6 +9,7 @@ All notable changes to `tranquil-tools-crud-builder` will be documented in this 
 * The table stub has the `{{ request }}`, `{{ editors }}`, `{{ authorization }}` and `{{ helpers }}` placeholders. A table stub copied before keeps every column read only with `--editable`, with a warning. With editable columns, a resource or model named `Arc`, `Editable`, `can_update`, `max_characters` or `signed_in` fails with exit code `1`. `--editable=*` takes `*` as a column name and warns, as PHP does.
 * `SchemaColumn` has `auto_increment`, `AppModel` has `key`, the column of the field marked `#[key]` or `id`, and `Crud` has `editable_columns` and `policy_module`. `is_decimal_type` is public.
 * The docs describe the editable columns on the new Editable Columns page, with the differences with PHP: there is no `editable` config, an email column gets no email check, the policy is called by name, and a column whose name is no Rust identifier stays read only.
+* The table builder docs say that `TableRequest` trims every query value and turns an empty one into `null`, as Laravel's default middleware does, and that the PHP fixture is dumped behind that middleware.
 
 ## 0.4.0 - 2026-12-22
 * The table builder docs describe `tranquil-tools-table-builder` 0.9.0 on the new Power Search page: `global_search_syntax`, the token syntax, `search_key` and `without_search_key`, the values per filter type, negation with `NULL` rows, ignored tokens and notices, the `validate_using` and `apply_using` hooks of callback filters, the `searchSyntax` prop and the `search_syntax` translations.
