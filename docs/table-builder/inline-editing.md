@@ -1,7 +1,7 @@
 # Inline Editing
 
 `Column::editable` lets the user change a cell in place, like `editable` of `column()` in the PHP package
-`laravel-table-builder` 1.22.0. The Vue component posts the row key, the column and the new value to a signed url, and
+`laravel-table-builder` 1.23.0. The Vue component posts the row key, the column and the new value to a signed url, and
 the endpoint checks the value and stores it. The [spreadsheet layout](layout.md#layout) sends several cells at once, see
 [Batches](#batches).
 
@@ -147,7 +147,8 @@ words Laravel uses:
   toggle runs no `rule`.
 
 The stored value is the option key with the type of the keys, a whole number, a number rounded to `decimals`, or a
-boolean.
+boolean. A boolean is stored as `1` or `0` when the row holds the column as a number, as Laravel binds a boolean as an
+integer.
 
 ## Security
 

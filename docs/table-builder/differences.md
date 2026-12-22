@@ -1,7 +1,7 @@
 # Differences with PHP
 
 `tranquil-tools-table-builder` renders the same props as the PHP package
-[`tranquil-tools/laravel-table-builder`](https://docs.comfycoders.nl/laravel-vue-table-builder) 1.22.0, so the Vue
+[`tranquil-tools/laravel-table-builder`](https://docs.comfycoders.nl/laravel-vue-table-builder) 1.23.0, so the Vue
 component shows the same table. The Rust API follows Rust and Laravel Rust, so it differs where they differ from PHP and
 Laravel.
 
@@ -16,7 +16,8 @@ Laravel.
 - **Rows are typed:** a table is `Table<T: FromRow + Serialize>`. Format closures get `&T` instead of `mixed`. The JSON
   value types come from the struct, so a `bool` field sends `true` where PHP on SQLite or MySQL sends `1`.
 - **Closures must be thread-safe:** they need `Send + Sync + 'static`. Callback and toggle filters are
-  `Fn(db::Builder, &str) -> db::Builder`, multiple callback filters `Fn(db::Builder, &str, &[String]) -> db::Builder`.
+  `Fn(db::Builder, &str) -> db::Builder`, multiple callback filters `Fn(db::Builder, &str, &[String]) -> db::Builder`
+  and `apply_using` is `Fn(db::Builder, &str, bool) -> db::Builder`.
 - **The request is explicit:** `render` takes a `TableRequest`, built with `TableRequest::from_request(&request)`,
   instead of reading the global request.
 - **Definition errors come from `render`:** PHP throws while the table is defined. Rust returns `Error::Definition` from
@@ -100,6 +101,32 @@ See [Model Tables and Relations](model-tables.md).
 - **Moments bind as typed date-times:** a preset that does not start at midnight on a `date` column, such as
   `upcoming`, excludes today's rows on every database. PHP on PostgreSQL binds a string that PostgreSQL reads as a date,
   so there it includes them.
+
+### Power search
+
+- **The syntax is a table setting:** `global_search_syntax(true)` replaces `withGlobalSearch(syntax: true)`, like
+  `global_search_label`. It stays on when `with_global_search` is called again, where PHP turns it off with a new
+  `withGlobalSearch()` without `syntax`.
+- **Search keys are builders:** `search_key("country")` and `without_search_key()` replace `searchKey: 'country'` and
+  `searchKey: false`. An invalid search key returns `Error::Definition` from `render`, where PHP throws while the table
+  is defined.
+- **No `parsedSearch()`:** the props carry the notices. The resolved tokens and the free text are not exposed, and the
+  parser is not public, where PHP offers `SearchSyntax`, `NumberCondition` and `DateCondition`.
+- **Validators return a `Result`:** `validate_using` returns `Ok(())`, `Err(Some(message))` or `Err(None)`, where PHP's
+  `validateUsing` returns `true`, a string or `false`. An empty message counts as `Err(None)`, as PHP treats an empty
+  string.
+- **Callback tokens with several values or a minus use a subquery:** `-scope:archived` and `scope:a,b` on a toggle or
+  callback filter match the row key `in (...)`, or `not in`, the table's query narrowed by the callback per value. PHP
+  nests the callback in `where` or `whereNot`. A single value without a minus calls the callback on the query itself, as
+  PHP does. A callback that adds no condition, such as the `all` option of a toggle, is skipped, as Laravel skips an
+  empty nested `where`. The subquery needs the row key and a query that can be a subquery: on MySQL it cannot have a
+  `limit`.
+- **Number bounds are floats:** a number filter or token binds every bound as a float, also a whole number. Laravel Rust
+  reuses a PostgreSQL statement with the parameter types of its first run, so a decimal bound after a whole one on the
+  same query would be read as an integer. A whole number above 2^53 loses precision.
+- **Date tokens read `today` in UTC** without a `timezone` on the filter, where PHP uses `app.timezone`.
+
+See [Power Search](power-search.md).
 
 ### Totals
 
@@ -193,6 +220,8 @@ See [Model Tables and Relations](model-tables.md).
   Laravel messages with the column label.
 - **No model saves:** PHP fills the Eloquent model and saves it, so casts and model events run. Rust updates the column
   through the table's query and the row key, also on a model table. Use `save_using` to save through a model.
+- **Booleans follow the stored value:** a checkbox or toggle stores `1` or `0` when the row holds the column as a
+  number, as Laravel binds a boolean as an integer, and `true` or `false` when the row holds a `bool`.
 - **Row keys of the wrong type answer `404`:** the endpoint reads one row of the table's query to learn whether the row
   key is a number or text. An id such as `"abc"` for a number key gets `404` without a query, where PHP asks the
   database. In a batch such a key gets `422` with `inline_edit.not_found`.
@@ -229,13 +258,16 @@ These parts of PHP have no Laravel Rust counterpart, so the crate works around t
 - **Relations do not expose their keys:** a table cannot join the related table as PHP's power joins do. Sorting runs a
   subquery on the related table instead.
 - **`props!` keys are literal identifiers,** so the `TRANSLATIONS_PROP` constant cannot be used as a prop name.
+- **No grouped or negated query callbacks:** a `Builder` cannot be turned into a condition and has no
+  `where_not(closure)`, so a negated callback token or one with several values runs as a subquery on the row key. To
+  skip a callback that adds nothing, the table compares the debug output of the query before and after it.
 - **No generic model save:** a package cannot fill and save the application's model type from a column name, so the
   inline edit endpoint updates the table's query. `save_using` gets the row to save it through a model.
 
 ## Parity
 
 The tests render every scenario of a fixture through the Laravel Rust router and compare the props with fixtures dumped
-from the PHP package `laravel-table-builder` 1.22.0. The comparison includes object key order and every pagination url,
+from the PHP package `laravel-table-builder` 1.23.0. The comparison includes object key order and every pagination url,
 on SQLite, MySQL and PostgreSQL, with 0 differences. Both sides freeze the clock, so the date presets give the same
 ranges.
 
