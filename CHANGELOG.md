@@ -14,6 +14,7 @@ All notable changes to `tranquil-tools-crud-builder` will be documented in this 
 * The parity fixtures are dumped from the PHP package 1.10.0, also in CI. The committed fixture files did not change.
 * The crate and the demo depend on `tranquil-tools-table-builder` 0.9.0. Only that package moved in the lockfiles.
 * The `demo-generated` CI job adds a `User` model and an `ArticlePolicy` from `ci/editable` to the demo, runs `make:crud --editable` and compiles and formats the editable table.
+* The Editable Columns docs say that the `User` model must implement `Authenticatable`, with an example of a model user that derives it.
 
 ## 0.4.0 - 2026-12-22
 * The table builder docs describe `tranquil-tools-table-builder` 0.9.0 on the new Power Search page: `global_search_syntax`, the token syntax, `search_key` and `without_search_key`, the values per filter type, negation with `NULL` rows, ignored tokens and notices, the `validate_using` and `apply_using` hooks of callback filters, the `searchSyntax` prop and the `search_syntax` translations.

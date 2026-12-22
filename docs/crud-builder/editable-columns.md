@@ -113,7 +113,27 @@ Inline editing posts to a signed endpoint that rebuilds the table from its defin
 - The policy is `ArticlePolicy`, a Laravel Rust `#[policy]` with `update(user: &User, article: &Article) -> bool`. The
   command imports it from `crate::models` when `src/models` declares it, and from `crate::policies` otherwise. When
   neither `src/models` nor `src/policies` declares it, the command warns: add the policy before you build.
-- The signed-in user is `crate::models::User`. The command warns when `src/models` has no `User` model.
+- The signed-in user is `crate::models::User`. The command warns when `src/models` has no `User` model. It must
+  implement `Authenticatable`, which `request.user::<User>()` needs, so the table does not compile without it. A model
+  user derives it from its id, password and remember token fields:
+
+```rust
+use laravel::auth::{Authenticatable, RememberToken};
+use laravel::hash::PasswordHash;
+use laravel::model::model;
+
+#[model]
+#[derive(Authenticatable)]
+pub struct User {
+    pub id: i64,
+    pub email: String,
+    #[serde(skip)]
+    pub password: Option<PasswordHash>,
+    #[serde(skip)]
+    pub remember_token: Option<RememberToken>,
+}
+```
+
 - An editor's `can` is a synchronous closure, so `can_update` calls the policy method directly. A policy method that is
   `async` or returns an `Access` does not fit there: check it in `can_update` yourself, or read what you need before the
   table is defined.
