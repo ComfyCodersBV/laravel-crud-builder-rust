@@ -147,7 +147,8 @@ words Laravel uses:
   toggle runs no `rule`.
 
 The stored value is the option key with the type of the keys, a whole number, a number rounded to `decimals`, or a
-boolean.
+boolean. A boolean is stored as `1` or `0` when the row holds the column as a number, as Laravel binds a boolean as an
+integer.
 
 ## Security
 

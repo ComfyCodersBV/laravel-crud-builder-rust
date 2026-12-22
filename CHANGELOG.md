@@ -6,6 +6,7 @@ All notable changes to `tranquil-tools-crud-builder` will be documented in this 
 * The table builder docs describe `tranquil-tools-table-builder` 0.9.0 on the new Power Search page: `global_search_syntax`, the token syntax, `search_key` and `without_search_key`, the values per filter type, negation with `NULL` rows, ignored tokens and notices, the `validate_using` and `apply_using` hooks of callback filters, the `searchSyntax` prop and the `search_syntax` translations.
 * The table builder docs describe `Filter::number` with its range syntax, `column` and the `filters.min` and `filters.max` translations.
 * The table builder docs list the differences with PHP for the power search and the Laravel Rust gap that query callbacks cannot be grouped or negated, and compare with the PHP package `laravel-table-builder` 1.23.0.
+* The table builder docs say that a number filter binds every bound as a float, and that a checkbox or toggle stores `1` or `0` in a column the row holds as a number, on the Filters, Inline Editing and differences pages.
 
 ## 0.3.0 - 2026-12-22
 * The table builder docs describe `tranquil-tools-table-builder` 0.8.0: the spreadsheet layout with `spreadsheet()` and `Layout::Spreadsheet`, `layout_toggle_between` and its definition error, `sticky_first_column`, the `layouts` and `stickyFirstColumn` props and the `layout.spreadsheet` and `spreadsheet` translations.

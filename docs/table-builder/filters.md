@@ -57,7 +57,8 @@ let table = table.filter(Filter::number("logins").label("Logins").column("login_
   number matches exactly.
 - A bound is a number as PHP's `is_numeric` reads it, with a dot for decimals.
 - A bound that is not a number is ignored, so `abc..50` keeps the rows up to `50` and `abc` adds no condition.
-- A whole number binds as an integer, any other number as a float.
+- Every bound binds as a float, also a whole number, so PostgreSQL reads every bound of a query the same way. A whole
+  number above 2^53 loses precision.
 - `column` filters another column than the key.
 - The props send the filter with `type: 'number'`, without options. The Vue component shows two inputs, labelled
   with the translations `filters.min` and `filters.max`.

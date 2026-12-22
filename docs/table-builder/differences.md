@@ -121,6 +121,9 @@ See [Model Tables and Relations](model-tables.md).
   PHP does. A callback that adds no condition, such as the `all` option of a toggle, is skipped, as Laravel skips an
   empty nested `where`. The subquery needs the row key and a query that can be a subquery: on MySQL it cannot have a
   `limit`.
+- **Number bounds are floats:** a number filter or token binds every bound as a float, also a whole number. Laravel Rust
+  reuses a PostgreSQL statement with the parameter types of its first run, so a decimal bound after a whole one on the
+  same query would be read as an integer. A whole number above 2^53 loses precision.
 - **Date tokens read `today` in UTC** without a `timezone` on the filter, where PHP uses `app.timezone`.
 
 See [Power Search](power-search.md).
@@ -217,6 +220,8 @@ See [Power Search](power-search.md).
   Laravel messages with the column label.
 - **No model saves:** PHP fills the Eloquent model and saves it, so casts and model events run. Rust updates the column
   through the table's query and the row key, also on a model table. Use `save_using` to save through a model.
+- **Booleans follow the stored value:** a checkbox or toggle stores `1` or `0` when the row holds the column as a
+  number, as Laravel binds a boolean as an integer, and `true` or `false` when the row holds a `bool`.
 - **Row keys of the wrong type answer `404`:** the endpoint reads one row of the table's query to learn whether the row
   key is a number or text. An id such as `"abc"` for a number key gets `404` without a query, where PHP asks the
   database. In a batch such a key gets `422` with `inline_edit.not_found`.
