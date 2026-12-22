@@ -37,8 +37,7 @@ Table::for_query(db::table("products"))
 
 How the Vue component renders each of these is the same as in PHP, see the
 [PHP docs](https://docs.comfycoders.nl/laravel-vue-table-builder) on the grid layout, the spreadsheet layout, row links,
-the empty state and the
-Vue component.
+the empty state and the Vue component.
 
 ## Layout
 

@@ -154,8 +154,7 @@ boolean.
 ### Signed urls
 
 Both urls are signed like the reorder url, for the table name and its signed parameters, with the same `signature_ttl`.
-A
-changed, unsigned or expired url gets `403`. `ValidateSignature` checks it.
+A changed, unsigned or expired url gets `403`. `ValidateSignature` checks it.
 
 ### Authorization
 
