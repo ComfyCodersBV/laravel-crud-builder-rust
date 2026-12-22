@@ -1,0 +1,14 @@
+use laravel::auth::{Authenticatable, RememberToken};
+use laravel::hash::PasswordHash;
+use laravel::model::model;
+
+#[model]
+#[derive(Authenticatable)]
+pub struct User {
+    pub id: i64,
+    pub email: String,
+    #[serde(skip)]
+    pub password: Option<PasswordHash>,
+    #[serde(skip)]
+    pub remember_token: Option<RememberToken>,
+}

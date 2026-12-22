@@ -399,7 +399,7 @@ The script writes `tests/fixtures/php-schema-{driver}.json`. Run the Rust tests 
 php /path/to/this/crate/tests/fixtures/dump-php-crud.php
 ```
 
-The CI pipeline dumps it again from PHP and compares that as well. Its `demo-generated` job runs `make:crud` and `crud-builder:install` in the demo app, fails when the result differs from the committed files, compiles it and runs its tests.
+The CI pipeline dumps it again from PHP and compares that as well. Its `demo-generated` job runs `make:crud` and `crud-builder:install` in the demo app, fails when the result differs from the committed files, compiles it and runs its tests. It then adds the `User` model and the `ArticlePolicy` of `ci/editable` to the demo, runs `make:crud --editable` and compiles the editable table.
 
 `tests/fixtures/dump-php-install.php` runs the Vite, `tsconfig.json`, `app.css` and Inertia layout steps of PHP's `crud-builder:install` on each project of `tests/fixtures/install-cases.json`: configs that are already patched, have no `resolve` or `paths` block, use `__dirname`, tabs, CRLF line endings, comments or escaped quotes and backslashes in strings, or cannot be patched. It writes the patched files and the messages to `tests/fixtures/php-install.json`. The tests run the Rust steps with the `vendor/` targets of PHP on the same projects and compare both, with 0 differences. The patchers live in `tranquil-tools/laravel-vue-form-builder`, so the fixture pins that package as well:
 

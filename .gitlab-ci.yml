@@ -155,6 +155,13 @@ demo-generated:
     - cargo check --locked
     - cargo fmt --check
     - cargo test --locked
+    - cp ../ci/editable/user.rs src/models/user.rs
+    - printf 'mod user;\npub use user::User;\n' >> src/models/mod.rs
+    - cp ../ci/editable/policies.rs src/policies.rs
+    - printf 'pub mod policies;\n' >> src/lib.rs
+    - cargo run --locked -- make:crud Article --model=Article --pages --destroy --editable --force
+    - cargo check --locked
+    - cargo fmt --check
   cache:
     key:
       prefix: "$CI_JOB_NAME"
