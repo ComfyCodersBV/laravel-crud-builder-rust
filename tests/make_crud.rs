@@ -474,3 +474,133 @@ async fn it_uses_the_stubs_of_the_application(app: Application) {
         SHOW_PAGE
     );
 }
+
+const ARTICLE_POLICY: &str = "use laravel::auth::policy;\n\nuse crate::models::{Article, User};\n\npub struct ArticlePolicy;\n\n#[policy]\nimpl ArticlePolicy {\n    pub fn update(user: &User, article: &Article) -> bool {\n        user.id == article.id\n    }\n}\n";
+const USER_MODEL: &str =
+    "use laravel::model::model;\n\n#[model]\npub struct User {\n    pub id: i64,\n}\n";
+
+fn editable_count(table: &str) -> usize {
+    table.matches(".editable(").count()
+}
+
+#[laravel::test(app = project_app)]
+async fn it_makes_the_chosen_columns_editable_inline(app: Application) {
+    let project = Project::current().with_models().with_tables().await;
+
+    project.write("src/models/user.rs", USER_MODEL);
+    project.write("src/policies/article.rs", ARTICLE_POLICY);
+
+    app.command(&format!("{FULL_COMMAND} --editable=title,is_published"))
+        .await
+        .assert_successful()
+        .assert_error_output_missing("cannot be edited inline")
+        .assert_error_output_missing("not found");
+
+    let table = project.read("src/tables/article_table.rs");
+
+    for expected in [
+        "use std::sync::Arc;\n\nuse laravel::prelude::*;\nuse serde_json::{Map, Value};\nuse tranquil_tools_table_builder::{Column, Editable, RowLink, Table, TableDefinition};\n\nuse crate::http::handlers::articles;\nuse crate::models::{Article, User};\nuse crate::policies::ArticlePolicy;\n",
+        "    async fn table(&self, request: &Request) -> laravel::Result<Table<Article>> {\n        let signed_in = request.user::<User>().await?.map(Arc::new);\n        let title_editor = Editable::text()\n            .required()\n            .can(can_update(signed_in.clone()));\n        let is_published_editor = Editable::toggle().can(can_update(signed_in.clone()));\n\n        Ok(Table::for_model(Article::query())\n",
+        "            .column(\n                Column::new(\"title\")\n                    .label(\"Title\")\n                    .sortable()\n                    .editable(title_editor),\n            )\n",
+        "            .column(\n                Column::new(\"is_published\")\n                    .label(\"Is Published\")\n                    .sortable()\n                    .boolean()\n                    .editable(is_published_editor),\n            )\n",
+        "            .column(Column::new(\"views\").label(\"Views\").sortable())\n",
+        "    }\n\n    async fn authorize_edit(&self, request: &Request, _column: &str) -> bool {\n        request.user::<User>().await.ok().flatten().is_some()\n    }\n\n    async fn from_signed_parameters(",
+        "}\n\nfn can_update(signed_in: Option<Arc<User>>) -> impl Fn(&Article) -> bool + Send + Sync + 'static {\n    move |article: &Article| {\n        signed_in\n            .as_deref()\n            .is_some_and(|signed_in| ArticlePolicy::update(signed_in, article))\n    }\n}\n",
+    ] {
+        assert!(table.contains(expected), "{expected}\nnot in\n{table}");
+    }
+
+    assert_eq!(editable_count(&table), 2);
+}
+
+#[laravel::test(app = project_app)]
+async fn it_makes_every_suitable_column_editable_with_a_bare_editable(app: Application) {
+    let project = Project::current().with_models().with_tables().await;
+
+    project.write("src/models/user.rs", USER_MODEL);
+    project.write(
+        "src/models/article.rs",
+        &format!("{ARTICLE_MODEL}\npub struct ArticlePolicy;\n"),
+    );
+
+    app.command(&format!("{FULL_COMMAND} --editable"))
+        .await
+        .assert_successful()
+        .assert_error_output_missing("not found");
+
+    let table = project.read("src/tables/article_table.rs");
+
+    assert_eq!(editable_count(&table), 7);
+
+    for expected in [
+        "use crate::models::{Article, ArticlePolicy, User};\n\n",
+        "        let price_editor = Editable::number()\n            .decimals(2)\n            .required()\n            .can(can_update(signed_in.clone()));\n",
+        "        let rating_editor = Editable::number()\n            .decimals(2)\n            .can(can_update(signed_in.clone()));\n",
+        "        let views_editor = Editable::number()\n            .required()\n            .can(can_update(signed_in.clone()));\n",
+        "        let slug_editor = Editable::text().can(can_update(signed_in.clone()));\n",
+        "            .column(Column::new(\"body\").label(\"Body\"))\n",
+        "            .column(Column::new(\"author_id\").label(\"Author Id\").sortable())\n",
+        "            .column(Column::new(\"id\").label(\"Id\").sortable())\n",
+        "            .column(Column::new(\"published_on\").label(\"Published On\").sortable())\n",
+    ] {
+        assert!(table.contains(expected), "{expected}\nnot in\n{table}");
+    }
+}
+
+#[laravel::test(app = project_app)]
+async fn it_warns_about_requested_columns_that_cannot_be_edited_inline(app: Application) {
+    let project = Project::current().with_models().with_tables().await;
+
+    app.command(&format!(
+        "{FULL_COMMAND} --editable=title,body,missing,id,created_at"
+    ))
+    .await
+    .assert_successful()
+    .assert_error_output_contains("Column [body] cannot be edited inline - it stays read only.")
+    .assert_error_output_contains("Column [missing] cannot be edited inline")
+    .assert_error_output_contains("Column [id] cannot be edited inline")
+    .assert_error_output_contains("Column [created_at] cannot be edited inline")
+    .assert_error_output_contains("Model [User] not found in src/models")
+    .assert_error_output_contains("Policy [ArticlePolicy] not found in src/models or src/policies");
+
+    assert_eq!(
+        editable_count(&project.read("src/tables/article_table.rs")),
+        1
+    );
+}
+
+#[laravel::test(app = project_app)]
+async fn it_keeps_every_column_read_only_without_editable(app: Application) {
+    let project = Project::current().with_models().with_tables().await;
+
+    app.command(FULL_COMMAND).await.assert_successful();
+
+    let table = project.read("src/tables/article_table.rs");
+
+    assert!(!table.contains("Editable"));
+    assert!(!table.contains("authorize_edit"));
+    assert!(table.contains("    async fn table(&self, _request: &Request)"));
+    assert!(table.ends_with("        Ok(Self)\n    }\n}\n"));
+}
+
+#[laravel::test(app = project_app)]
+async fn it_keeps_columns_read_only_with_a_table_stub_without_the_edit_placeholders(
+    app: Application,
+) {
+    let project = Project::current().with_models().with_tables().await;
+
+    project.write(
+        "stubs/crud-table.stub",
+        "{{ imports }}\nstruct {{ class }};{{ columns }}\n",
+    );
+
+    app.command(&format!("{FULL_COMMAND} --editable"))
+        .await
+        .assert_successful()
+        .assert_error_output_contains("The table stub has no {{ request }}");
+
+    assert_eq!(
+        editable_count(&project.read("src/tables/article_table.rs")),
+        0
+    );
+}

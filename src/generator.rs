@@ -3,6 +3,7 @@ use std::io;
 use std::path::Path;
 
 use crate::detection::{DetectedField, DetectedSchema, FieldKind, SchemaColumn};
+use crate::editable::{Editor, editor_variable};
 use crate::naming::replace_last;
 use crate::resource::{ResourceNames, model_parameter};
 use crate::rust_source::{
@@ -15,6 +16,7 @@ pub const TABLE_STUB: &str = "crud-table.stub";
 pub const INDEX_PAGE_STUB: &str = "index-page.stub";
 pub const SHOW_PAGE_STUB: &str = "show-page.stub";
 pub const FORM_PAGE_STUB: &str = "form-page.stub";
+pub const POLICIES_MODULE: &str = "crate::policies";
 
 const CUSTOM_STUBS_DIRECTORY: &str = "stubs";
 
@@ -44,11 +46,13 @@ const DEFAULT_STUBS: [(&str, &str); 6] = [
 
 const RESERVING_STUBS: [&str; 2] = [CONTROLLER_STUB, TABLE_STUB];
 
-const GENERATED_IDENTIFIERS: [&str; 20] = [
+const GENERATED_IDENTIFIERS: [&str; 25] = [
+    "Arc",
     "Column",
     "Date",
     "DateTime",
     "Decimal",
+    "Editable",
     "FormDefinition",
     "Map",
     "Option",
@@ -62,12 +66,24 @@ const GENERATED_IDENTIFIERS: [&str; 20] = [
     "Time",
     "Uuid",
     "Value",
+    "can_update",
     "crud_translation",
     "inertia",
+    "max_characters",
     "props",
+    "signed_in",
 ];
 
 const EMPTY_TABLE_COLUMN: (&str, &str) = ("id", "ID");
+const EDITING_PLACEHOLDERS: [&str; 4] = ["request", "editors", "authorization", "helpers"];
+const USER_MODEL: &str = "User";
+const MODELS_MODULE: &str = "crate::models";
+const POLICY_SUFFIX: &str = "Policy";
+const CAN_UPDATE_CALL: &str = "can_update(signed_in.clone())";
+const MAX_LINE_WIDTH: usize = 100;
+const SIGNED_IN_BINDING: &str =
+    "        let signed_in = request.user::<User>().await?.map(Arc::new);\n";
+const EDIT_AUTHORIZATION: &str = "\n\n    async fn authorize_edit(&self, request: &Request, _column: &str) -> bool {\n        request.user::<User>().await.ok().flatten().is_some()\n    }";
 const LINE_INDENT: usize = 3;
 const PAGES: [(&str, &str); 3] = [
     ("Index", INDEX_PAGE_STUB),
@@ -166,6 +182,8 @@ pub struct Crud<'a> {
     pub schema: Option<&'a DetectedSchema>,
     pub shared_pages: bool,
     pub destroy: bool,
+    pub editable_columns: &'a [String],
+    pub policy_module: &'a str,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -488,6 +506,11 @@ impl Crud<'_> {
     pub fn table(&self, stub: &str) -> String {
         let names = self.names;
         let mut columns = String::new();
+        let editors = if supports_editing(stub) {
+            self.editors()
+        } else {
+            Vec::new()
+        };
 
         match self.schema {
             Some(schema) => {
@@ -505,34 +528,95 @@ impl Crud<'_> {
                 }
 
                 for column in &schema.table_columns {
+                    let editor = editors
+                        .iter()
+                        .find(|(name, _)| *name == column.name)
+                        .map(|(_, editor)| editor);
+
                     columns.push('\n');
-                    columns.push_str(&table_column(&column.name, &column.label, column.sortable));
+                    columns.push_str(&table_column(
+                        &column.name,
+                        &column.label,
+                        column.sortable,
+                        editor,
+                    ));
                 }
             }
             None => {
                 let (name, label) = EMPTY_TABLE_COLUMN;
 
                 columns.push('\n');
-                columns.push_str(&table_column(name, label, true));
+                columns.push_str(&table_column(name, label, true, None));
             }
         }
 
-        let imports = [
-            "use laravel::prelude::*;".to_owned(),
-            use_statement("serde_json", &["Map".to_owned(), "Value".to_owned()]),
-            use_statement(
-                "tranquil_tools_table_builder",
-                &[
-                    "Column".to_owned(),
-                    "RowLink".to_owned(),
-                    "Table".to_owned(),
-                    "TableDefinition".to_owned(),
-                ],
-            ),
-            String::new(),
-            format!("use crate::http::handlers::{};", names.handlers_module),
-            use_statement("crate::models", &[self.model.to_owned()]),
+        let editable = !editors.is_empty();
+        let mut table_items = vec![
+            "Column".to_owned(),
+            "RowLink".to_owned(),
+            "Table".to_owned(),
+            "TableDefinition".to_owned(),
         ];
+        let mut models = vec![self.model.to_owned()];
+        let mut imports = Vec::new();
+
+        if editable {
+            imports.push("use std::sync::Arc;".to_owned());
+            imports.push(String::new());
+            table_items.push("Editable".to_owned());
+            models.push(USER_MODEL.to_owned());
+        }
+
+        imports.push("use laravel::prelude::*;".to_owned());
+        imports.push(use_statement(
+            "serde_json",
+            &["Map".to_owned(), "Value".to_owned()],
+        ));
+
+        if editors
+            .iter()
+            .any(|(_, editor)| editor.uses_max_characters())
+        {
+            imports.push("use tranquil_tools_crud_builder::max_characters;".to_owned());
+        }
+
+        imports.push(use_statement("tranquil_tools_table_builder", &table_items));
+        imports.push(String::new());
+        imports.push(format!(
+            "use crate::http::handlers::{};",
+            names.handlers_module
+        ));
+
+        let policy = format!("{}{POLICY_SUFFIX}", self.model);
+
+        if editable && self.policy_module == MODELS_MODULE {
+            models.push(policy.clone());
+        }
+
+        imports.push(use_statement(MODELS_MODULE, &models));
+
+        if editable && self.policy_module != MODELS_MODULE {
+            imports.push(use_statement(
+                self.policy_module,
+                std::slice::from_ref(&policy),
+            ));
+        }
+
+        let (request, bindings, authorization, helpers) = if editable {
+            (
+                "request".to_owned(),
+                editor_bindings(&editors),
+                EDIT_AUTHORIZATION.to_owned(),
+                can_update_helper(self.model, &self.model_variable(), &policy),
+            )
+        } else {
+            (
+                "_request".to_owned(),
+                String::new(),
+                String::new(),
+                String::new(),
+            )
+        };
 
         replace(
             stub,
@@ -543,8 +627,33 @@ impl Crud<'_> {
                 ("modelVariable", self.model_variable()),
                 ("handlersModule", names.handlers_module.clone()),
                 ("columns", columns),
+                ("request", request),
+                ("editors", bindings),
+                ("authorization", authorization),
+                ("helpers", helpers),
             ],
         )
+    }
+
+    fn editors(&self) -> Vec<(String, Editor)> {
+        let Some(schema) = self.schema else {
+            return Vec::new();
+        };
+
+        schema
+            .table_columns
+            .iter()
+            .filter(|column| self.editable_columns.contains(&column.name))
+            .filter_map(|table_column| {
+                let column = schema
+                    .columns
+                    .iter()
+                    .find(|column| column.name == table_column.name)?;
+
+                Editor::for_column(column, &table_column.label)
+                    .map(|editor| (table_column.name.clone(), editor))
+            })
+            .collect()
     }
 
     #[must_use]
@@ -562,11 +671,52 @@ pub fn page_contents(names: &ResourceNames, stub: &str) -> String {
         .replace("{{ routePrefix }}", &names.route_prefix)
 }
 
-fn table_column(name: &str, label: &str, sortable: bool) -> String {
+#[must_use]
+pub fn supports_editing(stub: &str) -> bool {
+    EDITING_PLACEHOLDERS
+        .iter()
+        .all(|placeholder| stub.contains(&format!("{{{{ {placeholder} }}}}")))
+}
+
+fn editor_bindings(editors: &[(String, Editor)]) -> String {
+    let bindings: String = editors
+        .iter()
+        .map(|(column, editor)| editor.binding(&editor_variable(column), CAN_UPDATE_CALL))
+        .collect();
+
+    format!("{SIGNED_IN_BINDING}{bindings}\n")
+}
+
+fn can_update_helper(model: &str, variable: &str, policy: &str) -> String {
+    let signature = format!(
+        "fn can_update(signed_in: Option<Arc<User>>) -> impl Fn(&{model}) -> bool + Send + Sync + 'static {{"
+    );
+    let signature = if signature.len() <= MAX_LINE_WIDTH {
+        signature
+    } else {
+        format!(
+            "fn can_update(\n    signed_in: Option<Arc<User>>,\n) -> impl Fn(&{model}) -> bool + Send + Sync + 'static {{"
+        )
+    };
+
+    format!(
+        "\n\n{signature}\n    move |{variable}: &{model}| {{\n        signed_in\n            .as_deref()\n            .is_some_and(|signed_in| {policy}::update(signed_in, {variable}))\n    }}\n}}"
+    )
+}
+
+fn table_column(name: &str, label: &str, sortable: bool, editor: Option<&Editor>) -> String {
     let mut calls = vec![format!(".label({})", string_literal(label))];
 
     if sortable {
         calls.push(".sortable()".to_owned());
+    }
+
+    if let Some(editor) = editor {
+        if editor.is_boolean() {
+            calls.push(".boolean()".to_owned());
+        }
+
+        calls.push(format!(".editable({})", editor_variable(name)));
     }
 
     chain_call(

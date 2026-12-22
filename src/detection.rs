@@ -148,6 +148,11 @@ pub fn is_integer_type(type_name: &str) -> bool {
 }
 
 #[must_use]
+pub fn is_decimal_type(type_name: &str) -> bool {
+    DECIMAL_TYPES.contains(&type_name)
+}
+
+#[must_use]
 pub fn is_sortable_type(type_name: &str) -> bool {
     TEXT_TYPES.contains(&type_name)
         || is_integer_type(type_name)
@@ -169,6 +174,7 @@ pub struct SchemaColumn {
     pub type_name: String,
     pub column_type: String,
     pub nullable: bool,
+    pub auto_increment: bool,
 }
 
 impl SchemaColumn {
@@ -276,6 +282,7 @@ impl SchemaDetector {
                 column_type: column_type(driver, &column.type_name),
                 name: column.name,
                 nullable: column.nullable,
+                auto_increment: column.auto_increment,
             })
             .collect())
     }
@@ -422,6 +429,7 @@ mod tests {
             type_name: "tinyint".to_owned(),
             column_type: column_type.to_owned(),
             nullable: false,
+            auto_increment: false,
         };
 
         assert_eq!(column("tinyint(1)").field_type_name(), "boolean");
@@ -437,6 +445,7 @@ mod tests {
             type_name: normalize_type_name(driver, reported),
             column_type: column_type(driver, reported),
             nullable: false,
+            auto_increment: false,
         };
 
         let sqlite = column(Driver::Sqlite, "TINYINT(1)");

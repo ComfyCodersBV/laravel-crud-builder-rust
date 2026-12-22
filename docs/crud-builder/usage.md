@@ -20,6 +20,7 @@ cargo run -- make:crud Article --model=Article --pages --destroy
 | `--shared` | Use the shared `Crud/*.vue` pages |
 | `--pages` | Generate the Vue pages of this resource |
 | `--destroy` | Add a delete button to the edit form, without asking |
+| `--editable`, `--editable=title,price` | Make every suitable table column, or the listed ones, editable inline, see [Editable Columns](editable-columns.md) |
 | `--force`, `-f` | Overwrite existing files |
 
 `--shared` wins over `--pages`. Without both, the command asks, with per-resource pages as the default. Run with
@@ -205,6 +206,9 @@ impl TableDefinition for ArticleTable {
 The row link opens the record, as the `rowLink` of the PHP controller does. It is set in the table definition, so the
 table keeps rendering through `TableDefinition::render`, which signs the urls of bulk actions and exports you add later.
 Register the table with `TableBuilderServiceProvider::table::<ArticleTable>()` once it has those.
+
+With `--editable` the table gets an editor per suitable column, `authorize_edit` and a `can_update` helper that asks the
+policy of the model per row, see [Editable Columns](editable-columns.md).
 
 ## Models and relations
 

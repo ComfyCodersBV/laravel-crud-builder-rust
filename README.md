@@ -13,7 +13,7 @@ cargo add tranquil-tools-crud-builder tranquil-tools-form-builder tranquil-tools
 cargo add serde_json --features preserve_order
 ```
 
-The generated code uses the form builder, the table builder and `serde_json`, so the application depends on all of them. This crate needs `tranquil-tools-form-builder` 0.5.0 and `tranquil-tools-table-builder` 0.6.1 or newer.
+The generated code uses the form builder, the table builder and `serde_json`, so the application depends on all of them. This crate needs `tranquil-tools-form-builder` 0.5.0 and `tranquil-tools-table-builder` 0.6.1 or newer, and `--editable` needs table builder 0.7.0.
 
 Your application enables the database driver of `laravel-rust`, so no feature is needed there. Only to build the crate on its own, add one: `cargo add tranquil-tools-crud-builder --features sqlite`, or `mysql` or `postgres`.
 
@@ -104,6 +104,7 @@ cargo run -- make:crud Article --model=Article --pages --destroy
 | `--shared` | Use the shared `Crud/*.vue` pages |
 | `--pages` | Generate the Vue pages of this resource |
 | `--destroy` | Add a delete button to the edit form, without asking |
+| `--editable`, `--editable=title,price` | Make every suitable table column, or the listed ones, editable inline, see [Editable columns](#editable-columns) |
 | `--force`, `-f` | Overwrite existing files |
 
 `--shared` wins over `--pages`. Without both, the command asks, with per-resource pages as the default. Run with `--no-interaction` to take every default: the resource name as the model, per-resource pages and a delete button.
@@ -254,6 +255,37 @@ impl TableDefinition for ArticleTable {
 
 The row link opens the record, as the `rowLink` of the PHP controller does. It is set in the table definition, so the table keeps rendering through `TableDefinition::render`, which signs the urls of bulk actions and exports you add later. Register the table with `TableBuilderServiceProvider::table::<ArticleTable>()` once it has those.
 
+### Editable columns
+
+`--editable` makes the table columns editable inline, like `make:crud --editable` of the PHP package 1.10.0. `--editable` alone takes every suitable column, `--editable=title,price` only the listed ones. A listed column that cannot be edited stays read only with the warning `Column [body] cannot be edited inline - it stays read only.` Without the option every column stays read only and the table is the same as before. The generated code needs `tranquil-tools-table-builder` 0.7.0 or later.
+
+| Column | Editor |
+|---|---|
+| Text (`varchar`, `char`, `string`, `bpchar`) | `Editable::text()`, `.required()` when not nullable, `.rule(max_characters("Title", 255))` for a length |
+| MySQL `enum` | `Editable::select([...])` with the values, labelled as a headline |
+| Integer, `year` | `Editable::number()`, `.min(0.0)` when `unsigned` |
+| `decimal`, `numeric`, `float`, `double` | `Editable::number().decimals(2)`, the decimals and bounds of its precision |
+| Boolean | `Editable::toggle()`, and the column gets `.boolean()` |
+
+The key of the model (`id` or its `#[key]` field), `auto_increment` columns, the columns the form leaves out, relations, `uuid`, `text`, `json`, dates and times stay read only.
+
+```rust
+async fn table(&self, request: &Request) -> laravel::Result<Table<Article>> {
+    let signed_in = request.user::<User>().await?.map(Arc::new);
+    let title_editor = Editable::text()
+        .required()
+        .rule(max_characters("Title", 255))
+        .can(can_update(signed_in.clone()));
+    // the table, with .editable(title_editor) on the title column
+}
+
+async fn authorize_edit(&self, request: &Request, _column: &str) -> bool {
+    request.user::<User>().await.ok().flatten().is_some()
+}
+```
+
+`authorize_edit` requires a signed-in user, as PHP's `authorizeEdit()` does. `can_update`, generated below the table, allows a row when `ArticlePolicy::update(user, article)` returns `true`, as PHP's `can('update', $article)`. The policy is imported from `crate::models` when `src/models` declares it, and from `crate::policies` otherwise. The command warns when it finds neither, or no `User` model. Its `update` must be a synchronous `fn` that returns `bool`, because an editor's `can` is a synchronous closure. `max_characters` is a rule of this crate with Laravel's message, such as `The Title field must not be greater than 255 characters.` Register the table with `TableBuilderServiceProvider::table::<ArticleTable>()`, as the edit endpoint rebuilds it from its definition. See the [docs](docs/crud-builder/editable-columns.md) for the full mapping and the differences with PHP.
+
 ### Models and relations
 
 PHP checks whether a model class exists with `class_exists`. Rust cannot look a type up at run time, so the command reads the source of `src/models`, every `.rs` file in it and `src/models.rs`, and takes each struct with a `#[model]` attribute. Its table is the `table` option of the attribute, or the plural snake case name, as `#[model]` names it. The model of `--model` must be one of them for the schema detection, and every other one is a model a relation can find, as `App\Models\Author` is for `author_id` in PHP. A model the command cannot find, such as one declared by a macro, gets the empty form and table, or the `TODO` options. Its handlers still use `crate::models::Article`, so add the model before you build. The generated code names each model `crate::models::Article`, also one found in a file deeper in `src/models`, so `src/models/mod.rs` or `src/models.rs` must export it, for example with `pub use article::Article;`.
@@ -266,12 +298,14 @@ Each stub is read from `stubs/<name>` in the application first, and falls back t
 |---|---|
 | `crud-controller.stub` | `{{ imports }}`, `{{ modelClass }}`, `{{ modelVariable }}`, `{{ formClass }}`, `{{ tableClass }}`, `{{ inputClass }}`, `{{ inputFields }}`, `{{ indexPage }}`, `{{ showPage }}`, `{{ formPage }}`, `{{ title }}`, `{{ singularTitle }}`, `{{ destroyRoute }}` |
 | `crud-form.stub` | `{{ imports }}`, `{{ class }}`, `{{ properties }}`, `{{ loadedProperties }}`, `{{ fields }}` |
-| `crud-table.stub` | `{{ imports }}`, `{{ class }}`, `{{ modelClass }}`, `{{ modelVariable }}`, `{{ handlersModule }}`, `{{ columns }}` |
+| `crud-table.stub` | `{{ imports }}`, `{{ class }}`, `{{ modelClass }}`, `{{ modelVariable }}`, `{{ handlersModule }}`, `{{ columns }}`, `{{ request }}`, `{{ editors }}`, `{{ authorization }}`, `{{ helpers }}` |
 | `index-page.stub`, `show-page.stub`, `form-page.stub` | `{{ resource }}`, `{{ routePrefix }}` |
 
 The Rust stubs hold Rust code, so a PHP stub cannot be reused for them. The page stubs are those of PHP, and a page stub published by the PHP package works as it is. Copy the stubs from `resources/stubs` of this crate to start from.
 
 A resource or model name that is no Rust identifier, whose module is a Rust keyword, such as `Type`, or that appears in the handlers or table stub, such as `Table` or `Request`, fails with exit code `1`, because the generated code would not compile. The same holds for a model whose variable clashes with a name in those stubs, such as `Input`, `Inertia` or `Create`. Names that only the form uses, such as `Email` or `Text`, are allowed: the form names each model by its full path.
+
+The editable code of `--editable` names `Arc`, `Editable`, `can_update`, `max_characters` and `signed_in`, so a resource or model with one of those names fails too, also without `--editable`. A table stub copied before 0.5.0 has no `{{ request }}`, `{{ editors }}`, `{{ authorization }}` and `{{ helpers }}`: `--editable` then keeps every column read only and warns. Without `--editable` they are left empty, and `{{ request }}` is `_request`.
 
 The generated files are formatted as `cargo fmt` formats them, except a form or input struct without fields, which `cargo fmt` puts on one line.
 
@@ -296,7 +330,7 @@ for field in &schema.fields {
 
 `DetectedSchema` holds:
 
-- `columns`: every column of the table, with its name, type name and whether it is nullable. `form_columns()` leaves out the columns the form never shows.
+- `columns`: every column of the table, with its name, type name, whether it is nullable and whether it is `auto_increment`. `form_columns()` leaves out the columns the form never shows.
 - `fields`: the form fields in column order, with their `FieldKind`, label, `required` and, for a relation, the `DetectedRelation`.
 - `table_columns`: the table columns in column order, with their label and whether they are sortable.
 - `search_columns`: the columns for the global search: `name`, `title`, `email`, `username` and `slug`, in column order.
@@ -391,6 +425,7 @@ php /path/to/this/crate/tests/fixtures/dump-php-install.php
 - `crud-builder:install` publishes no config, as this crate has none, and warns when a builder package that an alias points at is not in `package.json`. PHP gets the builders from Composer, so it has no such check.
 - `crud-builder:install` tells you to copy the shared pages where PHP tells you to run `vendor:publish --tag=crud-builder-pages`.
 - The translated titles and flash messages follow the locale of the form builder, where PHP follows the locale of the application, which a middleware can set per request. Laravel Rust has neither an application locale nor a translator.
+- `--editable` is the only switch for editable columns: there is no `editable` config, so its `true` and `'ask'` have no counterpart. The editor of an email column checks no address format, `ArticlePolicy` must exist before the application compiles, a table stub without the edit placeholders keeps every column read only, and a column whose name is no Rust identifier stays read only. See [Editable columns](#editable-columns).
 
 ## Laravel Rust gaps
 
@@ -404,6 +439,8 @@ These parts of PHP's `make:crud` have no Laravel Rust counterpart, so the crate 
 - No `vendor:publish` and no package config: `crud-builder:install` publishes nothing, and the shared Crud pages are copied by hand.
 - No Composer `vendor/` directory with the Vue sources: the application installs the builders from Git with npm.
 - `laravel-rust`'s database needs a driver feature, so this crate builds on its own only with `sqlite`, `mysql` or `postgres`.
+- No gate that finds a policy by model, and an editor's `can` is synchronous: the editable table calls `ArticlePolicy::update` by name in a closure, with the user read before the table is defined.
+- No public email validator: the editor of an email column checks no address format.
 
 ## Demo
 

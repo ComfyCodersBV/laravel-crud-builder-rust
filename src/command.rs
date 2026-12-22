@@ -4,11 +4,14 @@ use std::path::{Path, PathBuf};
 use laravel::console::{Choice, Console, clap};
 use laravel::db;
 
-use crate::app_models::{AppModel, app_models};
+use crate::app_models::{AppModel, DEFAULT_KEY, app_models, module_sources};
 use crate::detection::{DetectedSchema, SchemaDetector};
-use crate::generator::{CONTROLLER_STUB, Crud, FORM_STUB, Stubs, TABLE_STUB};
+use crate::editable::{EDITABLE_COLUMNS_ALL, is_editable_column};
+use crate::generator::{
+    CONTROLLER_STUB, Crud, FORM_STUB, POLICIES_MODULE, Stubs, TABLE_STUB, supports_editing,
+};
 use crate::resource::{ResourceNames, model_parameter};
-use crate::rust_source::{field_identifier, is_identifier};
+use crate::rust_source::{field_identifier, identifiers, is_identifier};
 
 const FAILURE: u8 = 1;
 const HANDLERS_DIRECTORY: &str = "src/http/handlers";
@@ -19,6 +22,10 @@ const PAGES_DIRECTORIES: [&str; 2] = ["pages", "Pages"];
 const SHARED_PAGES_DIRECTORY: &str = "Crud";
 const PER_RESOURCE: &str = "per-resource";
 const SHARED: &str = "shared";
+const USER_MODEL: &str = "User";
+const MODELS_MODULE: &str = "crate::models";
+const MODELS_MODULE_DIRECTORY: &str = "src/models";
+const POLICIES_DIRECTORY: &str = "src/policies";
 
 #[derive(clap::Parser)]
 #[command(
@@ -43,6 +50,14 @@ pub struct MakeCrud {
         help = "Include a delete button on the edit form (skips the prompt)"
     )]
     destroy: bool,
+    #[arg(
+        long,
+        value_name = "COLUMNS",
+        num_args = 0..=1,
+        default_missing_value = EDITABLE_COLUMNS_ALL,
+        help = "Make table columns editable inline: every suitable column, or a comma-separated list"
+    )]
+    editable: Option<String>,
     #[arg(short, long, help = "Overwrite existing files")]
     force: bool,
 }
@@ -85,6 +100,18 @@ impl MakeCrud {
         };
         let shared_pages = self.resolve_shared_pages(console).await?;
         let destroy = self.resolve_destroy(console).await?;
+        let editable_columns = self.resolve_editable_columns(
+            schema.as_ref(),
+            &models,
+            &model,
+            stubs.get(TABLE_STUB),
+            console,
+        );
+        let policy_module = if editable_columns.is_empty() {
+            POLICIES_MODULE
+        } else {
+            policy_module(&base_path, &model, &models, console)
+        };
 
         let crud = Crud {
             names: &names,
@@ -92,6 +119,8 @@ impl MakeCrud {
             schema: schema.as_ref(),
             shared_pages,
             destroy,
+            editable_columns: &editable_columns,
+            policy_module,
         };
 
         let handlers = Path::new(HANDLERS_DIRECTORY).join(format!("{}.rs", names.handlers_module));
@@ -205,6 +234,50 @@ impl MakeCrud {
             .await?)
     }
 
+    fn resolve_editable_columns(
+        &self,
+        schema: Option<&DetectedSchema>,
+        models: &[AppModel],
+        model: &str,
+        table_stub: &str,
+        console: &mut Console,
+    ) -> Vec<String> {
+        let Some(option) = &self.editable else {
+            return Vec::new();
+        };
+
+        let key = models
+            .iter()
+            .find(|candidate| candidate.name == model)
+            .map_or(DEFAULT_KEY, |found| found.key.as_str());
+        let candidates: Vec<String> = schema
+            .map(|schema| {
+                schema
+                    .columns
+                    .iter()
+                    .filter(|column| is_editable_column(column, key))
+                    .map(|column| column.name.clone())
+                    .collect()
+            })
+            .unwrap_or_default();
+
+        let columns = if option == EDITABLE_COLUMNS_ALL {
+            candidates
+        } else {
+            requested_editable_columns(option, &candidates, console)
+        };
+
+        if !columns.is_empty() && !supports_editing(table_stub) {
+            console.warn(
+                "The table stub has no {{ request }}, {{ editors }}, {{ authorization }} and {{ helpers }} placeholders - every column stays read only.",
+            );
+
+            return Vec::new();
+        }
+
+        columns
+    }
+
     fn generate(
         &self,
         base_path: &Path,
@@ -269,6 +342,67 @@ impl MakeCrud {
 
         Ok(())
     }
+}
+
+fn requested_editable_columns(
+    option: &str,
+    candidates: &[String],
+    console: &mut Console,
+) -> Vec<String> {
+    let requested: Vec<&str> = option
+        .split(',')
+        .map(str::trim)
+        .filter(|column| !column.is_empty())
+        .collect();
+
+    for column in &requested {
+        if !candidates.iter().any(|candidate| candidate == column) {
+            console.warn(format!(
+                "Column [{column}] cannot be edited inline - it stays read only."
+            ));
+        }
+    }
+
+    requested
+        .into_iter()
+        .filter(|column| candidates.iter().any(|candidate| candidate == column))
+        .map(str::to_owned)
+        .collect()
+}
+
+fn policy_module(
+    base_path: &Path,
+    model: &str,
+    models: &[AppModel],
+    console: &mut Console,
+) -> &'static str {
+    if !models.iter().any(|candidate| candidate.name == USER_MODEL) {
+        console.warn(format!(
+            "Model [{USER_MODEL}] not found in src/models - the editable table reads the signed-in user as crate::models::{USER_MODEL}."
+        ));
+    }
+
+    let policy = format!("{model}Policy");
+
+    if declares_struct(&module_sources(base_path, MODELS_MODULE_DIRECTORY), &policy) {
+        return MODELS_MODULE;
+    }
+
+    if !declares_struct(&module_sources(base_path, POLICIES_DIRECTORY), &policy) {
+        console.warn(format!(
+            "Policy [{policy}] not found in src/models or src/policies - the editable table uses {POLICIES_MODULE}::{policy}::update, add it to allow edits."
+        ));
+    }
+
+    POLICIES_MODULE
+}
+
+fn declares_struct(sources: &[String], name: &str) -> bool {
+    sources.iter().any(|source| {
+        identifiers(source)
+            .windows(2)
+            .any(|pair| pair[0] == "struct" && pair[1] == name)
+    })
 }
 
 fn generated_names(names: &ResourceNames) -> [String; 4] {

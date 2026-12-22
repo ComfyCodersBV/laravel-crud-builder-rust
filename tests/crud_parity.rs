@@ -42,6 +42,8 @@ fn the_vue_pages_are_byte_identical_to_php() {
                 schema: None,
                 shared_pages: false,
                 destroy: true,
+                editable_columns: &[],
+                policy_module: "crate::policies",
             };
 
             for (page, contents) in crud.pages(&stubs) {

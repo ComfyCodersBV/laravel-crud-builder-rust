@@ -9,11 +9,15 @@ const MODELS_FILE: &str = "src/models.rs";
 const MODEL_ATTRIBUTE: &str = "model";
 const STRUCT_KEYWORD: &str = "struct";
 const TABLE_OPTION: &str = "table";
+const KEY_ATTRIBUTE: &str = "#[key]";
+const COLUMN_ATTRIBUTE: &str = "#[column(";
+pub(crate) const DEFAULT_KEY: &str = "id";
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct AppModel {
     pub name: String,
     pub table: String,
+    pub key: String,
 }
 
 #[must_use]
@@ -30,6 +34,18 @@ pub fn app_models(base_path: &Path) -> Vec<AppModel> {
         .iter()
         .flat_map(|source| models_in(source))
         .collect()
+}
+
+pub(crate) fn module_sources(base_path: &Path, directory: &str) -> Vec<String> {
+    let mut sources = Vec::new();
+
+    collect_sources(&base_path.join(directory), &mut sources);
+
+    if let Ok(source) = fs::read_to_string(base_path.join(format!("{directory}.rs"))) {
+        sources.push(source);
+    }
+
+    sources
 }
 
 fn collect_sources(directory: &Path, sources: &mut Vec<String>) {
@@ -81,10 +97,42 @@ pub fn models_in(source: &str) -> Vec<AppModel> {
 
         let table = table_option(attribute).unwrap_or_else(|| model_table(&name));
 
-        models.push(AppModel { name, table });
+        let key = key_column(rest);
+
+        models.push(AppModel { name, table, key });
     }
 
     models
+}
+
+fn key_column(source: &str) -> String {
+    let item = source.split(';').next().unwrap_or_default();
+
+    let Some((_, body)) = item.split_once('{') else {
+        return DEFAULT_KEY.to_owned();
+    };
+    let body = body.split('}').next().unwrap_or_default();
+
+    let Some((_, after_key)) = body.split_once(KEY_ATTRIBUTE) else {
+        return DEFAULT_KEY.to_owned();
+    };
+    let field = after_key.split(':').next().unwrap_or_default();
+
+    if let Some(renamed) = column_attribute(field) {
+        return renamed;
+    }
+
+    field
+        .split(|character: char| !is_identifier_character(character))
+        .rfind(|word| is_identifier(word))
+        .map_or_else(|| DEFAULT_KEY.to_owned(), str::to_owned)
+}
+
+fn column_attribute(field: &str) -> Option<String> {
+    let (_, after) = field.split_once(COLUMN_ATTRIBUTE)?;
+    let value = after.trim_start().strip_prefix('"')?;
+
+    value.split_once('"').map(|(column, _)| column.to_owned())
 }
 
 fn attribute_length(attribute: &str) -> Option<usize> {
@@ -234,17 +282,51 @@ pub struct NotAModelEither;
             [
                 AppModel {
                     name: "BlogPost".to_owned(),
-                    table: "blog_posts".to_owned()
+                    table: "blog_posts".to_owned(),
+                    key: "id".to_owned(),
                 },
                 AppModel {
                     name: "Person".to_owned(),
-                    table: "people".to_owned()
+                    table: "people".to_owned(),
+                    key: "id".to_owned(),
                 },
                 AppModel {
                     name: "Member".to_owned(),
-                    table: "crew".to_owned()
+                    table: "crew".to_owned(),
+                    key: "id".to_owned(),
                 },
             ]
         );
+    }
+
+    #[test]
+    fn it_reads_the_key_field_of_a_model() {
+        let source = r#"
+#[model]
+pub struct Country {
+    #[key]
+    pub(crate) code: String,
+    pub name: String,
+}
+
+#[model]
+pub struct Product {
+    #[key]
+    #[column("product_number")]
+    pub number: String,
+}
+
+#[model]
+pub struct Tag {
+    pub id: i64,
+}
+"#;
+
+        let keys: Vec<String> = models_in(source)
+            .into_iter()
+            .map(|model| model.key)
+            .collect();
+
+        assert_eq!(keys, ["code", "product_number", "id"]);
     }
 }
