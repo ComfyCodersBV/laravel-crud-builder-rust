@@ -85,6 +85,8 @@ One search input over several columns. A row matches when one of its columns con
 `global_search_label("Find a product")` sets the label of the global search, before or after the search is added. The
 label is `Search...` by default, and an empty label or `0` falls back to it, as PHP's `?:` does.
 
+`global_search_syntax(true)` also reads `key:value` tokens in this input, see [Power Search](power-search.md).
+
 ## Per-column search
 
 `searchable()` on a column adds a search input for that column, labelled like the column. `search_input` adds one with

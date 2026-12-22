@@ -1,7 +1,7 @@
 # Inline Editing
 
 `Column::editable` lets the user change a cell in place, like `editable` of `column()` in the PHP package
-`laravel-table-builder` 1.22.0. The Vue component posts the row key, the column and the new value to a signed url, and
+`laravel-table-builder` 1.23.0. The Vue component posts the row key, the column and the new value to a signed url, and
 the endpoint checks the value and stores it. The [spreadsheet layout](layout.md#layout) sends several cells at once, see
 [Batches](#batches).
 

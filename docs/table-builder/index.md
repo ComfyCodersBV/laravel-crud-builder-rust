@@ -6,7 +6,7 @@ Sortable, searchable and filterable tables for [Laravel Rust](https://laravel.co
 [`tranquil-tools/laravel-table-builder`](https://docs.comfycoders.nl/laravel-vue-table-builder). Define a table in Rust:
 columns, filters, search, sorting and pagination. The crate turns it into the same Inertia props as the PHP package, so
 the unchanged Vue renderer [`laravel-vue-table-builder`](https://github.com/ComfyCodersBV/laravel-vue-table-builder)
-displays it. These docs describe `tranquil-tools-table-builder` 0.8.0.
+displays it. These docs describe `tranquil-tools-table-builder` 0.9.0.
 
 ## Quick start
 
@@ -77,9 +77,12 @@ defineProps<{ products: TableData }>()
 ## What it covers
 
 - Columns with label, sortable, searchable, hideable, alignment, classes, boolean and a format closure
-- Select, text and callback filters, select and callback filters with several values and presets, pinned filters and toggle filters
+- Select, text, number and callback filters, select and callback filters with several values and presets, pinned filters
+  and toggle filters
 - Date and date range filters with presets, a display timezone and an end column for overlapping periods
 - Global search and per-column search inputs, with a normalizer for the typed value
+- Power search: `key:value` tokens in the global search for every filter, with lists, negation, number and date
+  conditions and notices for tokens that do not apply
 - Default sort, per-page options, length-aware pagination, prefixed query keys and defaults on the provider
 - Totals over every page of the filtered query or over the current page
 - Row actions with per row visibility, disabled states, confirmations, icons, downloads, new tabs and Inertia visit options
@@ -105,7 +108,7 @@ see the [Form Builder](../form-builder/index.md).
 ## Parity with PHP
 
 The tests render every scenario of a fixture through the Laravel Rust router and compare the props with those of the PHP
-package `laravel-table-builder` 1.22.0, on SQLite, MySQL and PostgreSQL, with 0 differences. Where the API or
+package `laravel-table-builder` 1.23.0, on SQLite, MySQL and PostgreSQL, with 0 differences. Where the API or
 Laravel Rust differs, see [Differences with PHP](differences.md).
 
 ## Dependencies

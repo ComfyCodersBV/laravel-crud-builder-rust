@@ -5,6 +5,7 @@
     - [Defining Tables](table-builder/tables.md)
     - [Columns and Search](table-builder/columns.md)
     - [Filters](table-builder/filters.md)
+    - [Power Search](table-builder/power-search.md)
     - [Layout and Appearance](table-builder/layout.md)
     - [Totals](table-builder/totals.md)
     - [Row Actions](table-builder/row-actions.md)

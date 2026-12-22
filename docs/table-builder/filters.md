@@ -23,6 +23,8 @@ A filter with the key of an earlier one replaces it. These options work on every
 | `multiple(true)` | Lets a select or callback filter take several values, see [Several values](#several-values) |
 | `select_presets([...])` | Quick choices of a multiple filter, see [Presets of a multiple filter](#presets-of-a-multiple-filter) |
 | `pinned(true)` | Shows the filter in the toolbar, see [Pinned filters](#pinned-filters) |
+| `search_key("country")` | The key of the filter in the [power search](power-search.md) |
+| `without_search_key()` | Leaves the filter out of the power search |
 
 ## Select filter
 
@@ -41,6 +43,24 @@ A value of the wrong type, such as `active=abc` on an integer filter, matches no
 ## Text filter
 
 `Filter::text(key)` matches rows whose column contains the value. `%`, `_` and `\` match literally.
+
+## Number filter
+
+`Filter::number(key)` matches rows whose numeric column lies in a range, like `numberFilter()` in the PHP
+package 1.23.0.
+
+```rust
+let table = table.filter(Filter::number("logins").label("Logins").column("login_count"));
+```
+
+- The value is `min..max` with either end optional, such as `products_filter[price]=10..50`, `10..` or `..50`. A single
+  number matches exactly.
+- A bound is a number as PHP's `is_numeric` reads it, with a dot for decimals.
+- A bound that is not a number is ignored, so `abc..50` keeps the rows up to `50` and `abc` adds no condition.
+- A whole number binds as an integer, any other number as a float.
+- `column` filters another column than the key.
+- The props send the filter with `type: 'number'`, without options. The Vue component shows two inputs, labelled
+  with the translations `filters.min` and `filters.max`.
 
 ## Callback filter
 
@@ -62,11 +82,13 @@ let table = table.filter(Filter::callback(
 
 The closure gets the query and the chosen value, and returns the query. It must be `Send + Sync + 'static`.
 
+`validate_using` and `apply_using` change how the filter reads a [power search](power-search.md#callback-hooks) token.
+
 ## Several values
 
 `multiple(true)` on a select or callback filter lets the renderer offer several values at once, like `multiple: true` of
 `selectFilter()` and `callbackFilter()` in the PHP package. Every filter sends `multiple` in the props, `false` by
-default. On text and date filters `multiple` does nothing.
+default. On text, number and date filters `multiple` does nothing.
 
 ```rust
 use laravel::db::col;
@@ -115,7 +137,7 @@ let table = table.filter(
   order and without duplicates. A label given twice keeps its first place and its last values.
 - A preset needs a label and at least one value, and every value must be one of the option keys. Presets on a filter
   without `multiple(true)` or with any of those mistakes make `render` return `Error::Definition`.
-- On text, date and toggle filters `select_presets` does nothing. A date range filter keeps its own
+- On text, number, date and toggle filters `select_presets` does nothing. A date range filter keeps its own
   [presets](#presets).
 
 ## Pinned filters
@@ -207,7 +229,8 @@ let table = table
 - `default_from`, `default_to` and `default_preset` set the range when the request has none.
 
 `end_column`, `presets`, `week_start`, `default_from`, `default_to` and `default_preset` only change
-`Filter::date_range`. On other filters they do nothing, like `column` and `timezone` on a select or text filter.
+`Filter::date_range`. On other filters they do nothing, like `column` on a select or text filter and `timezone` on a
+filter that is not a date filter.
 
 ### Overlapping periods
 
