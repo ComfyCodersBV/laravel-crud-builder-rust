@@ -18,7 +18,17 @@ impl TableDefinition for ProductsTable {
 
     const NAME: &'static str = "ProductsTable";
 
-    async fn table(&self, _request: &Request) -> laravel::Result<Table<Product>> {
+    async fn table(&self, request: &Request) -> laravel::Result<Table<Product>> {
+        let signed_in = request.user::<User>().await?;
+        let stock_editor = Editable::number()
+            .min(0.0)
+            .max(1000.0)
+            .can(move |product: &Product| {
+                signed_in
+                    .as_ref()
+                    .is_some_and(|user| ProductPolicy::update(user, product))
+            });
+
         Ok(Table::for_query(db::table("products"))
             .name("products")
             .column(Column::new("name").editable(Editable::text().required()))
@@ -26,21 +36,12 @@ impl TableDefinition for ProductsTable {
                 ("office", "Office"),
                 ("kitchen", "Kitchen"),
             ])))
-            .column(
-                Column::new("stock").editable(
-                    Editable::number()
-                        .min(0.0)
-                        .max(1000.0)
-                        .can(|product: &Product| product.active == 1),
-                ),
-            )
+            .column(Column::new("stock").editable(stock_editor))
             .column(Column::new("active").editable(Editable::toggle())))
     }
 
-    async fn authorize_edit(&self, request: &Request, column: &str) -> bool {
-        let user = request.user::<User>().await.ok().flatten();
-
-        user.as_ref().is_some_and(ProductPolicy::update)
+    async fn authorize_edit(&self, request: &Request, _column: &str) -> bool {
+        request.user::<User>().await.ok().flatten().is_some()
     }
 
     // from_signed_parameters as in Table definitions
@@ -136,8 +137,9 @@ The endpoint asks `authorize_edit(request, column)` before anything else and ans
 url copied from another user's page. A column that is not editable then gets `404`. A row whose `can` refuses gets
 `403`.
 
-`authorize_edit` is async and gets the request, so it can check a policy for the signed-in user, as in the example
-above. It is also asked while the table renders, so a refused column sends no `__editable` cells.
+`authorize_edit` is async and gets the request, so it can check the signed-in user, as in the example above. It is
+also asked while the table renders, so a refused column sends no `__editable` cells. A policy per row goes in `can`, as
+the `stock` editor of the example does: read the user in `table()`, because `can` is a synchronous closure.
 
 ### Which rows
 
