@@ -145,10 +145,11 @@ performed, as PHP's `performBulkAction` returns for a table that is not built fr
 
 - `tranquil_tools_table_builder::bulk_action` as a `POST` route in the `web` group with `ValidateSignature`.
 - `tranquil_tools_table_builder::reorder` as a `POST` route in the `web` group with `ValidateSignature`.
+- `tranquil_tools_table_builder::update_cell` as a `POST` route in the `web` group with `ValidateSignature`.
 - `tranquil_tools_table_builder::export` as a `GET` route in the `web` group, without `ValidateSignature`. See
   [Export security](export.md#security).
 
-The provider uses the paths `/table/bulk-action`, `/table/reorder` and `/table/export`.
+The provider uses the paths `/table/bulk-action`, `/table/reorder`, `/table/update-cell` and `/table/export`.
 
 ## Security
 

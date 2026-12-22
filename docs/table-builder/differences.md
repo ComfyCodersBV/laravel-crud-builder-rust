@@ -1,7 +1,7 @@
 # Differences with PHP
 
 `tranquil-tools-table-builder` renders the same props as the PHP package
-[`tranquil-tools/laravel-table-builder`](https://docs.comfycoders.nl/laravel-vue-table-builder) 1.20.1, so the Vue
+[`tranquil-tools/laravel-table-builder`](https://docs.comfycoders.nl/laravel-vue-table-builder) 1.21.0, so the Vue
 component shows the same table. The Rust API follows Rust and Laravel Rust, so it differs where they differ from PHP and
 Laravel.
 
@@ -178,6 +178,25 @@ See [Model Tables and Relations](model-tables.md).
 - **The transaction is on the default connection:** a table on another connection is still reordered, but its reads and
   writes do not share the transaction.
 
+### Inline editing
+
+- **Edit authorization is on the definition:** `TableDefinition::authorize_edit(request, column)` replaces PHP's
+  `authorizeEdit(Request $request, string $column)`. It is async and returns `false` by default, as in PHP. Rust also
+  asks it while the table renders, so a refused column sends no `__editable` cells.
+- **Editors are builders:** `Editable::number().decimals(2).min(0.0).max(10.0).step(0.5)` replaces
+  `Editable::number($decimals, $min, $max, $step)`. PHP's `rules()` takes Laravel validation rules, Rust takes
+  `required()` and `rule(closure)`, which returns the message of a value it refuses. The editor messages are the English
+  Laravel messages with the column label.
+- **No model saves:** PHP fills the Eloquent model and saves it, so casts and model events run. Rust updates the column
+  through the table's query and the row key, also on a model table. Use `save_using` to save through a model.
+- **Row keys of the wrong type answer `404`:** the endpoint reads one row of the table's query to learn whether the row
+  key is a number or text. An id such as `"abc"` for a number key gets `404` without a query, where PHP asks the
+  database.
+- **A row that left the query after its save:** PHP sets the new value on the row it read and renders that. Rust renders
+  the serialized row with the new value, so format closures get the row as it was read before the save.
+
+See [Inline Editing](inline-editing.md).
+
 ## Laravel Rust gaps
 
 These parts of PHP have no Laravel Rust counterpart, so the crate works around them:
@@ -198,18 +217,21 @@ These parts of PHP have no Laravel Rust counterpart, so the crate works around t
   `laravel::db::Builder`, so reordering reads the rows in the order of the query and sorts them on the reorder column
   itself.
 - **Policies need the user type:** a package cannot call `request.can(...)` for the application's `User`, so bulk
-  actions, the export and reordering take the outcome of your policy check as a `bool`.
+  actions, the export and reordering take the outcome of your policy check as a `bool`. An editor's `can` is a
+  synchronous closure, so read the user before the table is defined and check the policy in the closure.
 - **A model query cannot be read as rows of another type:** `Table::for_model` turns a `Builder<M>` into a plain query
   with `select_column("<table>.*")`, which drops the relations its `with` would load. The table then loads its named
   relations itself.
 - **Relations do not expose their keys:** a table cannot join the related table as PHP's power joins do. Sorting runs a
   subquery on the related table instead.
 - **`props!` keys are literal identifiers,** so the `TRANSLATIONS_PROP` constant cannot be used as a prop name.
+- **No generic model save:** a package cannot fill and save the application's model type from a column name, so the
+  inline edit endpoint updates the table's query. `save_using` gets the row to save it through a model.
 
 ## Parity
 
 The tests render every scenario of a fixture through the Laravel Rust router and compare the props with fixtures dumped
-from the PHP package `laravel-table-builder` 1.20.1. The comparison includes object key order and every pagination url,
+from the PHP package `laravel-table-builder` 1.21.0. The comparison includes object key order and every pagination url,
 on SQLite, MySQL and PostgreSQL, with 0 differences. Both sides freeze the clock, so the date presets give the same
 ranges.
 

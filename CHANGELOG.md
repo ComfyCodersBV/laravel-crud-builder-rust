@@ -2,6 +2,11 @@
 
 All notable changes to `tranquil-tools-crud-builder` will be documented in this file.
 
+## 0.2.0 - 2026-12-22
+* The table builder docs describe `tranquil-tools-table-builder` 0.7.0 on the new Inline Editing page: `Column::editable` with the text, select, number, checkbox and toggle editors, `required`, `rule`, `can` and `save_using`, `TableDefinition::authorize_edit`, which refuses by default, the `POST /table/update-cell` endpoint with its validation, responses and security, and the `editable`, `__editable` and `inlineEdit` props.
+* The table builder docs list the differences with PHP for inline editing and the Laravel Rust gap that a package cannot save the application's model, and name `update_cell` among the routes to register with `without_routes()`.
+* The table builder docs compare with the PHP package `laravel-table-builder` 1.21.0.
+
 ## 0.1.14 - 2026-12-15
 * The crate depends on `tranquil-tools-table-builder` 0.6.1 and `tranquil-tools-form-builder` 0.5.0, where it resolved only to table builder 0.2.x and form builder 0.4.x before, so an application can use multiple select filters, select presets, pinned filters and toggle filters with a default value. The generated code and the demo compile against them unchanged.
 * The table builder docs describe `tranquil-tools-table-builder` 0.6.1: a toggle filter sends `defaultValue` after `toggle`, and the Vue renderer leaves `filter[key]` out of the url when the default option is picked. They compare with the PHP package `laravel-table-builder` 1.20.1.

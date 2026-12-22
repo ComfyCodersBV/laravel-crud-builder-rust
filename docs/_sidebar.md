@@ -11,6 +11,7 @@
     - [Bulk Actions](table-builder/bulk-actions.md)
     - [CSV Export](table-builder/export.md)
     - [Reordering](table-builder/reordering.md)
+    - [Inline Editing](table-builder/inline-editing.md)
     - [Model Tables and Relations](table-builder/model-tables.md)
     - [Differences with PHP](table-builder/differences.md)
 - Form Builder
