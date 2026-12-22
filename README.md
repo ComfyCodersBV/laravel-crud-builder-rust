@@ -305,7 +305,7 @@ The Rust stubs hold Rust code, so a PHP stub cannot be reused for them. The page
 
 A resource or model name that is no Rust identifier, whose module is a Rust keyword, such as `Type`, or that appears in the handlers or table stub, such as `Table` or `Request`, fails with exit code `1`, because the generated code would not compile. The same holds for a model whose variable clashes with a name in those stubs, such as `Input`, `Inertia` or `Create`. Names that only the form uses, such as `Email` or `Text`, are allowed: the form names each model by its full path.
 
-The editable code of `--editable` names `Arc`, `Editable`, `can_update`, `max_characters` and `signed_in`, so a resource or model with one of those names fails too, also without `--editable`. A table stub copied before 0.5.0 has no `{{ request }}`, `{{ editors }}`, `{{ authorization }}` and `{{ helpers }}`: `--editable` then keeps every column read only and warns. Without `--editable` they are left empty, and `{{ request }}` is `_request`.
+The editable code of `--editable` names `Arc`, `Editable`, `can_update`, `max_characters` and `signed_in`, so `--editable` fails with exit code `1` for a resource or model with one of those names. A table stub copied before 0.5.0 has no `{{ request }}`, `{{ editors }}`, `{{ authorization }}` and `{{ helpers }}`: `--editable` then keeps every column read only and warns. Without `--editable` they are left empty, and `{{ request }}` is `_request`.
 
 The generated files are formatted as `cargo fmt` formats them, except a form or input struct without fields, which `cargo fmt` puts on one line.
 
@@ -440,7 +440,7 @@ These parts of PHP's `make:crud` have no Laravel Rust counterpart, so the crate 
 - No Composer `vendor/` directory with the Vue sources: the application installs the builders from Git with npm.
 - `laravel-rust`'s database needs a driver feature, so this crate builds on its own only with `sqlite`, `mysql` or `postgres`.
 - No gate that finds a policy by model, and an editor's `can` is synchronous: the editable table calls `ArticlePolicy::update` by name in a closure, with the user read before the table is defined.
-- No public email validator: the editor of an email column checks no address format.
+- The `laravel` facade does not re-export `valid_email`, and `Rule::email()` only runs in async request validation: the editor of an email column checks no address format.
 
 ## Demo
 

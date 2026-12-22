@@ -33,5 +33,5 @@ A resource or model name that appears in the handlers or table stub, such as `Ta
 `1`, because the generated code would not compile. The same holds for a model whose variable clashes with a name in
 those stubs, such as `Input`, `Inertia` or `Create`.
 
-The editable code of `--editable` names `Arc`, `Editable`, `can_update`, `max_characters` and `signed_in`, so a resource
-or model with one of those names fails too, also without `--editable`.
+With editable columns the table also names `Arc`, `Editable`, `can_update`, `max_characters` and `signed_in`, so
+`--editable` fails with exit code `1` for a resource or model with one of those names.

@@ -137,9 +137,10 @@ Add them as in the stub of the crate.
 - **No `editable` config:** the crate has no config, so `--editable` is the only switch, and the default is read only, as
   PHP's default `false`. PHP's `true` and `'ask'`, which make the columns editable without the option or ask for them,
   have no counterpart.
-- **No email check:** PHP adds the `email` rule to a column whose name holds `email`. Laravel Rust's email validator is
-  not public and its rules are async, where `rule` is a synchronous closure, so the editor only checks `required` and the
-  length. Add a `rule` with your own check when the address must be valid.
+- **No email check:** PHP adds the `email` rule to a column whose name holds `email`. `valid_email` of `laravel-rust-http`
+  is not re-exported by the `laravel` facade, and `Rule::email()` only runs in request validation, which is async, where
+  `rule` is a synchronous closure. So the editor only checks `required` and the length. Add a `rule` with your own check
+  when the address must be valid.
 - **A named policy:** PHP's `can('update', $article)` finds the policy through the gate and refuses the row when there
   is none. Rust calls `ArticlePolicy::update` by name, so the application does not compile until the policy exists.
 - **A stub without the placeholders stays read only,** where PHP adds the authorization methods before the closing brace

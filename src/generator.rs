@@ -46,13 +46,11 @@ const DEFAULT_STUBS: [(&str, &str); 6] = [
 
 const RESERVING_STUBS: [&str; 2] = [CONTROLLER_STUB, TABLE_STUB];
 
-const GENERATED_IDENTIFIERS: [&str; 25] = [
-    "Arc",
+const GENERATED_IDENTIFIERS: [&str; 20] = [
     "Column",
     "Date",
     "DateTime",
     "Decimal",
-    "Editable",
     "FormDefinition",
     "Map",
     "Option",
@@ -66,11 +64,16 @@ const GENERATED_IDENTIFIERS: [&str; 25] = [
     "Time",
     "Uuid",
     "Value",
-    "can_update",
     "crud_translation",
     "inertia",
-    "max_characters",
     "props",
+];
+
+pub const EDITING_IDENTIFIERS: [&str; 5] = [
+    "Arc",
+    "Editable",
+    "can_update",
+    "max_characters",
     "signed_in",
 ];
 
@@ -506,11 +509,7 @@ impl Crud<'_> {
     pub fn table(&self, stub: &str) -> String {
         let names = self.names;
         let mut columns = String::new();
-        let editors = if supports_editing(stub) {
-            self.editors()
-        } else {
-            Vec::new()
-        };
+        let editors = self.editors(stub);
 
         match self.schema {
             Some(schema) => {
@@ -602,21 +601,7 @@ impl Crud<'_> {
             ));
         }
 
-        let (request, bindings, authorization, helpers) = if editable {
-            (
-                "request".to_owned(),
-                editor_bindings(&editors),
-                EDIT_AUTHORIZATION.to_owned(),
-                can_update_helper(self.model, &self.model_variable(), &policy),
-            )
-        } else {
-            (
-                "_request".to_owned(),
-                String::new(),
-                String::new(),
-                String::new(),
-            )
-        };
+        let (request, bindings, authorization, helpers) = self.editing_parts(&editors, &policy);
 
         replace(
             stub,
@@ -635,8 +620,30 @@ impl Crud<'_> {
         )
     }
 
-    fn editors(&self) -> Vec<(String, Editor)> {
-        let Some(schema) = self.schema else {
+    fn editing_parts(
+        &self,
+        editors: &[(String, Editor)],
+        policy: &str,
+    ) -> (String, String, String, String) {
+        if editors.is_empty() {
+            return (
+                "_request".to_owned(),
+                String::new(),
+                String::new(),
+                String::new(),
+            );
+        }
+
+        (
+            "request".to_owned(),
+            editor_bindings(editors),
+            EDIT_AUTHORIZATION.to_owned(),
+            can_update_helper(self.model, &self.model_variable(), policy),
+        )
+    }
+
+    fn editors(&self, stub: &str) -> Vec<(String, Editor)> {
+        let Some(schema) = self.schema.filter(|_| supports_editing(stub)) else {
             return Vec::new();
         };
 
@@ -688,19 +695,24 @@ fn editor_bindings(editors: &[(String, Editor)]) -> String {
 }
 
 fn can_update_helper(model: &str, variable: &str, policy: &str) -> String {
-    let signature = format!(
-        "fn can_update(signed_in: Option<Arc<User>>) -> impl Fn(&{model}) -> bool + Send + Sync + 'static {{"
-    );
-    let signature = if signature.len() <= MAX_LINE_WIDTH {
-        signature
-    } else {
-        format!(
-            "fn can_update(\n    signed_in: Option<Arc<User>>,\n) -> impl Fn(&{model}) -> bool + Send + Sync + 'static {{"
-        )
-    };
+    let signature = can_update_signature(model);
 
     format!(
         "\n\n{signature}\n    move |{variable}: &{model}| {{\n        signed_in\n            .as_deref()\n            .is_some_and(|signed_in| {policy}::update(signed_in, {variable}))\n    }}\n}}"
+    )
+}
+
+fn can_update_signature(model: &str) -> String {
+    let signature = format!(
+        "fn can_update(signed_in: Option<Arc<User>>) -> impl Fn(&{model}) -> bool + Send + Sync + 'static {{"
+    );
+
+    if signature.len() <= MAX_LINE_WIDTH {
+        return signature;
+    }
+
+    format!(
+        "fn can_update(\n    signed_in: Option<Arc<User>>,\n) -> impl Fn(&{model}) -> bool + Send + Sync + 'static {{"
     )
 }
 

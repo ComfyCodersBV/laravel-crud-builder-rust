@@ -1,3 +1,5 @@
+use std::sync::LazyLock;
+
 use regex::Regex;
 
 use crate::detection::{
@@ -6,8 +8,6 @@ use crate::detection::{
 use crate::naming::headline;
 use crate::rust_source::{is_identifier, string_literal};
 
-pub const EDITABLE_COLUMNS_ALL: &str = "*";
-
 const DEFAULT_DECIMALS: u32 = 2;
 const SKIPPED_TYPES: [&str; 1] = ["uuid"];
 const UNSIGNED: &str = "unsigned";
@@ -15,6 +15,13 @@ const STATEMENT_INDENT: &str = "        ";
 const CONTINUATION_INDENT: &str = "            ";
 const MAX_WIDTH: usize = 100;
 const SHORT_WIDTH: usize = 60;
+
+static PRECISION: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"\((\d+)\s*,\s*(\d+)\)").expect("the precision pattern is valid"));
+static LENGTH: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"\((\d+)\)").expect("the length pattern is valid"));
+static ENUM_TYPE: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"(?is)^enum\((.*)\)$").expect("the enum pattern is valid"));
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 enum EditorRoot {
@@ -145,13 +152,7 @@ pub fn editor_variable(column: &str) -> String {
 
 fn number_editor(type_name: &str, column_type: &str, required: bool) -> Editor {
     let unsigned = column_type.to_ascii_lowercase().contains(UNSIGNED);
-    let mut calls = if is_decimal_type(type_name) {
-        decimal_calls(column_type, unsigned)
-    } else if unsigned {
-        vec![".min(0.0)".to_owned()]
-    } else {
-        Vec::new()
-    };
+    let mut calls = number_calls(type_name, column_type, unsigned);
 
     calls.extend(required_call(required));
 
@@ -161,6 +162,18 @@ fn number_editor(type_name: &str, column_type: &str, required: bool) -> Editor {
         boolean: false,
         max_characters: false,
     }
+}
+
+fn number_calls(type_name: &str, column_type: &str, unsigned: bool) -> Vec<String> {
+    if is_decimal_type(type_name) {
+        return decimal_calls(column_type, unsigned);
+    }
+
+    if unsigned {
+        return vec![".min(0.0)".to_owned()];
+    }
+
+    Vec::new()
 }
 
 fn decimal_calls(column_type: &str, unsigned: bool) -> Vec<String> {
@@ -185,25 +198,14 @@ fn decimal_calls(column_type: &str, unsigned: bool) -> Vec<String> {
 }
 
 fn decimal_bounds(column_type: &str) -> (u32, Option<String>) {
-    let precision = Regex::new(r"\((\d+)\s*,\s*(\d+)\)").expect("the precision pattern is valid");
-
-    let Some(captures) = precision.captures(column_type) else {
+    let Some(captures) = PRECISION.captures(column_type) else {
         return (DEFAULT_DECIMALS, None);
     };
 
     let total: usize = captures[1].parse().unwrap_or_default();
     let decimals: usize = captures[2].parse().unwrap_or_default();
-    let whole_digits = total.saturating_sub(decimals);
-    let whole = if whole_digits > 0 {
-        "9".repeat(whole_digits)
-    } else {
-        "0".to_owned()
-    };
-    let fraction = if decimals > 0 {
-        "9".repeat(decimals)
-    } else {
-        "0".to_owned()
-    };
+    let whole = nines(total.saturating_sub(decimals));
+    let fraction = nines(decimals);
 
     (
         u32::try_from(decimals).unwrap_or(u32::MAX),
@@ -211,10 +213,17 @@ fn decimal_bounds(column_type: &str) -> (u32, Option<String>) {
     )
 }
 
+fn nines(digits: usize) -> String {
+    if digits == 0 {
+        return "0".to_owned();
+    }
+
+    "9".repeat(digits)
+}
+
 fn text_editor(column_type: &str, label: &str, required: bool) -> Editor {
     let mut calls = required_call(required);
-    let length = Regex::new(r"\((\d+)\)").expect("the length pattern is valid");
-    let maximum = length
+    let maximum = LENGTH
         .captures(column_type)
         .map(|captures| captures[1].to_owned());
 
@@ -242,9 +251,7 @@ fn required_call(required: bool) -> Vec<String> {
 }
 
 fn enum_options(column_type: &str) -> Vec<(String, String)> {
-    let pattern = Regex::new(r"(?is)^enum\((.*)\)$").expect("the enum pattern is valid");
-
-    let Some(captures) = pattern.captures(column_type) else {
+    let Some(captures) = ENUM_TYPE.captures(column_type) else {
         return Vec::new();
     };
 

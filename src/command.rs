@@ -6,9 +6,10 @@ use laravel::db;
 
 use crate::app_models::{AppModel, DEFAULT_KEY, app_models, module_sources};
 use crate::detection::{DetectedSchema, SchemaDetector};
-use crate::editable::{EDITABLE_COLUMNS_ALL, is_editable_column};
+use crate::editable::is_editable_column;
 use crate::generator::{
-    CONTROLLER_STUB, Crud, FORM_STUB, POLICIES_MODULE, Stubs, TABLE_STUB, supports_editing,
+    CONTROLLER_STUB, Crud, EDITING_IDENTIFIERS, FORM_STUB, POLICIES_MODULE, Stubs, TABLE_STUB,
+    supports_editing,
 };
 use crate::resource::{ResourceNames, model_parameter};
 use crate::rust_source::{field_identifier, identifiers, is_identifier};
@@ -54,10 +55,9 @@ pub struct MakeCrud {
         long,
         value_name = "COLUMNS",
         num_args = 0..=1,
-        default_missing_value = EDITABLE_COLUMNS_ALL,
         help = "Make table columns editable inline: every suitable column, or a comma-separated list"
     )]
-    editable: Option<String>,
+    editable: Option<Option<String>>,
     #[arg(short, long, help = "Overwrite existing files")]
     force: bool,
 }
@@ -107,11 +107,17 @@ impl MakeCrud {
             stubs.get(TABLE_STUB),
             console,
         );
-        let policy_module = if editable_columns.is_empty() {
-            POLICIES_MODULE
-        } else {
-            policy_module(&base_path, &model, &models, console)
-        };
+
+        if !editable_columns.is_empty() && uses_editing_identifier(&names, &model) {
+            console.error(format!(
+                "The name \"{}\" or the model \"{model}\" is a name the editable table uses: {}.",
+                self.name,
+                EDITING_IDENTIFIERS.join(", ")
+            ));
+
+            return Ok(FAILURE);
+        }
+        let policy_module = policy_module(&base_path, &model, &models, &editable_columns, console);
 
         let crud = Crud {
             names: &names,
@@ -261,10 +267,9 @@ impl MakeCrud {
             })
             .unwrap_or_default();
 
-        let columns = if option == EDITABLE_COLUMNS_ALL {
-            candidates
-        } else {
-            requested_editable_columns(option, &candidates, console)
+        let columns = match option {
+            None => candidates,
+            Some(list) => requested_editable_columns(list, &candidates, console),
         };
 
         if !columns.is_empty() && !supports_editing(table_stub) {
@@ -374,8 +379,13 @@ fn policy_module(
     base_path: &Path,
     model: &str,
     models: &[AppModel],
+    editable_columns: &[String],
     console: &mut Console,
 ) -> &'static str {
+    if editable_columns.is_empty() {
+        return POLICIES_MODULE;
+    }
+
     if !models.iter().any(|candidate| candidate.name == USER_MODEL) {
         console.warn(format!(
             "Model [{USER_MODEL}] not found in src/models - the editable table reads the signed-in user as crate::models::{USER_MODEL}."
@@ -412,6 +422,14 @@ fn generated_names(names: &ResourceNames) -> [String; 4] {
         names.table_class.clone(),
         names.input_class.clone(),
     ]
+}
+
+fn uses_editing_identifier(names: &ResourceNames, model: &str) -> bool {
+    generated_names(names)
+        .iter()
+        .map(String::as_str)
+        .chain([model, model_parameter(model).as_str()])
+        .any(|name| EDITING_IDENTIFIERS.contains(&name))
 }
 
 fn is_valid_model(model: &str, names: &ResourceNames, reserved: &[String]) -> bool {

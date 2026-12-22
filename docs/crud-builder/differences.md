@@ -57,7 +57,8 @@ These parts of PHP's `make:crud` have no Laravel Rust counterpart, so the crate 
   `postgres`.
 - No gate that finds a policy by model, and an editor's `can` is synchronous: the editable table calls
   `ArticlePolicy::update` by name in a closure, with the user read before the table is defined.
-- No public email validator: the editor of an email column checks no address format.
+- The `laravel` facade does not re-export `valid_email`, and `Rule::email()` only runs in async request validation: the
+  editor of an email column checks no address format.
 
 ## Parity
 

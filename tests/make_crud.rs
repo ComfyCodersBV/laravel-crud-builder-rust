@@ -604,3 +604,35 @@ async fn it_keeps_columns_read_only_with_a_table_stub_without_the_edit_placehold
         0
     );
 }
+
+#[laravel::test(app = project_app)]
+async fn it_takes_an_editable_star_as_a_column_name(app: Application) {
+    let project = Project::current().with_models().with_tables().await;
+
+    app.command(&format!("{FULL_COMMAND} --editable=*"))
+        .await
+        .assert_successful()
+        .assert_error_output_contains("Column [*] cannot be edited inline - it stays read only.");
+
+    assert_eq!(
+        editable_count(&project.read("src/tables/article_table.rs")),
+        0
+    );
+}
+
+#[laravel::test(app = project_app)]
+async fn it_reserves_the_names_of_the_editable_table_only_for_editable_columns(app: Application) {
+    let project = Project::current().with_models().with_tables().await;
+
+    app.command("make:crud Arc --model=Article --pages --destroy")
+        .await
+        .assert_exit_code(0);
+
+    app.command("make:crud Editable --model=Article --pages --destroy --editable")
+        .await
+        .assert_exit_code(1)
+        .assert_error_output_contains("is a name the editable table uses");
+
+    assert!(project.exists("src/http/handlers/arcs.rs"));
+    assert!(!project.exists("src/http/handlers/editables.rs"));
+}
