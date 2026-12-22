@@ -23,6 +23,9 @@ Laravel.
 - **The request is trimmed:** `TableRequest` trims every query value and turns an empty one into `null`, as Laravel's
   default `TrimStrings` and `ConvertEmptyStringsToNull` middleware do, and leaves those values out of the urls it
   builds. The table reads the same values as a PHP table behind that middleware.
+  The endpoints read their body through Laravel Rust's own `TrimStrings` and `ConvertEmptyStringsToNull`, so a cell, a
+  bulk action or a new order follows the middleware of your app. That `TrimStrings` trims whitespace only, where PHP's
+  `Str::trim` also trims invisible characters such as a zero width space: a Laravel Rust gap.
 - **Definition errors come from `render`:** PHP throws while the table is defined. Rust returns `Error::Definition` from
   `render`, whether a filter value is present or not.
 - **Table definitions replace table classes:** a `TableDefinition` with a `NAME` replaces PHP's `AbstractTable`
