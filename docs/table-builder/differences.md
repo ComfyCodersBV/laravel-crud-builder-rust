@@ -1,7 +1,7 @@
 # Differences with PHP
 
 `tranquil-tools-table-builder` renders the same props as the PHP package
-[`tranquil-tools/laravel-table-builder`](https://docs.comfycoders.nl/laravel-vue-table-builder) 1.21.0, so the Vue
+[`tranquil-tools/laravel-table-builder`](https://docs.comfycoders.nl/laravel-vue-table-builder) 1.22.0, so the Vue
 component shows the same table. The Rust API follows Rust and Laravel Rust, so it differs where they differ from PHP and
 Laravel.
 
@@ -34,7 +34,8 @@ Laravel.
   such a table returns `Error::Definition` from `render`, where PHP throws a `PaginationException`, and so does
   `Total::using`, which needs a query. Use `Total::using_rows`.
 - **Endpoint configuration is on the provider:** `signature_ttl`, `signatures_never_expire` and `without_routes` replace
-  `table-builder.routes.signature_ttl` and `table-builder.routes.middleware`.
+  `table-builder.routes.signature_ttl` and `table-builder.routes.middleware`, and `inline_edit_batch_limit` replaces
+  `table-builder.inline_edit.batch_limit`.
 - **`LIKE` escaping uses `\`:** PHP escapes wildcards with `ESCAPE '!'`. This crate uses the `contains` condition of
   `laravel::db`, which escapes with `\`. Both match the same rows.
 
@@ -50,6 +51,9 @@ Laravel.
 - **Row classes are typed:** `row_class` returns a text or a `RowClass`. PHP's `['font-bold' => $condition]` becomes
   `RowClass::list([...]).when("font-bold", condition)`.
 - **Cell and head classes are split:** `cell_class` and `head_class` replace `class($cell, $head)`.
+- **A layout toggle with its own layouts:** `layout_toggle_between(layouts)` replaces PHP's `layoutToggle([...])`,
+  because a Rust method takes one type. A layout outside the known ones cannot be written in Rust, so only fewer than
+  two layouts is a definition error.
 - **The normalized search is its own method:** `with_normalized_global_search(columns, normalize)` replaces
   `withGlobalSearch(columns:, normalize:)`, `SearchInput::normalize` replaces `searchInput(normalize:)` and
   `Column::normalize_search` replaces `column(normalizeSearch:)`. The label of `withGlobalSearch(label:)` becomes
@@ -191,7 +195,7 @@ See [Model Tables and Relations](model-tables.md).
   through the table's query and the row key, also on a model table. Use `save_using` to save through a model.
 - **Row keys of the wrong type answer `404`:** the endpoint reads one row of the table's query to learn whether the row
   key is a number or text. An id such as `"abc"` for a number key gets `404` without a query, where PHP asks the
-  database.
+  database. In a batch such a key gets `422` with `inline_edit.not_found`.
 - **A row that left the query after its save:** PHP sets the new value on the row it read and renders that. Rust renders
   the serialized row with the new value, so format closures get the row as it was read before the save.
 
@@ -231,7 +235,7 @@ These parts of PHP have no Laravel Rust counterpart, so the crate works around t
 ## Parity
 
 The tests render every scenario of a fixture through the Laravel Rust router and compare the props with fixtures dumped
-from the PHP package `laravel-table-builder` 1.21.0. The comparison includes object key order and every pagination url,
+from the PHP package `laravel-table-builder` 1.22.0. The comparison includes object key order and every pagination url,
 on SQLite, MySQL and PostgreSQL, with 0 differences. Both sides freeze the clock, so the date presets give the same
 ranges.
 

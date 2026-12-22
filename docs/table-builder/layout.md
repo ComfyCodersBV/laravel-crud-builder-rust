@@ -36,19 +36,43 @@ Table::for_query(db::table("products"))
 ```
 
 How the Vue component renders each of these is the same as in PHP, see the
-[PHP docs](https://docs.comfycoders.nl/laravel-vue-table-builder) on the grid layout, row links, the empty state and the
+[PHP docs](https://docs.comfycoders.nl/laravel-vue-table-builder) on the grid layout, the spreadsheet layout, row links,
+the empty state and the
 Vue component.
 
 ## Layout
 
 - `layout(Layout::Grid)`, or `grid()`, renders tiles instead of rows. `Layout::Table` is the default.
+- `layout(Layout::Spreadsheet)`, or `spreadsheet()`, renders a grid of cells to edit with the keyboard, like the PHP
+  package 1.22.0. It edits the [editable columns](inline-editing.md) and saves several cells at once, see
+  [Batches](inline-editing.md#batches).
 - `layout_toggle(true)` lets the user switch between the list and the grid. The choice lives in the `layout` query key,
-  prefixed like the other keys, such as `products_layout`. An unknown value falls back to the configured layout, and
-  without the toggle the query key is ignored.
+  prefixed like the other keys, such as `products_layout`. A value the toggle does not offer falls back to the
+  configured layout, and without the toggle the query key is ignored.
+- `layout_toggle_between(layouts)` offers other layouts than the list and the grid, see below.
 - `grid_below(Breakpoint::Md)` shows tiles below that breakpoint and the table from it, without a toggle.
   `grid_below(None)` turns it off again.
 
-The props send `layout`, `defaultLayout`, `layoutToggle` and `gridBelow`.
+The props send `layout`, `defaultLayout`, `layoutToggle`, `layouts`, `gridBelow` and `stickyFirstColumn`. `layouts`
+holds the offered layouts, or `[]` without the toggle.
+
+The translations have `layout.spreadsheet` and the `spreadsheet` group for the Vue component.
+
+### A toggle with your own layouts
+
+```rust
+Table::for_query(db::table("products"))
+    .name("products")
+    .layout_toggle_between([Layout::Table, Layout::Spreadsheet])
+```
+
+- Duplicates are left out.
+- The configured layout is always offered, first when the list leaves it out.
+- Fewer than two layouts make `render` return `Error::Definition`.
+
+## Sticky first column
+
+`sticky_first_column(true)` keeps the first column in view while the table scrolls sideways.
 
 ## Density and search placement
 
